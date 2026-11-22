@@ -1,9 +1,5 @@
 # geosint-web
 
-> **About:** Analyst UI for GEOSINT: link chart, map with satellite layer, timeline, cases
->
-> **Topics:** `react` `typescript` `cytoscape` `maplibre` `deckgl` `osint` `link-analysis`
-
 The analyst interface of the GEOSINT platform, used for searching entities, exploring networks on an i2/Maltego-style link chart, mapping narrative hotspots over satellite imagery, reading timelines, and managing cases with signed evidence export. It runs fully offline in the air-gapped analysis zone and talks only to the core gateway. A mock API generated from the contracts lets it work before the backend exists.
 
 > **Status:** docs scaffold only. Code lands with specs 001–006. Items marked *(planned)* don't exist yet.
