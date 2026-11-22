@@ -9,7 +9,7 @@ The foundation every view builds on: project scaffold, design system, Keycloak l
 | ID | Requirement |
 |---|---|
 | FR-001 | Scaffold: Vite ≥ 8.3.8 + React ≥ 19.2.9 + TS 7.0.2 strict, Biome, Vitest 5, Playwright ≥ 1.65.1, pnpm ≥ 11.28.8, Node ≥ 26.13.1 (mise). **Supply-chain rules:** pnpm `minimumReleaseAge: 10080`, committed lockfile, `--frozen-lockfile` in CI, React Router (not TanStack Router). Libraries not confirmed in the register are pinned via `pnpm view` and recorded there before use. |
-| FR-002 | Design system: shadcn/ui components, a command-room dark theme (default) plus a light theme, self-hosted variable font and icons. Tokens shared with the build plan palette. |
+| FR-002 | Design system: shadcn/ui components on the tokens in `src/styles/theme.css` (client palette, tone-fixed; light + dark, dark default), IBM Plex Sans/Condensed/Mono self-hosted, lucide icons bundled. Rules: [docs/design/design-system.md](../../design/design-system.md); applied via the `geosint-ui` skill. |
 | FR-003 | Auth: oidc-client-ts with Keycloak (Authorization Code + PKCE), silent renew, logout. Roles from the token drive UI visibility (auditor sees Audit, admin sees source modes). |
 | FR-004 | Case context: after login, the user picks (`ListCases`) or creates (`CreateCase`) a case and enters a purpose. These two are the only case-less RPCs. Without an active case, data routes are blocked. The case and purpose show in the header and are changeable. |
 | FR-005 | Connect transport with interceptors: auth (JWT), context (inject `RequestContext{case_id, purpose}` into every request message), error mapping (gRPC code → user-friendly message plus request_id for support). |

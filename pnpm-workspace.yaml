@@ -1,0 +1,6 @@
+# Single-package repo; this file holds pnpm settings (pnpm >= 10 reads them here).
+# Supply-chain rule (geosint-contracts/docs/versions.md, web section): never install a release younger than 7 days.
+# Reason: CVE-2026-45321 (42 compromised @tanstack/* packages, May 2026).
+minimumReleaseAge: 10080
+
+# Dependency lifecycle scripts stay blocked (pnpm default). Allow one only via a reviewed PR.

@@ -1,0 +1,4 @@
+# Full lint, then typecheck and unit tests once web 001/01 adds those scripts.
+pnpm run lint:ci
+pnpm run --if-present typecheck
+pnpm run --if-present test

@@ -92,7 +92,7 @@ Environment variables are documented in `.env.example` *(planned)*: `VITE_API_MO
 | `task setup` / `task ci` | Toolchain + install / full CI pipeline |
 
 ## Versioning
-- [SemVer](https://semver.org); [Conventional Commits](https://www.conventionalcommits.org).
+- [SemVer](https://semver.org); [Conventional Commits](https://www.conventionalcommits.org) with a scope from `commitlint.config.mjs` (e.g. `feat(map): satellite date slider`), enforced by the `commit-msg` hook.
 - The contracts dependency (`@geosint/contracts`) is pinned. Bumps go in a dedicated PR, and the mocks must compile.
 - Static asset versions (basemap, fonts, glyphs) are recorded in the CHANGELOG.
 
@@ -114,7 +114,13 @@ Environment variables are documented in `.env.example` *(planned)*: `VITE_API_MO
 ## Linting and formatting
 | Language | Tool | Script |
 |---|---|---|
-| TypeScript / TSX / JSON / CSS | Biome | `pnpm lint`, `pnpm format` |
+| TypeScript / TSX / JSON / CSS | Biome 2.6 (`biome.json`, incl. Tailwind design-token rules) | `pnpm lint`, `pnpm format`, `pnpm check:fix` |
+| Commit messages | commitlint (Conventional Commits, repo scopes in `commitlint.config.mjs`) | runs in the `commit-msg` hook |
+| Editors | `.editorconfig` (LF, UTF-8, 2 spaces) | honoured by VS Code (EditorConfig extension) and Zed |
+
+**Git hooks (husky, installed by `pnpm install`):** `pre-commit` runs Biome on staged files (lint-staged); `commit-msg` runs commitlint; `pre-push` runs `biome ci` plus typecheck and tests once they exist. Don't bypass them with `--no-verify`.
+
+**Design system:** tokens in `src/styles/theme.css`, rules in [docs/design/design-system.md](docs/design/design-system.md). UI work follows the `geosint-ui` skill.
 
 **VS Code** (`.vscode/settings.json`; extension `biomejs.biome`):
 ```json
@@ -122,7 +128,7 @@ Environment variables are documented in `.env.example` *(planned)*: `VITE_API_MO
   "editor.defaultFormatter": "biomejs.biome",
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
-    "quickfix.biome": "explicit",
+    "source.fixAll.biome": "explicit",
     "source.organizeImports.biome": "explicit"
   },
   "typescript.tsdk": "node_modules/typescript/lib"

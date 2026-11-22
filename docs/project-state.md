@@ -22,6 +22,7 @@ It talks **only to the core gateway** (Connect). It works from week 1 against a 
 ## 4. Current status
 | Spec | Status |
 |---|---|
+| **Pre-task (design + tooling)** | ✅ 2026-11-22: tone-fixed palette, light + dark tokens (`src/styles/theme.css`, compiles with Tailwind 4.3.3), IBM Plex fonts, `geosint-ui` + `frontend-design` skills, Biome 2.6.7 with Tailwind token rules, husky + lint-staged + commitlint (scopes), `.editorconfig`. [Design system](design/design-system.md). |
 | **Triage (analysis gate)** | ✅ 2026-11-22: **11 issues, all ready-for-agent**. 001/01 must pin 7 libraries not yet confirmed in the register before use. |
 | 001 Shell: 01 scaffold + supply-chain rules + pins + theme + i18n + CSP · 02 auth, case context, interceptors, mocks, layout | 🟢 ready |
 | 002 Search: 01 search + detail · 02 resolve/merge, records lookups, rename | 🟢 ready |

@@ -1,0 +1,434 @@
+/*
+ * GEOSINT design tokens (Tailwind CSS v4 + shadcn/ui variables).
+ * Rationale, palette fixes and usage rules: docs/design/design-system.md
+ *
+ * Import order in src/index.css (web 001/01):
+ *   @import "tailwindcss";
+ *   @import "./styles/fonts.css";
+ *   @import "./styles/theme.css";
+ *
+ * Layers:
+ *   1. Primitives (@theme): the brand palette. Tailwind's default colours are removed, so only these exist.
+ *   2. Semantic tokens (:root = light, .dark = dark): what components use. Never use primitives in components.
+ *   3. @theme inline: exposes semantic tokens as utilities (bg-background, text-muted-foreground, ...).
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------- 1. Primitives */
+@theme {
+  --color-*: initial;
+
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans Variable", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-black: #0d0c0c;
+  --color-white: #ffffff;
+
+  /* Neutral: 700-900 were identical; 500-600 gap closed so tertiary text passes AA (fixed 2026-11-22). */
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f5f5f5;
+  --color-neutral-200: #eeeeee;
+  --color-neutral-300: #e1e1e1;
+  --color-neutral-400: #cacaca;
+  --color-neutral-500: #8e8e8e;
+  --color-neutral-600: #6b6b6b;
+  --color-neutral-700: #4b4b4b;
+  --color-neutral-800: #2e2e2e;
+  --color-neutral-900: #1f1f1f;
+  --color-neutral-950: #141414;
+
+  /* Primary (forest): 800 was navy #09142e, replaced with an on-ramp green; 950 added for dark surfaces. */
+  --color-primary-50: #f0fcf3;
+  --color-primary-100: #c9f6d2;
+  --color-primary-200: #97eeb0;
+  --color-primary-300: #5dcc87;
+  --color-primary-400: #319963;
+  --color-primary-500: #085535;
+  --color-primary-600: #054933;
+  --color-primary-700: #043d30;
+  --color-primary-800: #02332c;
+  --color-primary-900: #012828;
+  --color-primary-950: #011a1a;
+
+  /* Auxiliary (amber): attention, selection, highlights. */
+  --color-auxiliary-50: #fffcf1;
+  --color-auxiliary-100: #fef6d6;
+  --color-auxiliary-200: #fdeaad;
+  --color-auxiliary-300: #fad984;
+  --color-auxiliary-400: #f5c864;
+  --color-auxiliary-500: #efae33;
+  --color-auxiliary-600: #cd8d25;
+  --color-auxiliary-700: #ac6f19;
+  --color-auxiliary-800: #8a5310;
+  --color-auxiliary-900: #723f09;
+
+  /* Blue: 50 duplicated 100, now lighter. */
+  --color-blue-50: #ecfdfe;
+  --color-blue-100: #c9f9fb;
+  --color-blue-200: #95edf8;
+  --color-blue-300: #5ed2eb;
+  --color-blue-400: #35b0d7;
+  --color-blue-500: #0083bd;
+  --color-blue-600: #0065a2;
+  --color-blue-700: #004c88;
+  --color-blue-800: #00366d;
+  --color-blue-900: #00265a;
+
+  /* Violet: added for the 7th entity category (NARRATIVE) only. */
+  --color-violet-300: #b4a3f0;
+  --color-violet-500: #7c5cd6;
+
+  --color-danger-50: #fff7f2;
+  --color-danger-100: #fde1d3;
+  --color-danger-200: #fcbca9;
+  --color-danger-300: #f68d7c;
+  --color-danger-400: #ed625a;
+  --color-danger-500: #e2282f;
+  --color-danger-600: #c21d32;
+  --color-danger-700: #a21432;
+  --color-danger-800: #830c30;
+  --color-danger-900: #6c072f;
+
+  --color-warning-50: #fffeee;
+  --color-warning-100: #fefacb;
+  --color-warning-200: #fef398;
+  --color-warning-300: #fcea65;
+  --color-warning-400: #fae13e;
+  --color-warning-500: #f7d200;
+  --color-warning-600: #d4b100;
+  --color-warning-700: #b19100;
+  --color-warning-800: #8f7300;
+  --color-warning-900: #765d00;
+
+  /* Success: 400 was lighter and off-hue (#97d4b4), now on-ramp. */
+  --color-success-50: #eeffee;
+  --color-success-100: #c9f6d2;
+  --color-success-200: #9bf5a5;
+  --color-success-300: #66e380;
+  --color-success-400: #34c463;
+  --color-success-500: #0ea34a;
+  --color-success-600: #0a8c4b;
+  --color-success-700: #077549;
+  --color-success-800: #045e43;
+  --color-success-900: #024e3f;
+
+  /* Info: 900 duplicated 800, now darker. */
+  --color-info-50: #f1fbff;
+  --color-info-100: #cdedfc;
+  --color-info-200: #9cd7fa;
+  --color-info-300: #69b9f2;
+  --color-info-400: #439ae6;
+  --color-info-500: #0c6ed6;
+  --color-info-600: #0855b8;
+  --color-info-700: #063f9a;
+  --color-info-800: #032c7c;
+  --color-info-900: #021f5c;
+
+  /* Radius hierarchy: never one radius for everything. */
+  --radius-xs: 0.125rem; /* tags inside dense tables */
+  --radius-sm: 0.25rem; /* badges, inputs, chips */
+  --radius-md: 0.375rem; /* buttons, menus */
+  --radius-lg: 0.5rem; /* cards, panels */
+  --radius-xl: 0.75rem; /* dialogs, sheets */
+
+  /* Motion: responsive to user action; respect prefers-reduced-motion (see base layer). */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 280ms;
+}
+
+/* ---------------------------------------------------------------- 2a. Semantic: light */
+:root {
+  --radius: 0.5rem;
+
+  /* Surfaces: canvas < card < raised. Depth comes from these steps + shadows, not from borders alone. */
+  --background: var(--color-neutral-50);
+  --foreground: var(--color-neutral-900);
+  --surface-inset: var(--color-neutral-100);
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-900);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-neutral-900);
+
+  --primary: var(--color-primary-500);
+  --primary-foreground: var(--color-white);
+  --secondary: var(--color-neutral-100);
+  --secondary-foreground: var(--color-neutral-900);
+  --muted: var(--color-neutral-100);
+  --muted-foreground: var(--color-neutral-700);
+  --subtle-foreground: var(--color-neutral-600);
+  --accent: var(--color-primary-50);
+  --accent-foreground: var(--color-primary-700);
+  --highlight: var(--color-auxiliary-500);
+  --highlight-foreground: var(--color-neutral-900);
+  --highlight-text: var(--color-auxiliary-800);
+
+  --destructive: var(--color-danger-600);
+  --destructive-foreground: var(--color-white);
+  --success: var(--color-success-700);
+  --success-muted: var(--color-success-50);
+  --warning: var(--color-auxiliary-800);
+  --warning-muted: var(--color-auxiliary-50);
+  --info: var(--color-info-600);
+  --info-muted: var(--color-info-50);
+
+  /* Platform badges. DUMMY must be impossible to miss; "indicator" labels non-proof inferences. */
+  --dummy: var(--color-warning-100);
+  --dummy-foreground: var(--color-warning-900);
+  --dummy-border: var(--color-warning-500);
+  --indicator: var(--color-info-50);
+  --indicator-foreground: var(--color-info-700);
+
+  --border: var(--color-neutral-300); /* decorative dividers */
+  --input: var(--color-neutral-500); /* form control borders: >= 3:1 */
+  --ring: var(--color-primary-400);
+
+  --sidebar: var(--color-primary-700);
+  --sidebar-foreground: var(--color-primary-50);
+  --sidebar-primary: var(--color-primary-300);
+  --sidebar-primary-foreground: var(--color-primary-900);
+  --sidebar-accent: var(--color-primary-600);
+  --sidebar-accent-foreground: var(--color-white);
+  --sidebar-border: var(--color-primary-600);
+  --sidebar-ring: var(--color-primary-300);
+
+  /* Entity types (graph nodes, map markers, legends). Always paired with a shape/icon, never colour alone. */
+  --entity-person: var(--color-blue-500);
+  --entity-account: var(--color-primary-400);
+  --entity-device: var(--color-auxiliary-700);
+  --entity-location: var(--color-info-600);
+  --entity-event: var(--color-danger-500);
+  --entity-media: var(--color-neutral-600);
+  --entity-narrative: var(--color-violet-500);
+
+  /* Confidence: low is visually weaker (dashed edge, lower opacity), high is solid. */
+  --confidence-low: var(--color-neutral-500);
+  --confidence-medium: var(--color-primary-300);
+  --confidence-high: var(--color-primary-500);
+
+  /* Sequential heat (H3 heatmap), low -> high. */
+  --heat-1: var(--color-auxiliary-100);
+  --heat-2: var(--color-auxiliary-300);
+  --heat-3: var(--color-auxiliary-500);
+  --heat-4: var(--color-auxiliary-700);
+  --heat-5: var(--color-danger-600);
+  --heat-6: var(--color-danger-800);
+
+  /* Change detection. */
+  --change-vegetation-loss: var(--color-danger-500);
+  --change-built-up-gain: var(--color-auxiliary-600);
+  --change-water: var(--color-blue-500);
+
+  --chart-1: var(--color-primary-400);
+  --chart-2: var(--color-blue-500);
+  --chart-3: var(--color-auxiliary-600);
+  --chart-4: var(--color-violet-500);
+  --chart-5: var(--color-danger-500);
+
+  /* Elevation: layered, low-alpha shadows tinted with the brand black. */
+  --shadow-color: 13 12 12;
+  --elevation-1:
+    0 1px 2px rgb(var(--shadow-color) / 0.06), 0 1px 1px rgb(var(--shadow-color) / 0.04);
+  --elevation-2:
+    0 4px 12px -2px rgb(var(--shadow-color) / 0.08), 0 2px 4px -2px rgb(var(--shadow-color) / 0.06);
+  --elevation-3:
+    0 16px 40px -8px rgb(var(--shadow-color) / 0.18),
+    0 4px 12px -4px rgb(var(--shadow-color) / 0.08);
+}
+
+/* ---------------------------------------------------------------- 2b. Semantic: dark (command room) */
+.dark {
+  --background: var(--color-black);
+  --foreground: var(--color-neutral-50);
+  --surface-inset: var(--color-black);
+  --card: var(--color-neutral-950);
+  --card-foreground: var(--color-neutral-50);
+  --popover: var(--color-neutral-900);
+  --popover-foreground: var(--color-neutral-50);
+
+  --primary: var(--color-primary-300);
+  --primary-foreground: var(--color-primary-900);
+  --secondary: var(--color-neutral-900);
+  --secondary-foreground: var(--color-neutral-50);
+  --muted: var(--color-neutral-900);
+  --muted-foreground: var(--color-neutral-400);
+  --subtle-foreground: var(--color-neutral-500);
+  --accent: var(--color-primary-900);
+  --accent-foreground: var(--color-primary-200);
+  --highlight: var(--color-auxiliary-400);
+  --highlight-foreground: var(--color-neutral-950);
+  --highlight-text: var(--color-auxiliary-400);
+
+  --destructive: var(--color-danger-400);
+  --destructive-foreground: var(--color-neutral-950);
+  --success: var(--color-success-300);
+  --success-muted: var(--color-success-900);
+  --warning: var(--color-auxiliary-400);
+  --warning-muted: var(--color-auxiliary-900);
+  --info: var(--color-info-300);
+  --info-muted: var(--color-info-900);
+
+  --dummy: var(--color-warning-900);
+  --dummy-foreground: var(--color-warning-100);
+  --dummy-border: var(--color-warning-500);
+  --indicator: var(--color-info-900);
+  --indicator-foreground: var(--color-info-200);
+
+  --border: var(--color-neutral-800);
+  --input: var(--color-neutral-600);
+  --ring: var(--color-primary-300);
+
+  --sidebar: var(--color-primary-950);
+  --sidebar-foreground: var(--color-neutral-300);
+  --sidebar-primary: var(--color-primary-300);
+  --sidebar-primary-foreground: var(--color-primary-950);
+  --sidebar-accent: var(--color-primary-900);
+  --sidebar-accent-foreground: var(--color-neutral-50);
+  --sidebar-border: var(--color-primary-800);
+  --sidebar-ring: var(--color-primary-300);
+
+  --entity-person: var(--color-blue-300);
+  --entity-account: var(--color-primary-300);
+  --entity-device: var(--color-auxiliary-400);
+  --entity-location: var(--color-info-300);
+  --entity-event: var(--color-danger-300);
+  --entity-media: var(--color-neutral-400);
+  --entity-narrative: var(--color-violet-300);
+
+  --confidence-low: var(--color-neutral-600);
+  --confidence-medium: var(--color-primary-400);
+  --confidence-high: var(--color-primary-200);
+
+  --heat-1: var(--color-auxiliary-900);
+  --heat-2: var(--color-auxiliary-700);
+  --heat-3: var(--color-auxiliary-500);
+  --heat-4: var(--color-auxiliary-300);
+  --heat-5: var(--color-danger-300);
+  --heat-6: var(--color-danger-100);
+
+  --change-vegetation-loss: var(--color-danger-300);
+  --change-built-up-gain: var(--color-auxiliary-400);
+  --change-water: var(--color-blue-300);
+
+  --chart-1: var(--color-primary-300);
+  --chart-2: var(--color-blue-300);
+  --chart-3: var(--color-auxiliary-400);
+  --chart-4: var(--color-violet-300);
+  --chart-5: var(--color-danger-300);
+
+  /* On dark, depth = lighter surface + a faint top highlight; drop shadows only for floating layers. */
+  --shadow-color: 0 0 0;
+  --elevation-1: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --elevation-2: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 4px 12px -2px rgb(0 0 0 / 0.5);
+  --elevation-3: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 16px 40px -8px rgb(0 0 0 / 0.7);
+}
+
+/* ---------------------------------------------------------------- 3. Utilities from semantic tokens */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface-inset: var(--surface-inset);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-text: var(--highlight-text);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-warning: var(--warning);
+  --color-warning-muted: var(--warning-muted);
+  --color-info: var(--info);
+  --color-info-muted: var(--info-muted);
+  --color-dummy: var(--dummy);
+  --color-dummy-foreground: var(--dummy-foreground);
+  --color-dummy-border: var(--dummy-border);
+  --color-indicator: var(--indicator);
+  --color-indicator-foreground: var(--indicator-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-entity-person: var(--entity-person);
+  --color-entity-account: var(--entity-account);
+  --color-entity-device: var(--entity-device);
+  --color-entity-location: var(--entity-location);
+  --color-entity-event: var(--entity-event);
+  --color-entity-media: var(--entity-media);
+  --color-entity-narrative: var(--entity-narrative);
+  --color-confidence-low: var(--confidence-low);
+  --color-confidence-medium: var(--confidence-medium);
+  --color-confidence-high: var(--confidence-high);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --shadow-elevation-1: var(--elevation-1);
+  --shadow-elevation-2: var(--elevation-2);
+  --shadow-elevation-3: var(--elevation-3);
+}
+
+/* ---------------------------------------------------------------- Base */
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "kern", "liga", "calt";
+  }
+  /* Numbers in data views line up. */
+  table,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--highlight) 45%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore-start lint/complexity/noImportantStyles: reduced-motion override must beat component styles */
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+      /* biome-ignore-end lint/complexity/noImportantStyles: reduced-motion override must beat component styles */
+    }
+  }
+}

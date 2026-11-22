@@ -35,6 +35,8 @@ otherwise open the `SKILL.md` and follow it step by step.
 | `feature-flow/` | deliver one `ready-for-agent` issue through plan → build → tests → review |
 | `thermo-nuclear-code-quality-review/` | strict structural code review (also the reviewer's pass 2) |
 | `improve-codebase-architecture/` | find deepening/refactor opportunities once code exists |
+| `geosint-ui/` | design and build screens (tokens, depth, shadcn blocks, data-viz, light/dark) and review them before a PR |
+| `frontend-design/` | general aesthetic judgement (Apache-2.0, from anthropics/skills); `geosint-ui` wins where they differ |
 | `playwright-cli/` | drive a browser for UI checks (only in repos that ship a UI or E2E) |
 
 ## 5. Never (any tool)

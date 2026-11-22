@@ -58,12 +58,13 @@ Need something out of scope? **Stop.** Add a row to `docs/questions.md`.
 | Framework | React ≥ 19.2.9 + TypeScript (strict), Vite (SPA) |
 | Routing / data | React Router, TanStack Query + Connect-Query, Zustand |
 | Transport | @connectrpc/connect-web (+ router transport for mocks) |
-| UI | shadcn/ui (Radix + Tailwind), lucide icons (bundled) |
+| UI | shadcn/ui (Radix + Tailwind 4), lucide icons (bundled); tokens in `src/styles/theme.css` |
+| Fonts | IBM Plex Sans (variable) + Plex Sans Condensed + Plex Mono, self-hosted (`@fontsource`) |
 | Graph | Cytoscape.js (+ fcose) |
 | Map | MapLibre GL JS + deck.gl, Protomaps PMTiles basemap |
 | Charts | Apache ECharts |
 | Auth | oidc-client-ts (Keycloak PKCE) |
-| Lint/format | Biome |
+| Lint/format/hooks | Biome 2.6 (Tailwind token rules), husky + lint-staged, commitlint, `.editorconfig` |
 | Tests | Vitest + Testing Library, Playwright |
 | Tasks / toolchain | pnpm scripts, wrapped by go-task; mise |
 
@@ -73,7 +74,7 @@ Need something out of scope? **Stop.** Add a row to `docs/questions.md`.
 task setup            # mise (Node) + pnpm install
 pnpm dev              # dev server, mock API (VITE_API_MODE=mock)
 pnpm dev:live         # dev server against local gateway
-pnpm lint             # biome check
+pnpm lint             # biome check (works now; hooks run it on commit/push)
 pnpm format           # biome format --write
 pnpm typecheck        # tsc --noEmit
 pnpm test             # vitest
@@ -87,7 +88,7 @@ task ci               # lint + typecheck + test + build + e2e(mock)
 ```
 src/
   app/ (routes, layout, providers)   features/{search,entity,graph,map,timeline,cases,audit,admin}/
-  components/ (shared UI, ConfidenceBadge, SourceList, DummyBadge)
+  components/ (shared UI, ConfidenceBadge, SourceList, DummyBadge)   styles/ (theme.css tokens, fonts.css)
   lib/ (transport, interceptors, auth, i18n, selection-bus)
   mocks/ (router transports, fixtures/)
 public/assets/ (fonts, icons, glyphs, sprites)   e2e/
@@ -108,7 +109,7 @@ Code-health checks once code exists: `/thermo-nuclear-code-quality-review`, `/im
 1. **Find the spec** in `docs/specs/<nnn>-<name>/`. No spec, no code.
 2. **Read** `spec.md` → `plan.md` → `tasks.md` → `checklists/`.
 3. **Work the tasks in order.** Mark `[~]` while in progress and `[x]` when done. Tick the checklists.
-4. **Build it in mock mode first**, then verify live when the backend exists.
+4. **Build it in mock mode first**, then verify live when the backend exists. **UI work follows the `geosint-ui` skill** (tokens only, depth, light + dark screenshots).
 5. **Log** to `implementation-log.md`. Create it on first use. Problems or bugs become an issue file in the spec's `issues/` folder.
 6. **Unknown?** Add a row to `docs/questions.md`. **Never guess.** Stop if blocked.
 7. **Real decision?** Write an ADR in `docs/adr/`.
@@ -127,6 +128,7 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One spec 
 | [README.md](README.md) | Code guide |
 | [docs/project-state.md](docs/project-state.md) | Context, role, status |
 | [docs/architecture.md](docs/architecture.md) | Layers, state, offline rules |
+| [docs/design/design-system.md](docs/design/design-system.md) | Palette (tone-fixed), semantic tokens, fonts, light/dark, enforcement |
 | [docs/checklists.md](docs/checklists.md) | DoD, PR, release, demo readiness |
 | [docs/questions.md](docs/questions.md) | Open questions (WQ-…) |
 | [docs/workflow.md](docs/workflow.md) | Spec → issue → DoD, for Claude Code, other AI tools and no-AI |
@@ -159,6 +161,6 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One spec 
 - **Date:** 2026-11-22
 - **Last change:** docs scaffold: CLAUDE.md, README, project-state, architecture, checklists, questions, ADRs 0001–0003, specs 001–006.
 - **Also 2026-11-22:** agents + skills added (`.claude/`, tool-neutral `.agents/` + `AGENTS.md`), `docs/workflow.md`; plan moved to `geosint-contracts/docs/platform/`.
-- **Currently working on:** triage done 2026-11-22: 11 issues, all `ready-for-agent`. Supply-chain rule: pnpm `minimumReleaseAge` 7 days, React Router (not TanStack Router).
-- **Next step:** `/feature-flow 001 01` (start now; first pin the 7 unconfirmed libraries), then follow the order in `docs/project-state.md`.
+- **Currently working on:** pre-task done 2026-11-22: design system (tone-fixed palette, light + dark tokens, IBM Plex fonts), `geosint-ui` + `frontend-design` skills, Biome 2.6 rules, husky (pre-commit, commit-msg, pre-push), commitlint scopes, `.editorconfig`. 11 issues `ready-for-agent`.
+- **Next step:** `/feature-flow 001 01`: scaffold Vite/React on top of the existing tooling and tokens (pin the remaining libraries first), then the order in `docs/project-state.md`.
 - **Blocked by:** nothing for 001/01. 001/02 needs contracts 002/02 and the records persona manifest (001/03).

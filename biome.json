@@ -1,0 +1,236 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      "!node_modules",
+      "!dist",
+      "!coverage",
+      "!playwright-report",
+      "!test-results",
+      "!src/gen",
+      "!public/assets",
+      "!.agents",
+      "!.claude",
+      "!**/*.md"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "lineEnding": "lf",
+    "lineWidth": 100,
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "nursery": {
+        "useTailwindSortedClasses": {
+          "level": "warn",
+          "fix": "safe"
+        },
+        "noTailwindRawColors": {
+          "level": "error",
+          "options": {
+            "allowBlackAndWhite": false
+          }
+        },
+        "noTailwindArbitraryValue": "error",
+        "useTailwindStaticClassStrings": "error",
+        "noTailwindLegacyUtilities": "error",
+        "useTailwindShorthandClasses": {
+          "level": "warn",
+          "fix": "safe"
+        },
+        "useTailwindVariablesShorthand": {
+          "level": "warn",
+          "fix": "safe"
+        }
+      },
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "clsx": "Use \u0027cn\u0027 from \u0027@/lib/utils\u0027.",
+              "tailwind-merge": "Use \u0027cn\u0027 from \u0027@/lib/utils\u0027.",
+              "@tanstack/react-router": "Use react-router. TanStack Router packages were compromised (CVE-2026-45321).",
+              "@tanstack/router": "Use react-router. TanStack Router packages were compromised (CVE-2026-45321).",
+              "axios": "Use the Connect transport (\u0027@/lib/transport\u0027). Only the gateway is called.",
+              "rehype-raw": "Raw HTML in markdown is forbidden (CLAUDE.md rule 9).",
+              "next-themes": "Use the preferences store (\u0027@/lib/preferences\u0027) for theme."
+            }
+          }
+        },
+        "noRestrictedGlobals": {
+          "level": "error",
+          "options": {
+            "deniedGlobals": {
+              "localStorage": "Tokens and case data must not live in browser storage. UI preferences go through \u0027@/lib/preferences\u0027.",
+              "sessionStorage": "Tokens and case data must not live in browser storage. UI preferences go through \u0027@/lib/preferences\u0027.",
+              "fetch": "Use the Connect transport (\u0027@/lib/transport\u0027). Only the gateway is called."
+            }
+          }
+        },
+        "useImportType": "error",
+        "useExportType": "error",
+        "noNonNullAssertion": "error",
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": {
+            "strictCase": false,
+            "requireAscii": true,
+            "filenameCases": ["kebab-case"]
+          }
+        },
+        "useNamingConvention": "off"
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noConsole": {
+          "level": "error",
+          "options": {
+            "allow": ["error", "warn"]
+          }
+        }
+      },
+      "security": {
+        "noDangerouslySetInnerHtml": "error"
+      },
+      "correctness": {
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error",
+        "useExhaustiveDependencies": "error"
+      },
+      "a11y": {
+        "preset": "recommended"
+      }
+    },
+    "domains": {
+      "react": "recommended",
+      "tailwind": "recommended"
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/components/ui/**"],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "useTailwindSortedClasses": "off",
+            "noTailwindArbitraryValue": "off",
+            "useTailwindShorthandClasses": "off",
+            "noTailwindRawColors": "off"
+          },
+          "style": {
+            "noNonNullAssertion": "off",
+            "useFilenamingConvention": "off",
+            "useImportType": "off"
+          },
+          "a11y": {
+            "noLabelWithoutControl": "off",
+            "useSemanticElements": "off",
+            "useFocusableInteractive": "off",
+            "useAriaPropsForRole": "off"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "off",
+            "noDocumentCookie": "off"
+          },
+          "correctness": {
+            "useExhaustiveDependencies": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/lib/preferences.ts", "src/lib/transport.ts", "src/lib/tiles.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.test.ts", "**/*.test.tsx", "e2e/**", "vitest.setup.ts", "src/mocks/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noNonNullAssertion": "off",
+            "noRestrictedGlobals": "off"
+          },
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/**", "src/lib/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@/features": "components/ and lib/ must not import from features/ (boundary rule).",
+                  "clsx": "Use \u0027cn\u0027 from \u0027@/lib/utils\u0027.",
+                  "tailwind-merge": "Use \u0027cn\u0027 from \u0027@/lib/utils\u0027.",
+                  "@tanstack/react-router": "Use react-router. TanStack Router packages were compromised (CVE-2026-45321).",
+                  "@tanstack/router": "Use react-router. TanStack Router packages were compromised (CVE-2026-45321).",
+                  "axios": "Use the Connect transport (\u0027@/lib/transport\u0027). Only the gateway is called.",
+                  "rehype-raw": "Raw HTML in markdown is forbidden (CLAUDE.md rule 9).",
+                  "next-themes": "Use the preferences store (\u0027@/lib/preferences\u0027) for theme."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/lib/utils.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    }
+  ],
+  "tailwind": {
+    "stylesheet": "./src/styles/theme.css",
+    "mergeFunctions": ["cn"],
+    "variantFunctions": ["cva"]
+  }
+}
