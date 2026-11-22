@@ -5,6 +5,7 @@ Category: enhancement
 Spec: 001 · Tasks: T003–T006, T009, T010 · Requirements: FR-003–FR-006, FR-009
 Blocked by: geosint-web/001/01, geosint-contracts/002/02 (TS clients for cases), geosint-records/001/03 (persona manifest for fixtures)
 Contract dependencies are soft: build against the drafts in geosint-contracts/docs/api-surface.md now; only imports change when the contracts issue merges.
+Tracker: #2
 Soft cross-domain dependency: records/001/03 is soft: start with a small hand-written persona fixture shaped like the manifest; switch to the generated manifest (`schema_version` checked) when it exists.
 Assumptions: ASSUMPTION (CQ-001): per-user case membership plus supervisor (client to confirm)
 

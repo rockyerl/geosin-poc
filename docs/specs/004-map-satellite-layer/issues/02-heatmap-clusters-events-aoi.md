@@ -4,6 +4,7 @@ Status: ready-for-agent
 Category: enhancement
 Spec: 004 · Tasks: T004–T009, T010 · Requirements: FR-004–FR-009
 Blocked by: geosint-web/004/01
+Tracker: #8
 Assumptions: –
 
 ## Agent Brief

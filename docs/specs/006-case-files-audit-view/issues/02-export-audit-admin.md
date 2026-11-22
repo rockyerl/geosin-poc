@@ -5,6 +5,7 @@ Category: enhancement
 Spec: 006 · Tasks: T003–T005, T007 · Requirements: FR-003–FR-005
 Blocked by: geosint-web/006/01, geosint-web/003/02 (graph snapshot export), geosint-contracts/001/01 (AuditService TS client), geosint-contracts/004/02
 Contract dependencies are soft: build against the drafts in geosint-contracts/docs/api-surface.md now; only imports change when the contracts issue merges.
+Tracker: #11
 Assumptions: –
 
 ## Agent Brief

@@ -4,6 +4,7 @@ Status: ready-for-agent
 Category: enhancement
 Spec: 001 · Tasks: T001, T002, T007, T008 · Requirements: FR-001, FR-002, FR-007, FR-008
 Blocked by: –
+Tracker: #1
 Assumptions: ASSUMPTION (WQ-003): latest Chromium/Firefox ESR, ≥ 1920×1080 (client to confirm)
 
 ## Agent Brief

@@ -5,6 +5,7 @@ Category: enhancement
 Spec: 002 · Tasks: T001–T004 · Requirements: FR-001–FR-004 (actions without resolve)
 Blocked by: geosint-web/001/02, geosint-contracts/002/01
 Contract dependencies are soft: build against the drafts in geosint-contracts/docs/api-surface.md now; only imports change when the contracts issue merges.
+Tracker: #3
 Assumptions: –
 
 ## Agent Brief
