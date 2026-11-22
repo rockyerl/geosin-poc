@@ -1,0 +1,24 @@
+# Secrets and local config (never commit)
+secrets/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+!keys/*.pub
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# Tooling
+.task/
+# Node
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/

@@ -1,0 +1,163 @@
+# CLAUDE.md: geosint-web
+
+Guide for **anyone working in this repo, human or AI agent**. Read it fully before changing anything.
+
+## 1. What this repo is
+
+- The **analyst interface** of GEOSINT:
+  - entity search and detail
+  - link chart (i2/Maltego style)
+  - map with satellite layer, heatmaps and events
+  - timeline
+  - case files and evidence export
+  - audit view
+- The client benchmarks against Palantir Gotham, IBM i2 and Maltego, so **this UI is what they judge**.
+- **Zone:** analysis (air-gapped). **Language:** TypeScript (React).
+- **Platform decisions:** `../geosint-contracts/docs/platform/GEOSINT Pre-Contract Build Plan.html` ("Moves") and `../geosint-contracts/docs/adr/`.
+- **Workspace layout:** repos are expected to be cloned side by side (`../geosint-*`). If the HTML plan isn't available, the ADRs in `geosint-contracts/docs/adr/` are canonical.
+
+## 2. Scope
+
+### In scope
+- The SPA: routes, views, components, design system, i18n
+- Connect transport, interceptors (auth, case context), error mapping
+- Mock API (Connect router transport) and fixtures
+- Static build and its CSP/security headers config
+
+### Out of scope (and who owns it)
+| Not here | Owner |
+|---|---|
+| Any backend logic, auth enforcement, audit | geosint-core (gateway) |
+| Tile generation, analytics | geosint-intel |
+| Basemap PMTiles build, nginx image, Keycloak realm | geosint-deploy |
+| `.proto` changes | geosint-contracts |
+| Direct calls to services other than the gateway | **not allowed** |
+
+Need something out of scope? **Stop.** Add a row to `docs/questions.md`.
+
+## 3. Hard rules (break only with a new ADR)
+
+1. **Only the gateway is called.** No other hosts. CSP enforces it.
+2. **Everything is self-hosted:** fonts, icons, tiles, glyphs and sprites. No CDN, Google Fonts or Mapbox (contracts ADR-0001).
+3. **No case, no queries.** Every request carries `ctx.case_id` and `purpose` via the interceptor (contracts ADR-0003).
+4. **Every fact shows confidence and source. Dummy data shows a DUMMY badge.**
+5. **Stylometry and face results are labelled "indicator".** Merges always need a reason.
+6. **No PII or record values in console logs or telemetry.**
+7. **Mocks stay typed against contracts.** A contract bump must compile the mocks.
+8. **Accessibility:** keyboard navigable, WCAG AA contrast, i18n for every string (id default, en).
+9. **Markdown and user content render sanitized.** No raw HTML.
+10. **Neutral naming** (contracts ADR-0007).
+    Versions meet `../geosint-contracts/docs/versions.md` (contracts ADR-0008): Node ≥ 26.13.1, pnpm ≥ 11.28.8, React ≥ 19.2.9.
+    Every new dependency is licence-checked and bundled offline.
+
+## 4. Stack
+
+| Concern | Choice |
+|---|---|
+| Runtime / pkg | Node ≥ 26.13.1 LTS, pnpm ≥ 11.28.8 |
+| Framework | React ≥ 19.2.9 + TypeScript (strict), Vite (SPA) |
+| Routing / data | React Router, TanStack Query + Connect-Query, Zustand |
+| Transport | @connectrpc/connect-web (+ router transport for mocks) |
+| UI | shadcn/ui (Radix + Tailwind), lucide icons (bundled) |
+| Graph | Cytoscape.js (+ fcose) |
+| Map | MapLibre GL JS + deck.gl, Protomaps PMTiles basemap |
+| Charts | Apache ECharts |
+| Auth | oidc-client-ts (Keycloak PKCE) |
+| Lint/format | Biome |
+| Tests | Vitest + Testing Library, Playwright |
+| Tasks / toolchain | pnpm scripts, wrapped by go-task; mise |
+
+## 5. Commands *(planned)*
+
+```bash
+task setup            # mise (Node) + pnpm install
+pnpm dev              # dev server, mock API (VITE_API_MODE=mock)
+pnpm dev:live         # dev server against local gateway
+pnpm lint             # biome check
+pnpm format           # biome format --write
+pnpm typecheck        # tsc --noEmit
+pnpm test             # vitest
+pnpm e2e              # playwright (mock + live projects)
+pnpm build            # static build (dist/)
+task ci               # lint + typecheck + test + build + e2e(mock)
+```
+
+## 6. Repo layout (target)
+
+```
+src/
+  app/ (routes, layout, providers)   features/{search,entity,graph,map,timeline,cases,audit,admin}/
+  components/ (shared UI, ConfidenceBadge, SourceList, DummyBadge)
+  lib/ (transport, interceptors, auth, i18n, selection-bus)
+  mocks/ (router transports, fixtures/)
+public/assets/ (fonts, icons, glyphs, sprites)   e2e/
+biome.json  vite.config.ts  tsconfig.json  package.json  Taskfile.yml  mise.toml  CHANGELOG.md
+```
+Details: [docs/architecture.md](docs/architecture.md).
+
+## 7. Workflow (humans and agents follow the same steps)
+
+**Pick your path** (same rules, same Definition of Done):
+- **Claude Code:** `/triage <spec>`, then `/feature-flow <spec> <issue NN>` (`.claude/skills/`, `.claude/agents/`).
+- **Other AI tools:** [AGENTS.md](AGENTS.md), then the `.agents/agents/` roles and `.agents/skills/` guides (model names are placeholders).
+- **No AI:** [docs/workflow.md](docs/workflow.md) section 2 (manual path, step by step to DoD).
+
+**Analysis gate:** no code for an issue unless its file `docs/specs/<nnn>-*/issues/NN-*.md` says `Status: ready-for-agent`.
+Code-health checks once code exists: `/thermo-nuclear-code-quality-review`, `/improve-codebase-architecture`.
+
+1. **Find the spec** in `docs/specs/<nnn>-<name>/`. No spec, no code.
+2. **Read** `spec.md` → `plan.md` → `tasks.md` → `checklists/`.
+3. **Work the tasks in order.** Mark `[~]` while in progress and `[x]` when done. Tick the checklists.
+4. **Build it in mock mode first**, then verify live when the backend exists.
+5. **Log** to `implementation-log.md`. Create it on first use. Problems or bugs become an issue file in the spec's `issues/` folder.
+6. **Unknown?** Add a row to `docs/questions.md`. **Never guess.** Stop if blocked.
+7. **Real decision?** Write an ADR in `docs/adr/`.
+8. **Finish:**
+   - Run `pnpm lint && pnpm typecheck && pnpm test`, plus e2e for affected flows.
+   - Attach a screenshot to the PR.
+   - Update `CHANGELOG.md`, `docs/project-state.md`, and section 10 below.
+9. **Stay in scope.**
+
+Commits use Conventional Commits (`feat(map): satellite date slider`). One spec per PR.
+
+## 8. Docs index
+
+| Doc | Purpose |
+|---|---|
+| [README.md](README.md) | Code guide |
+| [docs/project-state.md](docs/project-state.md) | Context, role, status |
+| [docs/architecture.md](docs/architecture.md) | Layers, state, offline rules |
+| [docs/checklists.md](docs/checklists.md) | DoD, PR, release, demo readiness |
+| [docs/questions.md](docs/questions.md) | Open questions (WQ-…) |
+| [docs/workflow.md](docs/workflow.md) | Spec → issue → DoD, for Claude Code, other AI tools and no-AI |
+| [docs/adr/](docs/adr/README.md) | Repo ADRs + platform links |
+| [Version register](../geosint-contracts/docs/versions.md) | Patched-LTS floors |
+
+### Specs
+| # | Spec | Status |
+|---|---|---|
+| 001 | [App shell, auth, case context, mock API](docs/specs/001-app-shell-mock-api/spec.md) | Ready |
+| 002 | [Entity search + detail](docs/specs/002-entity-search-detail/spec.md) | Ready |
+| 003 | [Link chart](docs/specs/003-link-chart/spec.md) | Ready |
+| 004 | [Map + satellite layer](docs/specs/004-map-satellite-layer/spec.md) | Ready |
+| 005 | [Timeline view](docs/specs/005-timeline-view/spec.md) | Ready |
+| 006 | [Case files + audit view](docs/specs/006-case-files-audit-view/spec.md) | Ready |
+
+## 9. Related repos
+
+| Repo | Relationship |
+|---|---|
+| `../geosint-contracts` | TS clients (pinned) and mock typing |
+| `../geosint-core` | Gateway, the only API we call |
+| `../geosint-intel` | Tiles (via gateway), geo and intel RPC results |
+| `../geosint-records` | Persona manifest used for mock fixtures (no record data in fixtures beyond dummy) |
+| `../geosint-deploy` | nginx image, CSP headers, basemap, Keycloak client config |
+
+## 10. Last update
+
+- **Date:** 2026-11-22
+- **Last change:** docs scaffold: CLAUDE.md, README, project-state, architecture, checklists, questions, ADRs 0001–0003, specs 001–006.
+- **Also 2026-11-22:** agents + skills added (`.claude/`, tool-neutral `.agents/` + `AGENTS.md`), `docs/workflow.md`; plan moved to `geosint-contracts/docs/platform/`.
+- **Currently working on:** triage done 2026-11-22: 11 issues, all `ready-for-agent`. Supply-chain rule: pnpm `minimumReleaseAge` 7 days, React Router (not TanStack Router).
+- **Next step:** `/feature-flow 001 01` (start now; first pin the 7 unconfirmed libraries), then follow the order in `docs/project-state.md`.
+- **Blocked by:** nothing for 001/01. 001/02 needs contracts 002/02 and the records persona manifest (001/03).
