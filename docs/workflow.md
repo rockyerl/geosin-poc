@@ -69,7 +69,7 @@ Ask a teammate or lead to read it when the change is non-trivial.
 2. All green: tick the `TC-xxx` rows' `Pass` column and set the issue to `Status: verified`.
    **Soft dependencies:** if the issue marks a dependency soft (`Contract dependencies are soft` / `Soft cross-domain dependency`), you may build before it is done, using mocks or fixtures from the contract drafts ([api-surface](../../geosint-contracts/docs/api-surface.md)). Set `Status: built` and log "integration test pending"; set `verified` only after that dependency is verified and the integration test passes.
 3. Commit with Conventional Commits (`feat(scope): …`, header ≤ 100 chars, no work-item IDs in the header).
-   Open a PR using `docs/checklists.md` → Pull request.
+   Push the issue branch and open a PR into `development` (section 5), using `docs/checklists.md` → Pull request.
 
 ## 3. Issue file template
 
@@ -80,6 +80,7 @@ Status: needs-triage            # needs-info | ready-for-agent | ready-for-human
 Category: enhancement           # or bug
 Spec: <nnn> · Tasks: T001–T004 · Requirements: FR-001, FR-003
 Blocked by: geosint-contracts/001/01, Q-001
+Tracker: #<N>                   # GitHub issue: one issue = one branch = one PR
 Contract dependencies are soft: build against the drafts …   # optional; see Step F for what "soft" allows
 Assumptions: ASSUMPTION (Q-xxx): <default used>
 
@@ -112,3 +113,20 @@ Full guidance on writing the brief: `.claude/skills/triage/AGENT-BRIEF.md` (same
 | `built` | Code and tests written, not yet run | implementer / developer |
 | `verified` | Commands green, test cases ticked | developer |
 | `wontfix` | Won't be done (already built, or rejected → `docs/out-of-scope/`) | triage |
+
+## 5. Branches and pull requests
+
+GitHub Free does not enforce branch protection on private repos, so **everyone follows these rules themselves**.
+
+```
+issue branch ─► PR (squash) ─► development ─► release PR (merge commit, owner approves) ─► main
+```
+
+- **One issue = one GitHub issue = one branch = one PR.** The spec is the milestone. The issue file's `Tracker: #N` line links them.
+- **`development` is the default branch.** Never push to `development` or `main` directly; only PRs land there.
+- **Branch name:** `<type>/<spec>-<NN>-<slug>`, where type is a Conventional Commits type (`feat`, `fix`, `test`, `docs`, `refactor`, `chore`, `build`, `ci`), e.g. `feat/001-01-entity-schema`.
+- **Create the branch from the GitHub issue** (Development sidebar → Create a branch, source `development`) or
+  `gh issue develop <N> --base development --name <branch> --checkout`. Do this before the first edit.
+- **PR into `development`:** title = the commit message header, body has `Closes #<N>` and follows `.github/pull_request_template.md`. Squash merge.
+- **Release to `main`:** a PR from `development` to `main`, approved and merged by the repo owner only, as a merge commit (not squash).
+- **Local guard:** the husky `pre-push` hook will refuse direct pushes to `main` and `development` (added in this repo's first PR through the new flow).

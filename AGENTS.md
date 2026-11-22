@@ -35,6 +35,9 @@ otherwise open the `SKILL.md` and follow it step by step.
 | `feature-flow/` | deliver one `ready-for-agent` issue through plan → build → tests → review |
 | `thermo-nuclear-code-quality-review/` | strict structural code review (also the reviewer's pass 2) |
 | `improve-codebase-architecture/` | find deepening/refactor opportunities once code exists |
+| `codebase-design/` | shared deep-module vocabulary (module, interface, seam, adapter); used by `improve-codebase-architecture` |
+| `domain-modeling/` | keep `GLOSSARY.md` and ADRs current while designing |
+| `grilling/` | stress-test a plan or decision in rounds of numbered questions with recommended answers |
 | `geosint-ui/` | design and build screens (tokens, depth, shadcn blocks, data-viz, light/dark) and review them before a PR |
 | `frontend-design/` | general aesthetic judgement (Apache-2.0, from anthropics/skills); `geosint-ui` wins where they differ |
 | `playwright-cli/` | drive a browser for UI checks (only in repos that ship a UI or E2E) |

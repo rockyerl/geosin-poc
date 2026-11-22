@@ -63,7 +63,9 @@ Examples: light body 15.8:1, light tertiary 5.3:1, light DUMMY badge 5.9:1, dark
 
 ## 5. Theme switching
 - `html.dark` class (Tailwind `@custom-variant dark`). Preference: `system` | `light` | `dark`, default `dark`.
-- Stored only via `@/lib/preferences` (Zustand `persist`); the class is set before first paint to avoid a flash.
+- Stored only via `@/lib/preferences` (Zustand `persist`).
+- No flash, CSP-safe (no inline scripts): `index.html` ships `<html class="dark">`, so dark needs no JS; a same-origin
+  render-blocking `public/theme-init.js` removes `dark` only when the stored preference resolves to light.
 - Graph, map and charts read colours from CSS variables at runtime and re-read on theme change.
 
 ## 6. Enforcement

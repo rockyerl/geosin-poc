@@ -39,6 +39,8 @@ still in plan mode first and manual mode after. Each agent launch costs tokens t
   `docs/specs/<spec>-*/issues/<NN>-*.md`. Its **Agent Brief** is the contract; the spec, plan, tasks and
   checklists are context.
 - `/feature-flow <spec> [task IDs]`: find the issue file that covers those tasks and continue as above.
+- **Work on the issue branch.** If the current branch is `main` or `development`, tell the developer to create the issue
+  branch first (`<type>/<spec>-<NN>-<slug>` from `development`, via the GitHub issue or `gh issue develop <N> --base development --name <branch> --checkout`) and stop.
 - If no issue file exists, or its status isn't `ready-for-agent`, tell the developer to run `/triage <spec>`
   first, and stop. (`ready-for-human` issues are for a person, not this flow.)
 - If any `Blocked by:` item isn't `verified`, report the blocker and stop. **Exception: soft dependencies.** If the issue says `Contract dependencies are soft` or `Soft cross-domain dependency`, those items don't block: build against the contract drafts with mocks or fixtures as the note describes, and log in `implementation-log.md` that the integration test is pending. The issue can reach `built`, but not `verified`, until those dependencies are verified and the integration test passes. Same-repo blockers and dependencies without a soft note still stop you.
@@ -72,7 +74,7 @@ still in plan mode first and manual mode after. Each agent launch costs tokens t
    - the **commit message**: Conventional Commits (`feat`, `fix`, `test`, `docs`, `refactor`, `chore`,
      `build`, `ci`) with a scope from the repo's domain (e.g. `gateway`, `resolver`, `telegram`, `normalizer`,
      `narrative`, `map`, `relay`), header ≤ 100 characters, no work-item IDs (`FR-…`, `T…`, `TC-…`, `Q-…`) in
-     the header, the context in words in the body, ending with the attribution line.
+     the header, the context in words in the body, with no AI attribution line (no `Co-Authored-By`, no "Generated with").
    Call the advisor at most once, here, when the analysis is long or uncertain. Ask questions until the need
    is clear. Then call **ExitPlanMode** for the developer's approval. Do nothing else until it is approved.
 
@@ -106,6 +108,8 @@ still in plan mode first and manual mode after. Each agent launch costs tokens t
    - after they're green, the developer sets the issue to `Status: verified` and ticks the `TC-xxx` rows;
    - for UI changes, the manual checks; offer a `playwright-cli` walk-through (see below) if this repo has that skill;
    - the commit message;
+   - the PR: push the issue branch, open a PR into `development` titled with the commit header, body `Closes #<N>`
+     (from the issue file's `Tracker:` line) and `.github/pull_request_template.md`; squash merge;
    - a reminder to `/clear` before the next item.
 
 ## Optional UI walk-through (only in repos that have the `playwright-cli` skill)

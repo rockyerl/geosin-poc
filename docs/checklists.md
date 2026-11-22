@@ -11,6 +11,7 @@
 - [ ] Implementation-log, project-state and CLAUDE.md "Last update" updated
 
 ## Pull request
+- [ ] One issue per PR: branch `<type>/<spec>-<NN>-<slug>` from `development`, PR into `development`, body has `Closes #N` (docs/workflow.md section 5)
 - [ ] Conventional Commit, linked spec, screenshot or GIF of the UI change
 - [ ] New dependency: licence checked, version meets the register, bundled offline
 

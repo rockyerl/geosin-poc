@@ -119,7 +119,7 @@ Code-health checks once code exists: `/thermo-nuclear-code-quality-review`, `/im
    - Update `CHANGELOG.md`, `docs/project-state.md`, and section 10 below.
 9. **Stay in scope.**
 
-Commits use Conventional Commits (`feat(map): satellite date slider`). One spec per PR.
+Commits use Conventional Commits (`feat(map): satellite date slider`). One issue per PR into `development` (branch `<type>/<spec>-<NN>-<slug>`, `Closes #N`); the spec is the milestone. See [docs/workflow.md](docs/workflow.md) section 5.
 
 ## 8. Docs index
 

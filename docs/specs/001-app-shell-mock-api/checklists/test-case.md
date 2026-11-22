@@ -10,3 +10,4 @@
 | TC-006 | Switch language | All visible strings translated | [ ] |
 | TC-007 | Gateway returns PERMISSION_DENIED | Friendly message with request_id | [ ] |
 | TC-008 | Mock mode | All nav views load fixture data | [ ] |
+| TC-009 | First visit, no stored preference; then set light and reload | Dark on first paint, no light flash; light persists after reload | [ ] |

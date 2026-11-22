@@ -23,7 +23,7 @@ Pre-task done (2026-11-22): `package.json` with pinned Biome 2.6.7, husky 9.1.7,
   - Confirmed in the pre-task (registry + audit clean): zustand 5.1.0 (no runtime dependencies), @tanstack/react-query 5.108.1, @tanstack/react-virtual 3.14.26, IBM Plex `@fontsource*` 5.3.0, shadcn CLI 4.23.0. react-router: newest 8.5.x older than 7 days at install.
   - **First step:** pin react-markdown, terra-draw, cytoscape-fcose and @connectrpc/connect-query with `pnpm view`, and add them to `geosint-contracts/docs/versions.md` (cross-repo doc change: PR there or ask the tech lead).
   - Others already registered: TanStack Query 5.108.1, Table 9.3.1, oidc-client-ts 3.5.0, ECharts 6.1.0, pmtiles 4.5.0, i18next 27.2.2 + react-i18next 18.0.3, DOMPurify 3.4.18, lucide-react 1.77.0, radix-ui newest.
-- **Design system:** import `src/styles/fonts.css` and `src/styles/theme.css` after `tailwindcss` in `src/index.css`; install the three IBM Plex `@fontsource*` packages; `shadcn init` against the existing tokens (don't let it overwrite `theme.css`; re-tokenise copied components: `bg-black/50` → an overlay token, `text-white` → the matching `*-foreground`); `src/lib/utils.ts` (`cn`); `src/lib/preferences.ts` (Zustand `persist`: theme `system|light|dark`, default dark, density, language) setting `html.dark` before first paint. Follow the `geosint-ui` skill.
+- **Design system:** import `src/styles/fonts.css` and `src/styles/theme.css` after `tailwindcss` in `src/index.css`; install the three IBM Plex `@fontsource*` packages; `shadcn init` against the existing tokens (don't let it overwrite `theme.css`; re-tokenise copied components: `bg-black/50` → an overlay token, `text-white` → the matching `*-foreground`); `src/lib/utils.ts` (`cn`); `src/lib/preferences.ts` (Zustand `persist`: theme `system|light|dark`, default dark, density, language). **Dark by default with no flash, CSP-safe:** `index.html` ships `<html lang="id" class="dark">`, so a first visit (or JS off) is dark with no script at all; a small same-origin, render-blocking `public/theme-init.js` in `<head>` (no inline script, allowed by `script-src 'self'`) reads the persisted preference and removes `dark` only when it resolves to light (`light`, or `system` + `prefers-color-scheme: light`). `preferences.ts` keeps the class in sync on change. Follow the `geosint-ui` skill.
 - **i18n:** react-i18next with `id` default and `en`. All strings externalized (WQ-002 decided).
 - **CSP:** `default-src 'self'`, `connect-src 'self' <gateway>`, no inline scripts, `Referrer-Policy: no-referrer` (Vite dev headers and the nginx config draft for deploy).
 
@@ -43,6 +43,7 @@ Pre-task done (2026-11-22): `package.json` with pinned Biome 2.6.7, husky 9.1.7,
 **Acceptance criteria:**
 - [ ] TC-005: a Playwright session makes 0 requests outside origin and gateway
 - [ ] TC-006: switching language translates every visible string
+- [ ] TC-009: first visit with no stored preference renders dark on first paint (no light flash); a stored `light` preference survives reload
 - [ ] The 7 previously unconfirmed libraries are pinned and recorded in the register
 - [ ] `pnpm install --frozen-lockfile` passes. The release-age rule is active.
 

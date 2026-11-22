@@ -22,7 +22,7 @@ using each role file as a checklist.
 **Plan heavy, execute light:** effort goes into the plan; the builder follows it without redesigning; the reviewer
 catches what was missed. **One issue per session:** start a fresh session or context for the next item.
 
-**Analysis before code:** only build an issue with `Status: ready-for-agent`, written by the triage guide
+**Analysis before code:** only build on the issue branch (`<type>/<spec>-<NN>-<slug>` from `development`; if on `main` or `development`, stop and ask the developer to create it), and only build an issue with `Status: ready-for-agent`, written by the triage guide
 (`.agents/skills/triage/`). If it isn't, or a `Blocked by:` item isn't `verified`, stop and say why. Exception: items the issue marks soft (`Contract dependencies are soft`, `Soft cross-domain dependency`) don't block; build with mocks or fixtures from the contract drafts, log the pending integration test, and don't mark the issue `verified` until those dependencies are verified.
 
 ## Steps
@@ -52,7 +52,7 @@ catches what was missed. **One issue per session:** start a fresh session or con
    - Blocking findings: code or docs → implementer; tests → test-writer; **plan wrong** → stop, back to step 3.
    - At most one fix round and one re-review. Never loop further.
 7. **Report:** status **built** (issue `Status: built`), files changed, tests with IDs, review verdict, the
-   commands in order ending with `task ci`, the commit message. After the commands are green, the developer sets
+   commands in order ending with `task ci`, the commit message, and the PR (into `development`, body `Closes #<N>` from the issue's `Tracker:` line, squash merge). After the commands are green, the developer sets
    `Status: verified` and ticks the `TC-xxx` rows.
 
 ## Never
