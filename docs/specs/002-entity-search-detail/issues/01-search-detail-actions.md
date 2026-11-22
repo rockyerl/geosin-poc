@@ -4,6 +4,7 @@ Status: ready-for-agent
 Category: enhancement
 Spec: 002 · Tasks: T001–T004 · Requirements: FR-001–FR-004 (actions without resolve)
 Blocked by: geosint-web/001/02, geosint-contracts/002/01
+Contract dependencies are soft: build against the drafts in geosint-contracts/docs/api-surface.md now; only imports change when the contracts issue merges.
 Assumptions: –
 
 ## Agent Brief
@@ -21,6 +22,10 @@ Not built.
   - `SourceList` (connector, collected_at, short sha256, "view raw" via the gateway)
   - relationships grouped by type
 - **Actions:** pin to case, open in graph, show on map, show timeline.
+
+**API surface (contracts):**
+- Calls `EntityService/SearchEntities` (stream), `/GetEntity`; `CaseService/PinEntity`; `CaseService/GetDownloadUrl` (view raw); `IntelligenceService/InferLocation` and `/AnalyzePhoto` for detail tabs.
+- Drafts: [entity.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/entity.proto), [cases.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/cases.proto), [intelligence.proto](../../../../../geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/intelligence.proto) · Index: [api-surface.md](../../../../../geosint-contracts/docs/api-surface.md)
 
 **Key interfaces:**
 - Shared components `ConfidenceBadge`, `SourceList`, `DummyBadge`

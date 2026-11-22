@@ -4,6 +4,7 @@ Status: ready-for-agent
 Category: enhancement
 Spec: 005 · Tasks: T001–T007 · Requirements: FR-001–FR-006
 Blocked by: geosint-web/001/02, geosint-contracts/002/02
+Contract dependencies are soft: build against the drafts in geosint-contracts/docs/api-surface.md now; only imports change when the contracts issue merges.
 Assumptions: –
 
 ## Agent Brief
@@ -18,6 +19,10 @@ Not built.
 - **Overlap:** windows where ≥ 2 entities are active are highlighted.
 - **Brushing:** sets the time range on the selection bus (100 ms debounce).
 - **Event overlay and drill-down:** event markers overlaid; clicking a bucket lists its events.
+
+**API surface (contracts):**
+- Calls `TimelineService/GetTimeline` (per-entity histograms shifted client-side for WIB/WITA/WIT; `overlap = true`).
+- Drafts: [timeline.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/timeline.proto) · Index: [api-surface.md](../../../../../geosint-contracts/docs/api-surface.md)
 
 **Key interfaces:**
 - Timeline component, selection-bus time range

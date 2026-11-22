@@ -20,6 +20,10 @@ After issue 01, basemap and satellite work.
 - **Time sync:** time range from the selection bus.
 - **Confidence toggle:** low-confidence locations hidden by default, distinct when shown.
 
+**API surface (contracts):**
+- Calls `GeoService/GetHeatmap`, `/GetActivityClusters`, `/CorrelateWithEvents`, `/ListEvents`; `CaseService/CreateTaskingFile` (AOI as GeoJSON in `TaskingJob.area_geojson`).
+- Drafts: [geo.proto](../../../../../geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/geo.proto), [cases.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/cases.proto) · Index: [api-surface.md](../../../../../geosint-contracts/docs/api-surface.md)
+
 **Key interfaces:**
 - Layer components, the AOI export format (agree with collector 001/03 tasking schema)
 

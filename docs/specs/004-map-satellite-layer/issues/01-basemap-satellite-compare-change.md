@@ -4,6 +4,7 @@ Status: ready-for-agent
 Category: enhancement
 Spec: 004 · Tasks: T001–T003, T009b · Requirements: FR-001–FR-003, FR-010
 Blocked by: geosint-web/001/02, geosint-contracts/003/02
+Contract dependencies are soft: build against the drafts in geosint-contracts/docs/api-surface.md now; only imports change when the contracts issue merges.
 Assumptions: –
 
 ## Agent Brief
@@ -17,6 +18,10 @@ Not built.
 - **Satellite:** `ListSatelliteScenes` for the view, a date slider, products (true color, NDVI, NDBI) and opacity. Tiles come from the `GetSatelliteLayer` template.
 - **Compare and change:** a swipe compare between two scenes. "Detect change" runs a `DetectChange` async job with a progress toast and draws polygons by change type.
 - **Tile auth:** `transformRequest` adds the JWT and `X-Geosint-Case` to tile requests. Tiles aren't audited one by one; the layer RPC is.
+
+**API surface (contracts):**
+- Calls `GeoService/ListSatelliteScenes`, `/GetSatelliteLayer`, `/DetectChange` (large areas via `JobService/StartJob` + `GetJob`). Tiles via `/tiles/...` with JWT + `X-Geosint-Case`.
+- Drafts: [geo.proto](../../../../../geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/geo.proto), [jobs.proto](../../../../../geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/jobs.proto) · Index: [api-surface.md](../../../../../geosint-contracts/docs/api-surface.md)
 
 **Key interfaces:**
 - `MapView`, the layer manager store, the transformRequest helper

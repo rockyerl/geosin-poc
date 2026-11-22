@@ -4,6 +4,7 @@ Status: ready-for-agent
 Category: enhancement
 Spec: 002 · Tasks: T005–T008, T008b, T009 · Requirements: FR-004 (resolve), FR-005–FR-008
 Blocked by: geosint-web/002/01, geosint-contracts/004/02 (records TS client)
+Contract dependencies are soft: build against the drafts in geosint-contracts/docs/api-surface.md now; only imports change when the contracts issue merges.
 Assumptions: –
 
 ## Agent Brief
@@ -18,6 +19,10 @@ After issue 01, search and detail exist with no analyst decisions.
 - **Records section:** "Lookup record" on phone and plate attributes. Results show a **DUMMY badge** and a "this lookup is logged" notice.
 - **Indicators:** stylometry and face-derived candidates are labelled **"indicator"**.
 - **Rename:** `UpdateEntityLabel` with a reason. The analyst label shows with the generated label as a subtitle.
+
+**API surface (contracts):**
+- Calls `EntityService/ResolveEntity`, `/MergeEntities`, `/UnmergeEntities`, `/UpdateEntityLabel`; `RecordsService/LookupPhone`, `/LookupVehicle` (via gateway, audited); `IntelligenceService/CompareStyle` (indicator).
+- Drafts: [entity.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/entity.proto), [records.proto](../../../../../geosint-contracts/docs/specs/004-collector-records-services/contracts/records.proto), [intelligence.proto](../../../../../geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/intelligence.proto) · Index: [api-surface.md](../../../../../geosint-contracts/docs/api-surface.md)
 
 **Key interfaces:**
 - Merge, unmerge and rename dialogs, the records section component

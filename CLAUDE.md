@@ -132,6 +132,7 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One spec 
 | [docs/workflow.md](docs/workflow.md) | Spec → issue → DoD, for Claude Code, other AI tools and no-AI |
 | [docs/adr/](docs/adr/README.md) | Repo ADRs + platform links |
 | [Version register](../geosint-contracts/docs/versions.md) | Patched-LTS floors |
+| [API surface](../geosint-contracts/docs/api-surface.md) | **Every RPC, Kafka topic and gateway route between repos** (who serves, who calls, draft protos) |
 
 ### Specs
 | # | Spec | Status |

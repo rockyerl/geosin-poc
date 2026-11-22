@@ -4,6 +4,7 @@ Status: ready-for-agent
 Category: enhancement
 Spec: 006 · Tasks: T003–T005, T007 · Requirements: FR-003–FR-005
 Blocked by: geosint-web/006/01, geosint-web/003/02 (graph snapshot export), geosint-contracts/001/01 (AuditService TS client), geosint-contracts/004/02
+Contract dependencies are soft: build against the drafts in geosint-contracts/docs/api-surface.md now; only imports change when the contracts issue merges.
 Assumptions: –
 
 ## Agent Brief
@@ -23,6 +24,10 @@ After issue 01, cases and workspace exist.
   - show `contains_dummy` prominently
 - **Audit view (auditor only):** `ListAuditRecords` with filters (case, user, action, time), paged table with request_id, user, action, purpose, result count, time. Lookup targets shown as hashes. CSV export of the filtered view (capped with a warning).
 - **Admin panel:** `GetSourceModes` / `SetSourceMode` with a confirmation dialog and reason.
+
+**API surface (contracts):**
+- Calls `CaseService/ExportEvidence` (job; `ExportEvidenceResult`), `JobService/GetJob`, `CaseService/GetDownloadUrl`; `AuditService/ListAuditRecords`; `RecordsService/GetSourceModes`, `/SetSourceMode`.
+- Drafts: [cases.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/cases.proto), [jobs.proto](../../../../../geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/jobs.proto), [audit.proto](../../../../../geosint-contracts/docs/specs/001-common-context-audit/contracts/audit.proto), [records.proto](../../../../../geosint-contracts/docs/specs/004-collector-records-services/contracts/records.proto) · Index: [api-surface.md](../../../../../geosint-contracts/docs/api-surface.md)
 
 **Key interfaces:**
 - Export wizard, audit table (@tanstack/react-table 9.3.1), admin modes panel

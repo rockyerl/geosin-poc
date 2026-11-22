@@ -4,6 +4,7 @@ Status: ready-for-agent
 Category: enhancement
 Spec: 006 · Tasks: T001, T002, T006 · Requirements: FR-001, FR-002, FR-006
 Blocked by: geosint-web/001/02, geosint-contracts/002/02
+Contract dependencies are soft: build against the drafts in geosint-contracts/docs/api-surface.md now; only imports change when the contracts issue merges.
 Assumptions: ASSUMPTION (CQ-001): per-user membership plus supervisor (client to confirm)
 
 ## Agent Brief
@@ -16,6 +17,10 @@ Not built.
 - **Case list:** member cases, or all for supervisors. Create, close and reopen. The owner or supervisor manages members.
 - **Workspace:** pinned entities by type, notes (markdown via react-markdown **without raw HTML**, versioned, author and time), saved graph layouts, recent activity.
 - **Indicators:** a subtle "logged" indicator on case actions.
+
+**API surface (contracts):**
+- Calls `CaseService/ListCases`, `/GetCase`, `/CreateCase`, `/AddMember`, `/RemoveMember`, `/CloseCase`, `/ReopenCase`, `/AddNote`, `/ListNoteVersions`, `/UnpinEntity`.
+- Drafts: [cases.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/cases.proto) · Index: [api-surface.md](../../../../../geosint-contracts/docs/api-surface.md)
 
 **Key interfaces:**
 - Case routes and components, the notes editor

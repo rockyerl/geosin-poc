@@ -4,6 +4,8 @@ Status: ready-for-agent
 Category: enhancement
 Spec: 001 · Tasks: T003–T006, T009, T010 · Requirements: FR-003–FR-006, FR-009
 Blocked by: geosint-web/001/01, geosint-contracts/002/02 (TS clients for cases), geosint-records/001/03 (persona manifest for fixtures)
+Contract dependencies are soft: build against the drafts in geosint-contracts/docs/api-surface.md now; only imports change when the contracts issue merges.
+Soft cross-domain dependency: records/001/03 is soft: start with a small hand-written persona fixture shaped like the manifest; switch to the generated manifest (`schema_version` checked) when it exists.
 Assumptions: ASSUMPTION (CQ-001): per-user case membership plus supervisor (client to confirm)
 
 ## Agent Brief
@@ -21,6 +23,11 @@ After issue 01, a styled shell with no auth or data exists.
   - errors: gRPC code → friendly message plus request_id
 - **Mock mode (`VITE_API_MODE=mock`):** `createRouterTransport` implementations for every gateway-facing service, with fixtures generated from the records persona manifest (`schema_version` checked).
 - **Layout:** left nav (Search, Graph, Map, Timeline, Notes, Audit) and a Ctrl+K palette.
+
+**API surface (contracts):**
+- Calls `CaseService/ListCases`, `/CreateCase` (case-less).
+- Mocks: Connect router transports for **every gateway-facing service**: EntityService, GraphService, TimelineService, CaseService, AuditService, JobService, IntelligenceService, GeoService, RecordsService (lookups and modes). Generated from the drafts until the contracts packages ship.
+- Drafts: [cases.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/cases.proto), [common.proto](../../../../../geosint-contracts/docs/specs/001-common-context-audit/contracts/common.proto), [entity.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/entity.proto), [graph.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/graph.proto), [timeline.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/timeline.proto), [audit.proto](../../../../../geosint-contracts/docs/specs/001-common-context-audit/contracts/audit.proto), [jobs.proto](../../../../../geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/jobs.proto), [intelligence.proto](../../../../../geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/intelligence.proto), [geo.proto](../../../../../geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/geo.proto), [records.proto](../../../../../geosint-contracts/docs/specs/004-collector-records-services/contracts/records.proto) · Index: [api-surface.md](../../../../../geosint-contracts/docs/api-surface.md)
 
 **Key interfaces:**
 - `lib/transport.ts`, `lib/interceptors.ts`, the `mocks/` router transports, the case-session store (zustand)

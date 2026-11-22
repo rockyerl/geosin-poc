@@ -23,7 +23,7 @@ using each role file as a checklist.
 catches what was missed. **One issue per session:** start a fresh session or context for the next item.
 
 **Analysis before code:** only build an issue with `Status: ready-for-agent`, written by the triage guide
-(`.agents/skills/triage/`). If it isn't, or a `Blocked by:` item isn't `verified`, stop and say why.
+(`.agents/skills/triage/`). If it isn't, or a `Blocked by:` item isn't `verified`, stop and say why. Exception: items the issue marks soft (`Contract dependencies are soft`, `Soft cross-domain dependency`) don't block; build with mocks or fixtures from the contract drafts, log the pending integration test, and don't mark the issue `verified` until those dependencies are verified.
 
 ## Steps
 

@@ -25,6 +25,10 @@ Not built.
 - **i18n:** react-i18next with `id` default and `en`. All strings externalized (WQ-002 decided).
 - **CSP:** `default-src 'self'`, `connect-src 'self' <gateway>`, no inline scripts, `Referrer-Policy: no-referrer` (Vite dev headers and the nginx config draft for deploy).
 
+**API surface (contracts):**
+- None yet (scaffold). Codegen of TS clients comes in 001/02.
+- Drafts: [common.proto](../../../../../geosint-contracts/docs/specs/001-common-context-audit/contracts/common.proto) · Index: [api-surface.md](../../../../../geosint-contracts/docs/api-surface.md)
+
 **Key interfaces:**
 - Theme tokens, i18n namespaces, the CSP header string
 

@@ -67,6 +67,7 @@ Ask a teammate or lead to read it when the change is non-trivial.
 ### Step F: Verify, then commit
 1. Run the commands from CLAUDE.md §5 (at least `task lint`, `task test`, plus `task test:integration` where it applies; finally `task ci`).
 2. All green: tick the `TC-xxx` rows' `Pass` column and set the issue to `Status: verified`.
+   **Soft dependencies:** if the issue marks a dependency soft (`Contract dependencies are soft` / `Soft cross-domain dependency`), you may build before it is done, using mocks or fixtures from the contract drafts ([api-surface](../../geosint-contracts/docs/api-surface.md)). Set `Status: built` and log "integration test pending"; set `verified` only after that dependency is verified and the integration test passes.
 3. Commit with Conventional Commits (`feat(scope): …`, header ≤ 100 chars, no work-item IDs in the header).
    Open a PR using `docs/checklists.md` → Pull request.
 
@@ -79,6 +80,7 @@ Status: needs-triage            # needs-info | ready-for-agent | ready-for-human
 Category: enhancement           # or bug
 Spec: <nnn> · Tasks: T001–T004 · Requirements: FR-001, FR-003
 Blocked by: geosint-contracts/001/01, Q-001
+Contract dependencies are soft: build against the drafts …   # optional; see Step F for what "soft" allows
 Assumptions: ASSUMPTION (Q-xxx): <default used>
 
 ## Agent Brief

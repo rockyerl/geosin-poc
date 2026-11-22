@@ -41,7 +41,7 @@ still in plan mode first and manual mode after. Each agent launch costs tokens t
 - `/feature-flow <spec> [task IDs]`: find the issue file that covers those tasks and continue as above.
 - If no issue file exists, or its status isn't `ready-for-agent`, tell the developer to run `/triage <spec>`
   first, and stop. (`ready-for-human` issues are for a person, not this flow.)
-- If any `Blocked by:` item isn't `verified`, report the blocker and stop.
+- If any `Blocked by:` item isn't `verified`, report the blocker and stop. **Exception: soft dependencies.** If the issue says `Contract dependencies are soft` or `Soft cross-domain dependency`, those items don't block: build against the contract drafts with mocks or fixtures as the note describes, and log in `implementation-log.md` that the integration test is pending. The issue can reach `built`, but not `verified`, until those dependencies are verified and the integration test passes. Same-repo blockers and dependencies without a soft note still stop you.
 
 ## Steps
 

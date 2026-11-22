@@ -19,6 +19,10 @@ After issue 01, the chart expands and lays out.
 - **Export:** PNG/SVG, also used by the evidence export (spec 006).
 - **Performance harness:** a 2 k-node / 5 k-edge harness page. Drag and zoom ≥ 30 FPS, recorded.
 
+**API surface (contracts):**
+- Calls `GraphService/FindCoActivity`, `/ShortestPath`; `CaseService/SaveLayout`, `/GetLayout`, `/CreateSnapshotUpload` (PNG/SVG for export); `IntelligenceService/ScoreCoordination` (optional panel).
+- Drafts: [graph.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/graph.proto), [cases.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/cases.proto), [intelligence.proto](../../../../../geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/intelligence.proto) · Index: [api-surface.md](../../../../../geosint-contracts/docs/api-surface.md)
+
 **Key interfaces:**
 - Layout JSON schema stored with the case, the export function used by spec 006
 

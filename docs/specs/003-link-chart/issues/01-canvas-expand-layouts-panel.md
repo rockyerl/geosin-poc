@@ -4,6 +4,7 @@ Status: ready-for-agent
 Category: enhancement
 Spec: 003 · Tasks: T001, T002, T005, T007, T010 · Requirements: FR-001, FR-002, FR-005, FR-007, FR-010
 Blocked by: geosint-web/002/01, geosint-contracts/002/02
+Contract dependencies are soft: build against the drafts in geosint-contracts/docs/api-surface.md now; only imports change when the contracts issue merges.
 Assumptions: –
 
 ## Agent Brief
@@ -18,6 +19,10 @@ Not built.
 - **Layouts:** fcose (default), concentric, hierarchical. Pin/unpin nodes, group selection.
 - **Side panel:** reuses the spec 002 components.
 - **Selection bus (zustand):** selected IDs drive the map and timeline.
+
+**API surface (contracts):**
+- Calls `GraphService/Expand` (`EntityNetwork.truncated` banner).
+- Drafts: [graph.proto](../../../../../geosint-contracts/docs/specs/002-entity-graph-services/contracts/graph.proto) · Index: [api-surface.md](../../../../../geosint-contracts/docs/api-surface.md)
 
 **Key interfaces:**
 - `GraphCanvas`, the element model mapped from `EntityNetwork`, selection-bus actions
