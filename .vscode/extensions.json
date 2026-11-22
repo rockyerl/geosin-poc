@@ -1,0 +1,4 @@
+{
+  "recommendations": ["task.vscode-task", "hverlin.mise-vscode", "redhat.vscode-yaml", "tamasfe.even-better-toml", "davidanson.vscode-markdownlint", "biomejs.biome", "bradlc.vscode-tailwindcss", "vitest.explorer", "ms-playwright.playwright", "lokalise.i18n-ally", "anthropic.claude-code"],
+  "unwantedRecommendations": ["esbenp.prettier-vscode", "dbaeumer.vscode-eslint"]
+}
