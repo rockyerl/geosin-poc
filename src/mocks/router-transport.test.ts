@@ -156,6 +156,22 @@ describe("mock transport: roles and request IDs", () => {
     expect(res.records).toHaveLength(6);
   });
 
+  it("lets an auditor read audit records across cases with no case open (WQ-009)", async () => {
+    const api = createTestApi({ roles: ["auditor"], active: null });
+
+    const res = await api.client(AuditService).listAuditRecords({});
+
+    expect(res.records.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("still rejects an analyst reading audit records with no case open", async () => {
+    const api = createTestApi({ roles: ["analyst"], active: null });
+
+    const error = await failure(api.client(AuditService).listAuditRecords({}));
+
+    expect(error.code).toBe(Code.PermissionDenied);
+  });
+
   it("rejects an analyst changing a source mode with PermissionDenied", async () => {
     const api = createTestApi({ roles: ["analyst"] });
 

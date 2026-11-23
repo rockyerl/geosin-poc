@@ -123,6 +123,15 @@ describe("createContextInterceptor", () => {
     }
   });
 
+  it("treats exactly the four contract case-less RPCs as case-less (WQ-009)", () => {
+    expect([...CASE_LESS_METHODS].sort()).toEqual([
+      "geosint.audit.v1.AuditService/GetAuditRecord",
+      "geosint.audit.v1.AuditService/ListAuditRecords",
+      "geosint.cases.v1.CaseService/CreateCase",
+      "geosint.cases.v1.CaseService/ListCases",
+    ]);
+  });
+
   it("lets the case-less RPCs through when no case is open", async () => {
     const noCase = createContextInterceptor(() => null);
     const method = CaseService.method.listCases;

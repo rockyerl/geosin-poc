@@ -3,11 +3,11 @@ import { AuditService } from "@/gen/geosint/audit/v1/audit_pb";
 import type { FixtureDb } from "../fixtures/build";
 import type { MockGateway } from "../gateway";
 
-// Auditor role required (enforced in core; emulated here).
+// Auditor role required (enforced in core; emulated here). Case-less: review spans cases (WQ-009).
 export function registerAudit(router: ConnectRouter, db: FixtureDb, gw: MockGateway): void {
   router.service(AuditService, {
     listAuditRecords(req) {
-      gw.check(req.ctx, { role: "auditor" }, db);
+      gw.check(req.ctx, { caseLess: true, role: "auditor" }, db);
       const records = db.auditRecords.filter(
         (r) => !req.filterCaseId || r.caseId === req.filterCaseId,
       );
@@ -15,7 +15,7 @@ export function registerAudit(router: ConnectRouter, db: FixtureDb, gw: MockGate
     },
 
     getAuditRecord(req) {
-      gw.check(req.ctx, { role: "auditor" }, db);
+      gw.check(req.ctx, { caseLess: true, role: "auditor" }, db);
       const record = db.auditRecords.find((r) => r.id === req.id);
       if (!record) throw gw.error(Code.NotFound, "audit record not found");
       return { record };

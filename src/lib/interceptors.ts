@@ -6,10 +6,13 @@ import { RequestContextSchema } from "@/gen/geosint/common/v1/common_pb";
 // ASSUMPTION (WQ-008): the gateway returns the request ID in this response header or trailer.
 export const REQUEST_ID_HEADER = "x-request-id";
 
-// The issue names only these two as case-less; AuditService stays case-carrying (WQ-009).
+// The case-less RPCs, as the built contracts define them (cases.proto, audit.proto; WQ-009).
+// Audit review spans cases, so AuditService carries no case.
 export const CASE_LESS_METHODS: ReadonlySet<string> = new Set([
   "geosint.cases.v1.CaseService/ListCases",
   "geosint.cases.v1.CaseService/CreateCase",
+  "geosint.audit.v1.AuditService/ListAuditRecords",
+  "geosint.audit.v1.AuditService/GetAuditRecord",
 ]);
 
 // ASSUMPTION (WQ-009): purpose sent on the case-less RPCs.
