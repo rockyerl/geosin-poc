@@ -1,0 +1,30 @@
+{
+  "app": {
+    "name": "GEOSINT",
+    "tagline": "Analyst interface"
+  },
+  "scaffold": {
+    "status": "App scaffold ready. Analysis views follow."
+  },
+  "preferences": {
+    "title": "Display preferences",
+    "theme": {
+      "label": "Theme",
+      "system": "Follow system",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "density": {
+      "label": "Density",
+      "compact": "Compact",
+      "comfortable": "Comfortable"
+    },
+    "language": {
+      "label": "Language"
+    }
+  },
+  "languageNames": {
+    "id": "Bahasa Indonesia",
+    "en": "English"
+  }
+}

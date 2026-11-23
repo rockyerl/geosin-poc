@@ -226,6 +226,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["public/theme-init.js"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": "off"
+          }
+        }
+      }
     }
   ],
   "tailwind": {

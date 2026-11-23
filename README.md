@@ -69,13 +69,13 @@ cd geosint-web
 mise install          # pinned Node
 task setup            # pnpm install (from the internal registry mirror)
 
-pnpm dev              # http://localhost:5173 with the MOCK API (no backend needed)
+pnpm dev              # http://127.0.0.1:5173 with the MOCK API (no backend needed)
 
 # Against a local backend (core gateway + Keycloak via geosint-deploy):
 task -d ../geosint-deploy up:analysis
 pnpm dev:live
 ```
-Environment variables are documented in `.env.example` *(planned)*: `VITE_API_MODE`, `VITE_GATEWAY_URL`, `VITE_OIDC_AUTHORITY`, `VITE_OIDC_CLIENT_ID`.
+Environment variables are documented in `.env.example`: `VITE_API_MODE`, `VITE_GATEWAY_URL`, `VITE_OIDC_AUTHORITY`, `VITE_OIDC_CLIENT_ID`.
 
 ## Available scripts
 | Script | Description |

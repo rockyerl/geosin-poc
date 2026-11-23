@@ -1,6 +1,6 @@
 # 01 Scaffold with supply-chain rules, version pins, theme, i18n and CSP
 
-Status: ready-for-agent
+Status: verified
 Category: enhancement
 Spec: 001 · Tasks: T001, T002, T007, T008 · Requirements: FR-001, FR-002, FR-007, FR-008
 Blocked by: –
@@ -42,11 +42,11 @@ Pre-task done (2026-11-22): `package.json` with pinned Biome 2.6.7, husky 9.1.7,
 - ASSUMPTION (WQ-003) as in the header.
 
 **Acceptance criteria:**
-- [ ] TC-005: a Playwright session makes 0 requests outside origin and gateway
-- [ ] TC-006: switching language translates every visible string
-- [ ] TC-009: first visit with no stored preference renders dark on first paint (no light flash); a stored `light` preference survives reload
-- [ ] The 7 previously unconfirmed libraries are pinned and recorded in the register
-- [ ] `pnpm install --frozen-lockfile` passes. The release-age rule is active.
+- [x] TC-005: a Playwright session makes 0 requests outside origin and gateway
+- [x] TC-006: switching language translates every visible string
+- [x] TC-009: first visit with no stored preference renders dark on first paint (no light flash); a stored `light` preference survives reload
+- [x] The 7 previously unconfirmed libraries are pinned and recorded in the register (react-router by the register's install-time rule; see implementation-log)
+- [x] `pnpm install --frozen-lockfile` passes. The release-age rule is active.
 
 **Out of scope:**
 - Auth, case context, transport, mocks, layout (issue 02)

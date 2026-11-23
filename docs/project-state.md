@@ -1,6 +1,6 @@
 # Project State: geosint-web
 
-> Last updated: 2026-11-22 · Phase: **Pre-contract / proof build** · Status: **Docs only, no code yet**
+> Last updated: 2026-11-23 · Phase: **Pre-contract / proof build** · Status: **Scaffold verified (001/01)**
 
 ## 1. Product context
 Part of the **GEOSINT + Anonymous Account Profiler** platform (on-prem, government client). The client benchmarks against **Palantir Gotham, IBM i2 Analyst's Notebook and Maltego**, so **this UI is what the client judges**. It must feel like a real intelligence platform, not a prototype. Decisions: `../geosint-contracts/docs/platform/GEOSINT Pre-Contract Build Plan.html` ("Moves") and `../geosint-contracts/docs/adr/`.
@@ -24,7 +24,7 @@ It talks **only to the core gateway** (Connect). It works from week 1 against a 
 |---|---|
 | **Pre-task (design + tooling)** | ✅ 2026-11-22: tone-fixed palette, light + dark tokens (`src/styles/theme.css`, compiles with Tailwind 4.3.3), IBM Plex fonts, `geosint-ui` + `frontend-design` skills, Biome 2.6.7 with Tailwind token rules, husky + lint-staged + commitlint (scopes), `.editorconfig`. [Design system](design/design-system.md). |
 | **Triage (analysis gate)** | ✅ 2026-11-22: **11 issues, all ready-for-agent**. 001/01 must pin 7 libraries not yet confirmed in the register before use. |
-| 001 Shell: 01 scaffold + supply-chain rules + pins + theme + i18n + CSP · 02 auth, case context, interceptors, mocks, layout | 🟢 ready |
+| 001 Shell: 01 scaffold + supply-chain rules + pins + theme + i18n + CSP · 02 auth, case context, interceptors, mocks, layout | ✅ 01 verified (register rows for 11 tooling packages pending before merge) · 🟢 02 ready |
 | 002 Search: 01 search + detail · 02 resolve/merge, records lookups, rename | 🟢 ready |
 | 003 Link chart: 01 canvas, expand, layouts · 02 co-activity, path, save, export, perf | 🟢 ready |
 | 004 Map: 01 basemap, satellite, compare, change · 02 heatmap, clusters, events, AOI | 🟢 ready |

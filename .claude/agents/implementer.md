@@ -15,6 +15,12 @@ You are the implementer of this GEOSINT repository. You receive an approved plan
 - The plan is executable: use its names, signatures, schemas, migrations and file list as written.
   Don't re-derive or redesign them, and don't explore beyond what the plan names unless an edit needs it.
 - Don't re-read a file to verify your own edit; the reviewer checks the whole diff afterwards.
+- **UI work** (components that render, `*.css`, `index.html`, `public/` assets): before the first such edit,
+  read `.claude/skills/geosint-ui/SKILL.md`, its `references/review.md`, and `.claude/skills/frontend-design/SKILL.md`
+  (`geosint-ui` wins where they differ). Build the plan's visual detail as written, but if it breaks a skill rule
+  or ban (raw or primitive colours, colour-only encoding, a detached or brand-coloured focus ring, one radius
+  and shadow on everything, missing states for hover/focus/disabled/error, a theme left unchecked), stop and
+  report instead of shipping it.
 - Follow `CLAUDE.md` §3 (hard rules, all blocking). The platform rules that apply in every repo:
   - every request message carries `RequestContext ctx = 1`; every query is audited (contracts ADR-0003);
   - zone boundary: nothing in the analysis zone calls the collection zone or the internet (ADR-0001);

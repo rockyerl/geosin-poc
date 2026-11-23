@@ -185,7 +185,8 @@
 
   --border: var(--color-neutral-300); /* decorative dividers */
   --input: var(--color-neutral-500); /* form control borders: >= 3:1 */
-  --ring: var(--color-primary-400);
+  /* Keyboard focus is neutral: colour stays reserved for brand, selection and status (design-system §4). */
+  --ring: var(--color-neutral-800);
 
   --sidebar: var(--color-primary-700);
   --sidebar-foreground: var(--color-primary-50);
@@ -280,7 +281,7 @@
 
   --border: var(--color-neutral-800);
   --input: var(--color-neutral-600);
-  --ring: var(--color-primary-300);
+  --ring: var(--color-neutral-200);
 
   --sidebar: var(--color-primary-950);
   --sidebar-foreground: var(--color-neutral-300);
@@ -418,6 +419,12 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+  /* Form controls: the focus line sits on the control's own border (same radius, no detached halo).
+     An outline, not a box-shadow, so it survives forced-colors mode. :where() keeps it overridable. */
+  :where(input, select, textarea):focus-visible {
+    outline-offset: -1px;
+    border-color: var(--ring);
   }
   @media (prefers-reduced-motion: reduce) {
     *,

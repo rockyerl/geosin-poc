@@ -22,3 +22,7 @@ dist/
 coverage/
 playwright-report/
 test-results/
+blob-report/
+*.tsbuildinfo
+# playwright-cli session output (page snapshots, console logs, screenshots)
+.playwright-cli/

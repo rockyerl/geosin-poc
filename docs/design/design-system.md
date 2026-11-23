@@ -47,7 +47,8 @@ Scale (px / weight): page title 20/600 · panel title 15/600 · body 14/400 · d
 |---|---|
 | Surfaces | `background` (canvas) · `card` (panels) · `popover` (floating) · `surface-inset` (wells, filters) |
 | Text | `foreground` · `muted-foreground` (secondary) · `subtle-foreground` (tertiary) |
-| Brand | `primary` / `primary-foreground` · `accent` / `accent-foreground` · `ring` |
+| Brand | `primary` / `primary-foreground` · `accent` / `accent-foreground` |
+| Focus | `ring`: neutral, high contrast (light neutral-800, dark neutral-200), see §5a |
 | Attention | `highlight` / `highlight-foreground` · `highlight-text` |
 | Status | `destructive` · `success` · `warning` · `info` (each with `-muted` background) |
 | Platform | `dummy` / `dummy-foreground` / `dummy-border` · `indicator` / `indicator-foreground` |
@@ -60,6 +61,17 @@ Scale (px / weight): page title 20/600 · panel title 15/600 · body 14/400 · d
 
 Contrast (checked 2026-11-22): every text pair ≥ 4.5:1, every UI mark and input border ≥ 3:1, in both themes.
 Examples: light body 15.8:1, light tertiary 5.3:1, light DUMMY badge 5.9:1, dark muted 11.0:1, dark primary 9.7:1.
+
+## 5a. Focus and form-control states
+Keyboard focus is **neutral**, not a brand or attention colour (changed 2026-11-23, web 001/01 review):
+- Forest on the dark theme is a bright green on near-black (a banned look in the `geosint-ui` skill), and amber
+  is shared with `warning`, so a coloured focus would read as brand or as a warning. Colour stays for meaning.
+- Form controls step up in luminance: rest `border-input` → hover `border-muted-foreground` → focus a 2px
+  `ring` line on the control's own border (`outline-offset: -1px`, same radius, no gap). Set in the `theme.css`
+  base layer for `input`, `select` and `textarea`, so components inherit it; it is an outline, so it survives
+  forced-colors mode.
+- Other focusable elements (buttons, links) keep the 2px `ring` outline with a 2px offset.
+- Contrast: focus line vs card about 16:1 (dark) and 13:1 (light).
 
 ## 5. Theme switching
 - `html.dark` class (Tailwind `@custom-variant dark`). Preference: `system` | `light` | `dark`, default `dark`.

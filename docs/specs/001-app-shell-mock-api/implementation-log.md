@@ -1,0 +1,26 @@
+# Implementation log: 001 app shell, auth, case context, mock API
+
+## 2026-11-23: issue 01 (scaffold, supply chain, theme, i18n, CSP)
+
+- **Build now, install later.** Built with final exact pins; `pnpm install` and all checks run from 2026-11-26 09:05 UTC (16:05 WIB). Earlier install fails with `ERR_PNPM_NO_MATURE_MATCHING_VERSION` (7-day release-age rule). Young floors: vitest 5.1.1 (clears 2026-11-25 07:36 UTC), react-i18next 18.0.3 (2026-11-26 05:51 UTC), i18next 27.2.2 (2026-11-26 09:04 UTC, the last). The issue listed only react-i18next; vitest and i18next are also young. No `minimumReleaseAgeExclude` (not a security floor).
+- **"7 previously unconfirmed libraries" AC.** Original triage list: zustand, react-router, @tanstack/react-virtual, react-markdown, terra-draw, cytoscape-fcose, @connectrpc/connect-query. On contracts `development`: zustand 5.1.0 and react-virtual 3.14.26 confirmed (pre-task); the other four confirmed via contracts PR #19 (2026-11-23); react-router is recorded with the register's rule "newest 8.5.x at least 7 days old at install", which the issue restates. react-router is not installed in 001/01, so its exact pin (8.5.2, clears 2026-11-25 16:13 UTC) is written to the register when 001/02 installs it. The AC is ticked on that basis at verification.
+- **Deviation from the issue:** `components.json` is hand-written instead of `shadcn init`, so `src/styles/theme.css` is never rewritten.
+- **`build.assetsInlineLimit: 0`:** no `data:` font/image URIs, so `font-src` and `img-src 'self'` hold.
+- **Dev CSP nonce:** Vite's dev inline scripts/styles are tagged via `html.cspNonce`, so dev keeps the strict CSP. Build output has no inline code.
+- **`frame-ancestors 'self'`** (not `'none'`): oidc-client-ts silent renew in 001/02 frames the app's own callback page.
+- **Gateway origin:** no origin is defined anywhere; CSP `connect-src` takes it from `VITE_GATEWAY_URL`, default same origin only.
+- **Deferred to 001/02 (first use):** react-router, @tanstack/react-query, @connectrpc/*, lucide-react (installable 2026-11-27), class-variance-authority, tw-animate-css, copied shadcn components. T002 stays `[~]` until icons land.
+- **nginx template** `deploy/nginx/security-headers.conf.template` is a draft for geosint-deploy, generated from `config/security-headers.ts`.
+- **Tests written:** vitest.setup.ts, unit tests for security headers, preferences, theme-init, i18n and the preferences panel, and e2e offline/theme/i18n for TC-005/TC-009/TC-006. `src/test/match-media.ts` is a plan addition by the test-writer (shared controllable matchMedia stub).
+- **WQ-006 opened** (gateway origin for the CSP); the ASSUMPTION default is used (`VITE_GATEWAY_URL`, empty = same origin only).
+- **Licences not yet in the register:** @vitejs/plugin-react 6.3.0 MIT, @tailwindcss/vite 4.3.5 MIT, jsdom 31.0.1 MIT, @testing-library/dom 10.4.2 MIT, @testing-library/jest-dom 7.0.1 MIT, @testing-library/user-event 14.6.12 MIT, @types/react 19.3.0 MIT, @types/react-dom 19.3.0 MIT, @types/node 26.6.6 MIT, clsx 2.1.1 MIT, tailwind-merge 3.7.0 MIT. Register rows pending a geosint-contracts PR (like #19) before install.
+- **After install:** check that Playwright 1.65.1's bundled Chromium is at least 158.0.8127.36 (register Chromium row).
+
+## Verification: issue 01
+
+- **First run fixes (tests only, no production change):**
+  - `src/lib/theme-init.test.ts` and `config/security-headers.test.ts` resolved file paths with `new URL(…, import.meta.url)`, which is not a `file:` URL under jsdom; they now use `resolve(process.cwd(), …)` (Vitest's cwd is the project root).
+  - `e2e/offline.spec.ts` (TC-005) hung in Firefox on `waitForLoadState("networkidle")`; it now waits for `document.fonts.ready`, the only lazy loads after the preference switches.
+- **Developer run, all green:** `pnpm install`, `pnpm audit`, Playwright Chromium build check, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm e2e` (chromium + firefox), manual dev-server check (no CSP violations, dark first paint, keyboard focus on all selects). TC-005, TC-006, TC-009 ticked; issue set to `Status: verified`.
+- **Focus state (developer finding in the manual check):** the select focus showed a detached forest-green outline (2px offset, its own radius). `--ring` is now neutral (light neutral-800, dark neutral-200) and the `theme.css` base layer draws form-control focus on the control's own border (`outline-offset: -1px`); selects gained a `hover:border-muted-foreground` step. Rationale and rule in design-system §5a. Forest focus on dark was the banned "bright green on near-black"; amber is shared with `warning`.
+- **Still open:** register rows for the 11 packages listed above (geosint-contracts PR) must merge before this issue's PR. Non-blocking: Vite warns that `import "./config/security-headers"` has no extension (future `configLoader: 'native'` default).

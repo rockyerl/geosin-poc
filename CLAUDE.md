@@ -68,7 +68,9 @@ Need something out of scope? **Stop.** Add a row to `docs/questions.md`.
 | Tests | Vitest + Testing Library, Playwright |
 | Tasks / toolchain | pnpm scripts, wrapped by go-task; mise |
 
-## 5. Commands *(planned)*
+## 5. Commands
+
+`dev:live` arrives with the transport in 001/02.
 
 ```bash
 task setup            # mise (Node) + pnpm install
@@ -158,9 +160,10 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One issue
 
 ## 10. Last update
 
-- **Date:** 2026-11-22
-- **Last change:** docs scaffold: CLAUDE.md, README, project-state, architecture, checklists, questions, ADRs 0001–0003, specs 001–006.
+- **Date:** 2026-11-23
+- **Last change:** 001/01 verified: Vite/React scaffold, pinned deps, theme wiring, id/en i18n, CSP headers; lint, typecheck, unit tests and e2e (chromium + firefox) green; TC-005, TC-006, TC-009 pass.
+- **Earlier 2026-11-22:** docs scaffold: CLAUDE.md, README, project-state, architecture, checklists, questions, ADRs 0001–0003, specs 001–006.
 - **Also 2026-11-22:** agents + skills added (`.claude/`, tool-neutral `.agents/` + `AGENTS.md`), `docs/workflow.md`; plan moved to `geosint-contracts/docs/platform/`.
-- **Currently working on:** pre-task done 2026-11-22: design system (tone-fixed palette, light + dark tokens, IBM Plex fonts), `geosint-ui` + `frontend-design` skills, Biome 2.6 rules, husky (pre-commit, commit-msg, pre-push), commitlint scopes, `.editorconfig`. 11 issues `ready-for-agent`.
-- **Next step:** `/feature-flow 001 01`: scaffold Vite/React on top of the existing tooling and tokens (pin the remaining libraries first), then the order in `docs/project-state.md`.
-- **Blocked by:** nothing for 001/01. 001/02 needs contracts 002/02 and the records persona manifest (001/03).
+- **Currently working on:** 001/01 verified; PR into `development` pending.
+- **Next step:** merge the geosint-contracts register PR for the 11 tooling packages, then the 001/01 PR; then `/feature-flow 001 02`.
+- **Blocked by:** the 001/01 PR waits for the register rows of the 11 new packages (geosint-contracts PR). 001/02 needs contracts 002/02 and the records persona manifest (001/03).

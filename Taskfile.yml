@@ -1,0 +1,39 @@
+version: "3"
+
+tasks:
+  setup:
+    desc: Install toolchain (mise), dependencies and Playwright browsers
+    cmds:
+      - mise install
+      - pnpm install --frozen-lockfile
+      - pnpm exec playwright install chromium firefox
+
+  lint:
+    cmds:
+      - pnpm lint
+
+  typecheck:
+    cmds:
+      - pnpm typecheck
+
+  test:
+    cmds:
+      - pnpm test
+
+  build:
+    cmds:
+      - pnpm build
+
+  e2e:
+    cmds:
+      - pnpm e2e
+
+  ci:
+    desc: lint, typecheck, test, build, e2e
+    cmds:
+      - pnpm install --frozen-lockfile
+      - task: lint
+      - task: typecheck
+      - task: test
+      - task: build
+      - task: e2e

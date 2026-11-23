@@ -29,6 +29,11 @@ Check the diff against:
   any assumption taken. A behaviour change without a spec change is blocking.
 - **Tests:** every covered `TC-xxx` in `checklists/test-case.md` has exactly one test whose name starts with it;
   security, determinism, offline and failure-path tests exist where they apply.
+- **UI (when the diff touches components, styles, `index.html` or `public/`):** read
+  `.agents/skills/geosint-ui/SKILL.md`, `.agents/skills/geosint-ui/references/review.md` and
+  `.agents/skills/frontend-design/SKILL.md`, then check the diff against the review checklist. A `geosint-ui` ban
+  or a semantic-token violation is blocking. You can't see the rendered page: list the states and themes the
+  coordinator's `playwright-cli` screenshots must confirm (light + dark, `id` + `en` where text changed, hover/focus).
 
 ## Pass 2: structural quality
 Read `.agents/skills/thermo-nuclear-code-quality-review/SKILL.md` and apply its standards and approval bar

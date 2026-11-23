@@ -75,6 +75,11 @@ still in plan mode first and manual mode after. Each agent launch costs tokens t
      `build`, `ci`) with a scope from the repo's domain (e.g. `gateway`, `resolver`, `telegram`, `normalizer`,
      `narrative`, `map`, `relay`), header ≤ 100 characters, no work-item IDs (`FR-…`, `T…`, `TC-…`, `Q-…`) in
      the header, the context in words in the body, with no AI attribution line (no `Co-Authored-By`, no "Generated with").
+   **UI issues** (any screen, component, style or theme change): before writing the plan, invoke the `geosint-ui`
+   and `frontend-design` skills (`geosint-ui` wins where they differ) and question design-system defaults against
+   their bans instead of copying them. The plan then states the visual decisions explicitly: semantic tokens per
+   element, every state (rest, hover, focus, disabled, error, empty, loading), both themes, and the screenshot
+   check from the "UI screenshot check" section below.
    Call the advisor at most once, here, when the analysis is long or uncertain. Ask questions until the need
    is clear. Then call **ExitPlanMode** for the developer's approval. Do nothing else until it is approved.
 
@@ -106,18 +111,22 @@ still in plan mode first and manual mode after. Each agent launch costs tokens t
    - files changed, tests added (with `TC-xxx` IDs), review verdict and any open findings;
    - the commands to run, in order, from CLAUDE.md §5, ending with `task ci`;
    - after they're green, the developer sets the issue to `Status: verified` and ticks the `TC-xxx` rows;
-   - for UI changes, the manual checks; offer a `playwright-cli` walk-through (see below) if this repo has that skill;
+   - for UI changes, the manual checks and the screenshots from the UI screenshot check (see below), with their paths;
    - the commit message;
    - the PR: push the issue branch, open a PR into `development` titled with the commit header, body `Closes #<N>`
      (from the issue file's `Tracker:` line) and `.github/pull_request_template.md`; squash merge;
    - a reminder to `/clear` before the next item.
 
-## Optional UI walk-through (only in repos that have the `playwright-cli` skill)
+## UI screenshot check (required for UI changes, in repos that have the `playwright-cli` skill)
 
-Only when the developer asks, and only after they have started the app themselves (`pnpm dev` in geosint-web, or
-`task demo:run` in geosint-deploy), the main session may use the `playwright-cli` skill to walk the manual checks
-or demo scenario steps and report what it saw, with screenshots if useful. It never starts or stops servers and
-never edits code during the walk-through.
+Tokens and code review can't show how a screen looks. For every UI change, once the developer has started the app
+(`pnpm dev` in geosint-web, or `task demo:run` in geosint-deploy; ask them to if it isn't running), the main session
+uses the `playwright-cli` skill (global `playwright-cli`, or `npx --no-install playwright cli` from the repo) to
+screenshot the changed screen at 1920×1080, in light and dark, in `id` and `en` where text changed, including the
+interactive states the reviewer listed (hover, keyboard focus). Save them in the session scratchpad, look at each
+one against the `geosint-ui` rules and its `references/review.md`, and route anything wrong as a review finding
+(same one-round rule). The same skill may walk the manual checks or demo steps when the developer asks. It never
+starts or stops servers and never edits code during the check.
 
 ## Never
 

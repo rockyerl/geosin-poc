@@ -42,6 +42,9 @@ catches what was missed. **One issue per session:** start a fresh session or con
    - the test list with `TC-xxx` IDs, plus security, determinism, offline and failure-path tests;
    - the line **"Do not deviate from this plan. If it looks wrong or incomplete, stop and report."**;
    - the commands to run (CLAUDE.md §5 `task` targets) and a Conventional Commits message (no work-item IDs in the header).
+   - **UI issues:** first read `.agents/skills/geosint-ui/` and `.agents/skills/frontend-design/` (`geosint-ui` wins
+     where they differ) and question design-system defaults against their bans; the plan states semantic tokens per
+     element, every state (rest, hover, focus, disabled, error, empty, loading), both themes, and the screenshot check.
    **Get the developer's approval before any edit.**
 
 4. **Build:** the `implementer` role gets the full approved plan text. A human approves each edit.
@@ -51,6 +54,10 @@ catches what was missed. **One issue per session:** start a fresh session or con
    `.agents/skills/thermo-nuclear-code-quality-review/`).
    - Blocking findings: code or docs → implementer; tests → test-writer; **plan wrong** → stop, back to step 3.
    - At most one fix round and one re-review. Never loop further.
+   - **UI changes:** after the developer starts the app, screenshot the changed screen with `.agents/skills/playwright-cli/`
+     (1920×1080, light and dark, `id` and `en` where text changed, hover and keyboard focus), check each against
+     `geosint-ui` `references/review.md`, and treat problems as review findings (same one-round rule). Never start
+     or stop servers yourself.
 7. **Report:** status **built** (issue `Status: built`), files changed, tests with IDs, review verdict, the
    commands in order ending with `task ci`, the commit message, and the PR (into `development`, body `Closes #<N>` from the issue's `Tracker:` line, squash merge). After the commands are green, the developer sets
    `Status: verified` and ticks the `TC-xxx` rows.

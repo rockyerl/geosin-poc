@@ -1,0 +1,30 @@
+{
+  "app": {
+    "name": "GEOSINT",
+    "tagline": "Antarmuka analis"
+  },
+  "scaffold": {
+    "status": "Kerangka aplikasi siap. Tampilan analisis menyusul."
+  },
+  "preferences": {
+    "title": "Preferensi tampilan",
+    "theme": {
+      "label": "Tema",
+      "system": "Ikuti sistem",
+      "light": "Terang",
+      "dark": "Gelap"
+    },
+    "density": {
+      "label": "Kepadatan",
+      "compact": "Rapat",
+      "comfortable": "Lega"
+    },
+    "language": {
+      "label": "Bahasa"
+    }
+  },
+  "languageNames": {
+    "id": "Bahasa Indonesia",
+    "en": "English"
+  }
+}
