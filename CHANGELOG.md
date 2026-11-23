@@ -18,5 +18,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Density preference now changes row, control and panel sizes; shared `Select` with a visible focus border; self-hosted favicon (001/02).
 
 ### Fixed
+- An auditor can list audit records with no case open: AuditService RPCs are case-less, as the built contracts define (001/02, WQ-009).
 - The user menu no longer shows on first paint: a display class overrode the closed-popover rule (001/02).
 - Palette and dialogs focus their first field reliably when opened (001/02).

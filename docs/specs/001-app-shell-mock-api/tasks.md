@@ -9,4 +9,4 @@
 - [x] T007 i18n setup with id/en (FR-007)
 - [x] T008 CSP and the no-external-requests test (FR-008)
 - [x] T009 Layout, nav, header, Ctrl+K palette (FR-009)
-- [~] T010 Run [test cases](checklists/test-case.md); update the docs (mock run green 2026-11-23; integration with contracts 002/02 and records 001/03 pending)
+- [~] T010 Run [test cases](checklists/test-case.md); update the docs (mock run green 2026-11-23; contracts 002/02 verified and built protos re-vendored, WQ-009 case-less audit fixed; pending: records 001/03, `@geosint/contracts` packaging (contracts 005/02), release-age excludes removed on or after 2026-11-27, integration test)

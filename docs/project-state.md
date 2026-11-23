@@ -24,14 +24,14 @@ It talks **only to the core gateway** (Connect). It works from week 1 against a 
 |---|---|
 | **Pre-task (design + tooling)** | ✅ 2026-11-22: tone-fixed palette, light + dark tokens (`src/styles/theme.css`, compiles with Tailwind 4.3.3), IBM Plex fonts, `geosint-ui` + `frontend-design` skills, Biome 2.6.7 with Tailwind token rules, husky + lint-staged + commitlint (scopes), `.editorconfig`. [Design system](design/design-system.md). |
 | **Triage (analysis gate)** | ✅ 2026-11-22: **11 issues, all ready-for-agent**. 001/01 must pin 7 libraries not yet confirmed in the register before use. |
-| 001 Shell: 01 scaffold + supply-chain rules + pins + theme + i18n + CSP · 02 auth, case context, interceptors, mocks, layout | ✅ 01 verified (register rows for 11 tooling packages pending before merge) · 🔨 02 built 2026-11-23 on the soft path (vendored contract drafts, hand-written personas); lint, typecheck, 200 unit tests, e2e mock (Chromium + Firefox), `task ci` and the UI screenshot check green; TC-001 to TC-009 ticked (TC-001/003/007 live variants pending); **merge gate:** not before geosint-contracts 002/02 and geosint-records 001/03 are verified, imports are switched and the integration test passes |
+| 001 Shell: 01 scaffold + supply-chain rules + pins + theme + i18n + CSP · 02 auth, case context, interceptors, mocks, layout | ✅ 01 verified (register rows for 11 tooling packages pending before merge) · 🔨 02 built 2026-11-23 on the soft path (vendored built contract protos, hand-written personas); lint, typecheck, 203 unit tests, e2e mock (Chromium + Firefox), `task ci` and the UI screenshot check green; TC-001 to TC-009 ticked (TC-001/003/007 live variants pending). Done in the gate: contracts register PR (#21) merged, contracts 002/02 verified (#22) and re-vendored, AuditService made case-less (WQ-009). **Merge gate still open:** geosint-records 001/03 verified, imports switched to `@geosint/contracts` (contracts 005/02 packaging) and the persona manifest, four release-age excludes removed (on or after 2026-11-27), integration test passing |
 | 002 Search: 01 search + detail · 02 resolve/merge, records lookups, rename | 🟢 ready |
 | 003 Link chart: 01 canvas, expand, layouts · 02 co-activity, path, save, export, perf | 🟢 ready |
 | 004 Map: 01 basemap, satellite, compare, change · 02 heatmap, clusters, events, AOI | 🟢 ready |
 | 005 Timeline | 🟢 ready |
 | 006 Cases: 01 list + workspace · 02 export (ZIP + PDF), audit view, admin modes | 🟢 ready |
 
-**Next step:** hold the 001/02 draft PR for its merge gate (geosint-contracts register PR, contracts 002/02, records 001/03, integration test), then (002/01, 004/01, 005/01, 006/01) → (002/02, 003/01, 004/02) → 003/02 → 006/02.
+**Next step:** on or after 2026-11-27 remove the four release-age excludes and re-run `pnpm install --frozen-lockfile`; hold the 001/02 draft PR for the rest of its merge gate (records 001/03, contracts 005/02 packaging, integration test), then (002/01, 004/01, 005/01, 006/01) → (002/02, 003/01, 004/02) → 003/02 → 006/02.
 
 ## 5. Constraints (change only with an ADR)
 1. Only the gateway is called. No direct service calls, no external URLs (contracts ADR-0001).
