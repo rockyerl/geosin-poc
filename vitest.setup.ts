@@ -1,8 +1,12 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
 import { installDomStubs } from "./src/test/dom-stubs";
 import { installMatchMedia, resetMatchMedia } from "./src/test/match-media";
+
+// The 1 s default is too tight when the full suite runs jsdom files in parallel: a route
+// redirect (role-guard test) missed it under load, failing 3 of 4 runs. Still inside testTimeout.
+configure({ asyncUtilTimeout: 3000 });
 
 installMatchMedia();
 installDomStubs();
