@@ -43,7 +43,7 @@ After issue 01, a styled shell with no auth or data exists.
 **Acceptance criteria:**
 - [x] TC-001: logged out → redirect to Keycloak (unit; live pending)
 - [x] TC-002: no case → data routes blocked, picker shown
-- [x] TC-003: every RPC request message has ctx.case_id and purpose (vendored drafts)
+- [x] TC-003: every RPC request message has ctx.case_id and purpose (vendored built protos, contracts 002/02)
 - [x] TC-004: analyst role → Audit nav hidden
 - [x] TC-007: PERMISSION_DENIED → friendly message with request_id (mock gateway)
 - [x] TC-008: in mock mode every nav view loads fixture data

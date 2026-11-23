@@ -4,7 +4,7 @@
 |---|---|---|---|
 | TC-001 | Open app logged out | Redirect to Keycloak | [x] unit (mocked oidc-client); live e2e pending a gateway/Keycloak stack |
 | TC-002 | Logged in, no case | Data routes blocked, case picker shown | [x] |
-| TC-003 | Any RPC | Request message has ctx.case_id and purpose | [x] unit over vendored drafts; re-run on `@geosint/contracts` |
+| TC-003 | Any RPC | Request message has ctx.case_id and purpose | [x] unit over vendored built protos (contracts 002/02); re-run on `@geosint/contracts` |
 | TC-004 | Analyst role | Audit nav hidden | [x] |
 | TC-005 | Playwright full session | 0 requests outside origin/gateway | [x] |
 | TC-006 | Switch language | All visible strings translated | [x] (since 001/02: curated visible keys on the picker and the shell) |

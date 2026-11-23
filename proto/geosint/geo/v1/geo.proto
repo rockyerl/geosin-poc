@@ -1,223 +1,369 @@
-// Vendored from geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/geo.proto. Do not edit. Regenerate: pnpm gen:contracts.
-// DRAFT: design sketch for spec 003. Implemented in proto/geosint/geo/v1/geo.proto.
-// Server: geosint-intel (specs 006, 007). Client: geosint-web (via gateway).
-// No raster bytes over gRPC: rasters go by ObjectRef, imagery by tile URL served in the analysis zone (Q-005).
+// Vendored from geosint-contracts/proto/geosint/geo/v1/geo.proto. Do not edit. Regenerate: pnpm gen:contracts.
 syntax = "proto3";
 
+// Geospatial analysis for the analysis zone (spec 003 FR-006 to FR-011,
+// FR-014). Server: geosint-intel (specs 006, 007). Client: geosint-web via the
+// gateway. No raster bytes cross gRPC: rasters go by ObjectRef and imagery by a
+// tile URL served inside the analysis zone (CLAUDE.md rule 6, Q-005, ADR-0001).
+// Coordinates are WGS84 decimal degrees and times are UTC.
 package geosint.geo.v1;
 
 import "geosint/common/v1/common.proto";
 import "google/protobuf/timestamp.proto";
 
+// Heatmaps, activity clusters, event correlation, map events, satellite scenes
+// and change detection. Every RPC is audited by the gateway (ADR-0003).
 service GeoService {
+  // Aggregates located activity into H3 cells (intel spec 007).
   rpc GetHeatmap(GetHeatmapRequest) returns (GetHeatmapResponse);
+  // Finds spatial-temporal clusters of activity (intel spec 007).
   rpc GetActivityClusters(GetActivityClustersRequest) returns (GetActivityClustersResponse);
+  // Ranks events correlated with a narrative or cluster (intel spec 007).
   rpc CorrelateWithEvents(CorrelateWithEventsRequest) returns (CorrelateWithEventsResponse);
   // EVENT entities with a location inside an area (map event markers).
   rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
+  // Lists satellite scenes covering an area (intel spec 006).
   rpc ListSatelliteScenes(ListSatelliteScenesRequest) returns (ListSatelliteScenesResponse);
-  // Audited when the layer is opened; individual tiles are not audited (core FR-013).
+  // Returns a tile layer for a scene. Audited when the layer is opened;
+  // individual tiles are not audited (core FR-013).
   rpc GetSatelliteLayer(GetSatelliteLayerRequest) returns (GetSatelliteLayerResponse);
-  // Sync for areas <= 100 km2; larger via geosint.jobs.v1.JobService.StartJob.
+  // Detects change between two scenes. Sync for areas <= 100 km2; larger areas
+  // via geosint.jobs.v1.JobService.StartJob with this request as Any (FR-013).
   rpc DetectChange(DetectChangeRequest) returns (DetectChangeResponse);
 }
 
-// WGS84 degrees.
+// An area on the earth, WGS84 decimal degrees.
 message BoundingBox {
+  // Western edge, -180 to 180.
   double min_lon = 1;
+  // Southern edge, -90 to 90.
   double min_lat = 2;
+  // Eastern edge, -180 to 180.
   double max_lon = 3;
+  // Northern edge, -90 to 90.
   double max_lat = 4;
 }
 
-// ---------- Aggregation (intel spec 007) ----------
-
+// How heatmap cells are indexed.
 enum CellScheme {
+  // Not set.
   CELL_SCHEME_UNSPECIFIED = 0;
-  CELL_SCHEME_H3 = 1; // IQ-004 accepted
+  // Uber H3 hexagons (intel question IQ-004, accepted).
+  CELL_SCHEME_H3 = 1;
 }
 
+// Area, time window and filters for a heatmap.
 message GetHeatmapRequest {
+  // Request context (ADR-0003).
   geosint.common.v1.RequestContext ctx = 1;
+  // Area to aggregate.
   BoundingBox bbox = 2;
-  google.protobuf.Timestamp from = 3;
-  google.protobuf.Timestamp to = 4;
-  // Optional narrative filter.
+  // Inclusive lower bound on when the activity occurred, UTC (ADR-0010).
+  // Optional.
+  google.protobuf.Timestamp occurred_after = 3;
+  // Exclusive upper bound on when the activity occurred, UTC (ADR-0010).
+  // Optional.
+  google.protobuf.Timestamp occurred_before = 4;
+  // Optional NARRATIVE entity ID filter.
   string narrative_id = 5;
   // H3 resolution 5-8 (intel spec 007 FR-002).
   int32 resolution = 6;
-  // Low-confidence locations are excluded by default.
+  // Low-confidence locations are excluded unless true.
   bool include_low_confidence = 7;
 }
+
+// One heatmap cell (aggregated from inferred locations).
 message HeatmapCell {
+  // Index scheme of cell_id.
   CellScheme cell_scheme = 1;
-  // H3 index as hex string.
+  // H3 index as a hex string.
   string cell_id = 2;
+  // Number of contributing activities in the cell.
   int64 count = 3;
-  // 0.0-1.0, mean location confidence of the contributing accounts.
+  // Mean location confidence of the contributing accounts, 0.0-1.0.
   float mean_confidence = 4;
 }
+
+// The heatmap cells.
 message GetHeatmapResponse {
+  // Non-empty cells only.
   repeated HeatmapCell cells = 1;
-  string model_version = 2;
+  // How sure the aggregation is (method STATISTICAL, model_version set).
+  geosint.common.v1.Confidence confidence = 2;
 }
 
+// Area, time window and filters for activity clustering.
 message GetActivityClustersRequest {
+  // Request context (ADR-0003).
   geosint.common.v1.RequestContext ctx = 1;
+  // Area to cluster.
   BoundingBox bbox = 2;
-  google.protobuf.Timestamp from = 3;
-  google.protobuf.Timestamp to = 4;
+  // Inclusive lower bound on when the activity occurred, UTC (ADR-0010).
+  // Optional.
+  google.protobuf.Timestamp occurred_after = 3;
+  // Exclusive upper bound on when the activity occurred, UTC (ADR-0010).
+  // Optional.
+  google.protobuf.Timestamp occurred_before = 4;
+  // Optional NARRATIVE entity ID filter.
   string narrative_id = 5;
-  // Default 3.
+  // Minimum members per cluster. Default 3.
   int32 min_members = 6;
 }
+
+// One spatial-temporal cluster (inferred).
 message ActivityCluster {
+  // Stable cluster ID, usable as a CorrelateWithEvents anchor.
   string cluster_id = 1;
+  // Cluster centre (WGS84).
   geosint.common.v1.GeoPoint centroid = 2;
+  // Cluster radius around the centroid, in kilometres.
   double radius_km = 3;
-  google.protobuf.Timestamp from = 4;
-  google.protobuf.Timestamp to = 5;
+  // Earliest member activity, UTC, inclusive.
+  google.protobuf.Timestamp first_activity_at = 4;
+  // Latest member activity, UTC, inclusive.
+  google.protobuf.Timestamp last_activity_at = 5;
+  // Entity IDs of the cluster members.
   repeated string member_entity_ids = 6;
+  // How sure the clustering is (method STATISTICAL, model_version set).
   geosint.common.v1.Confidence confidence = 7;
 }
+
+// The activity clusters found.
 message GetActivityClustersResponse {
+  // Clusters, each with its own Confidence.
   repeated ActivityCluster clusters = 1;
 }
 
+// Anchor, event filter and window for event correlation.
 message CorrelateWithEventsRequest {
+  // Request context (ADR-0003).
   geosint.common.v1.RequestContext ctx = 1;
+  // What to correlate events with.
   oneof anchor {
+    // NARRATIVE entity ID.
     string narrative_id = 2;
+    // ActivityCluster.cluster_id.
     string cluster_id = 3;
   }
-  // Empty = all event types.
+  // Event types to consider. Empty = all event types.
   repeated string event_types = 4;
-  google.protobuf.Timestamp from = 5;
-  google.protobuf.Timestamp to = 6;
-  // Default 72 h.
+  // Inclusive lower bound on when the events occurred, UTC (ADR-0010).
+  // Optional.
+  google.protobuf.Timestamp occurred_after = 5;
+  // Exclusive upper bound on when the events occurred, UTC (ADR-0010).
+  // Optional.
+  google.protobuf.Timestamp occurred_before = 6;
+  // Largest lag considered, in seconds. Default 259200 (72 h).
   int32 max_lag_seconds = 7;
-  // Default 10, max 50.
+  // Number of correlations to return. Default 10, max 50.
   int32 top_k = 8;
 }
+
+// One event correlated with the anchor (inferred).
 message EventCorrelation {
+  // EVENT entity ID.
   string event_id = 1;
+  // Event type, e.g. "protest".
   string event_type = 2;
+  // Event location (WGS84).
   geosint.common.v1.GeoPoint location = 3;
+  // When the event occurred, UTC.
   google.protobuf.Timestamp occurred_at = 4;
-  // Positive = activity after the event.
+  // Activity lag relative to the event, in seconds. Positive = activity after
+  // the event.
   int64 lag_seconds = 5;
-  // 0.0-1.0.
+  // Correlation strength, 0.0-1.0.
   float strength = 6;
+  // How sure the correlation is (method STATISTICAL, model_version set).
   geosint.common.v1.Confidence confidence = 7;
 }
+
+// The correlated events.
 message CorrelateWithEventsResponse {
-  // Ranked by strength.
+  // Ranked by strength, strongest first.
   repeated EventCorrelation correlations = 1;
 }
 
+// Area, time window and filters for map events.
 message ListEventsRequest {
+  // Request context (ADR-0003).
   geosint.common.v1.RequestContext ctx = 1;
+  // Area to search.
   BoundingBox bbox = 2;
-  google.protobuf.Timestamp from = 3;
-  google.protobuf.Timestamp to = 4;
+  // Inclusive lower bound on when the events occurred, UTC (ADR-0010).
+  // Optional.
+  google.protobuf.Timestamp occurred_after = 3;
+  // Exclusive upper bound on when the events occurred, UTC (ADR-0010).
+  // Optional.
+  google.protobuf.Timestamp occurred_before = 4;
+  // Event types to include. Empty = all event types.
   repeated string event_types = 5;
+  // Paging.
   geosint.common.v1.PageRequest page = 6;
 }
+
+// An EVENT entity as a map marker (observed).
 message GeoEvent {
   // EVENT entity ID.
   string event_id = 1;
+  // Event type, e.g. "protest".
   string event_type = 2;
+  // Short display title.
   string title = 3;
+  // Event location (WGS84).
   geosint.common.v1.GeoPoint location = 4;
+  // When the event occurred, UTC.
   google.protobuf.Timestamp occurred_at = 5;
+  // Where the event was reported.
   repeated geosint.common.v1.SourceRef sources = 6;
 }
+
+// A page of map events.
 message ListEventsResponse {
+  // Events inside the area.
   repeated GeoEvent events = 1;
+  // Paging.
   geosint.common.v1.PageResponse page = 2;
 }
 
-// ---------- Satellite (intel spec 006) ----------
-
+// Area, time window and cloud limit for satellite scenes.
 message ListSatelliteScenesRequest {
+  // Request context (ADR-0003).
   geosint.common.v1.RequestContext ctx = 1;
+  // Area the scenes must intersect.
   BoundingBox bbox = 2;
-  google.protobuf.Timestamp from = 3;
-  google.protobuf.Timestamp to = 4;
-  // 0-100.
+  // Inclusive lower bound on when the scene was acquired, UTC (ADR-0010).
+  // Optional.
+  google.protobuf.Timestamp acquired_after = 3;
+  // Exclusive upper bound on when the scene was acquired, UTC (ADR-0010).
+  // Optional.
+  google.protobuf.Timestamp acquired_before = 4;
+  // Maximum cloud cover, percent 0-100.
   float max_cloud_pct = 5;
+  // Paging.
   geosint.common.v1.PageRequest page = 6;
 }
+
+// Band combination used to render a scene.
 enum BandPreset {
+  // Not set.
   BAND_PRESET_UNSPECIFIED = 0;
+  // Natural colour (red, green, blue).
   BAND_PRESET_TRUE_COLOR = 1;
+  // Normalized difference vegetation index.
   BAND_PRESET_NDVI = 2;
+  // Normalized difference built-up index.
   BAND_PRESET_NDBI = 3;
 }
+
+// Metadata of one satellite scene (observed). Pixels stay in object storage.
 message SatelliteScene {
+  // Scene ID.
   string scene_id = 1;
   // "sentinel2" or "landsat".
   string sensor = 2;
+  // When the scene was acquired, UTC.
   google.protobuf.Timestamp acquired_at = 3;
+  // Cloud cover, percent 0-100.
   float cloud_pct = 4;
-  // GeoJSON Polygon.
+  // Scene footprint as a GeoJSON Polygon.
   string footprint_geojson = 5;
-  // Band and product COGs.
+  // Band and product COGs in object storage (never inline, CLAUDE.md rule 6).
   repeated geosint.common.v1.ObjectRef assets = 6;
+  // Presets the scene can be rendered with.
   repeated BandPreset available_presets = 7;
 }
+
+// A page of satellite scenes.
 message ListSatelliteScenesResponse {
+  // Matching scenes.
   repeated SatelliteScene scenes = 1;
+  // Paging.
   geosint.common.v1.PageResponse page = 2;
 }
 
+// Scene and preset to open as a tile layer.
 message GetSatelliteLayerRequest {
+  // Request context (ADR-0003).
   geosint.common.v1.RequestContext ctx = 1;
+  // SatelliteScene.scene_id.
   string scene_id = 2;
+  // Band preset to render.
   BandPreset preset = 3;
 }
+
+// A raster tile layer for the web map. Tiles are served inside the analysis
+// zone; no raster bytes cross gRPC.
 message RasterLayer {
-  // Gateway-relative, e.g. "/tiles/{scene_id}/{preset}/{z}/{x}/{y}.png". The client adds JWT + X-Geosint-Case.
+  // Gateway-relative, e.g. "/tiles/{scene_id}/{preset}/{z}/{x}/{y}.png". The
+  // client adds the JWT and X-Geosint-Case.
   string tile_url_template = 1;
+  // Area the tiles cover.
   BoundingBox bounds = 2;
-  // 8.
+  // Lowest zoom level served, 8.
   int32 min_zoom = 3;
-  // 15.
+  // Highest zoom level served, 15.
   int32 max_zoom = 4;
+  // Attribution text to show on the map.
   string attribution = 5;
 }
+
+// The tile layer.
 message GetSatelliteLayerResponse {
+  // Layer to add to the map.
   RasterLayer layer = 1;
 }
 
+// Kind of land-cover change.
 enum ChangeType {
+  // Not set.
   CHANGE_TYPE_UNSPECIFIED = 0;
+  // Vegetation lost between the scenes.
   CHANGE_TYPE_VEGETATION_LOSS = 1;
+  // Built-up area gained between the scenes.
   CHANGE_TYPE_BUILT_UP_GAIN = 2;
+  // Surface water gained or lost between the scenes.
   CHANGE_TYPE_WATER_CHANGE = 3;
 }
+
+// Area and scene pair for change detection.
 message DetectChangeRequest {
+  // Request context (ADR-0003).
   geosint.common.v1.RequestContext ctx = 1;
+  // Area to compare. Above 100 km2 the call runs as a job.
   BoundingBox bbox = 2;
+  // SatelliteScene.scene_id of the earlier scene.
   string before_scene_id = 3;
+  // SatelliteScene.scene_id of the later scene.
   string after_scene_id = 4;
-  // Empty = all types.
+  // Change types to detect. Empty = all types.
   repeated ChangeType types = 5;
 }
+
+// One changed area (inferred).
 message ChangePolygon {
+  // Kind of change.
   ChangeType type = 1;
   // GeoJSON Polygon or MultiPolygon.
   string geometry_geojson = 2;
+  // Changed area, in square metres.
   double area_m2 = 3;
-  // 0.0-1.0.
+  // Change score for this polygon, 0.0-1.0.
   float score = 4;
 }
+
+// Result of a change detection.
 message ChangeResult {
+  // Changed areas.
   repeated ChangePolygon polygons = 1;
-  // 0.0-1.0 overall.
+  // Overall change score, 0.0-1.0.
   float change_score = 2;
+  // How sure the detection is (method ML_MODEL or STATISTICAL, model_version set).
   geosint.common.v1.Confidence confidence = 3;
 }
+
+// The change detection result.
 message DetectChangeResponse {
+  // Result, with Confidence.
   ChangeResult result = 1;
 }

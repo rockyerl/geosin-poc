@@ -1,44 +1,63 @@
-// Vendored from geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/jobs.proto. Do not edit. Regenerate: pnpm gen:contracts.
-// DRAFT: design sketch for spec 003 (FR-013). Implemented in proto/geosint/jobs/v1/jobs.proto.
-// Async pattern for long-running calls, to avoid gRPC deadlines.
-// Servers: geosint-intel (intelligence + geo jobs) and geosint-core (ExportEvidence).
-// Routing: job_id is prefixed by the owning service ("intel:", "core:"); the gateway routes GetJob/CancelJob by prefix.
+// Vendored from geosint-contracts/proto/geosint/jobs/v1/jobs.proto. Do not edit. Regenerate: pnpm gen:contracts.
 syntax = "proto3";
 
+// Async job pattern for long-running calls, to avoid gRPC deadlines (spec 003
+// FR-013, built in contracts 002/02). Servers: geosint-intel (intelligence and
+// geo jobs, "intel:" IDs) and geosint-core (ExportEvidence, "core:" IDs). The
+// gateway routes GetJob and CancelJob by the job_id prefix.
 package geosint.jobs.v1;
 
 import "geosint/common/v1/common.proto";
 import "google/protobuf/any.proto";
 import "google/protobuf/timestamp.proto";
 
+// Starts, polls and cancels long-running work. Every RPC is audited by the
+// gateway (ADR-0003).
 service JobService {
-  // request must be a supported request message (see the table in docs/api-surface.md), e.g.
-  // geosint.intelligence.v1.ClassifyNarrativeRequest or geosint.geo.v1.DetectChangeRequest.
-  // Its own ctx is ignored; the StartJobRequest ctx applies.
+  // Starts a job. request must be a supported request message (see the table in
+  // docs/api-surface.md), e.g. geosint.intelligence.v1.ClassifyNarrativeRequest
+  // or geosint.geo.v1.DetectChangeRequest. Its own ctx is ignored; the
+  // StartJobRequest ctx applies.
   rpc StartJob(StartJobRequest) returns (StartJobResponse);
+  // Returns the current status of a job.
   rpc GetJob(GetJobRequest) returns (GetJobResponse);
+  // Requests cancellation of a job and returns its status.
   rpc CancelJob(CancelJobRequest) returns (CancelJobResponse);
 }
 
+// Lifecycle state of a job.
 enum JobState {
+  // Not set.
   JOB_STATE_UNSPECIFIED = 0;
+  // Accepted, not started yet.
   JOB_STATE_QUEUED = 1;
+  // Running.
   JOB_STATE_RUNNING = 2;
+  // Finished; the result is set.
   JOB_STATE_SUCCEEDED = 3;
+  // Finished with an error; see error.
   JOB_STATE_FAILED = 4;
+  // Cancelled before it finished.
   JOB_STATE_CANCELLED = 5;
 }
 
+// Status of one job and, once it succeeds, its result.
 message JobStatus {
+  // Prefixed by the owning service ("intel:", "core:").
   string job_id = 1;
   // Full name of the wrapped request type, e.g. "geosint.geo.v1.DetectChangeRequest".
   string kind = 2;
+  // Current lifecycle state.
   JobState state = 3;
   // 0.0-1.0, best effort.
   float progress = 4;
+  // Case the job acts on.
   string case_id = 5;
+  // When the job was accepted.
   google.protobuf.Timestamp created_at = 6;
+  // When the status last changed.
   google.protobuf.Timestamp updated_at = 7;
+  // Where the result is, once the job succeeds.
   oneof result {
     // The sync RPC's response message (e.g. DetectChangeResponse) or a dedicated *Result message.
     google.protobuf.Any inline_result = 8;
@@ -49,26 +68,44 @@ message JobStatus {
   string error = 10;
 }
 
+// Starts a job.
 message StartJobRequest {
+  // Request context (ADR-0003).
   geosint.common.v1.RequestContext ctx = 1;
+  // The wrapped request message.
   google.protobuf.Any request = 2;
 }
+
+// The started job.
 message StartJobResponse {
+  // Initial status.
   JobStatus job = 1;
 }
 
+// Polls a job.
 message GetJobRequest {
+  // Request context (ADR-0003).
   geosint.common.v1.RequestContext ctx = 1;
+  // Job to read.
   string job_id = 2;
 }
+
+// The polled job.
 message GetJobResponse {
+  // Current status.
   JobStatus job = 1;
 }
 
+// Cancels a job.
 message CancelJobRequest {
+  // Request context (ADR-0003).
   geosint.common.v1.RequestContext ctx = 1;
+  // Job to cancel.
   string job_id = 2;
 }
+
+// The cancelled job.
 message CancelJobResponse {
+  // Status after the cancel request.
   JobStatus job = 1;
 }

@@ -43,6 +43,21 @@
   - Confirmed: the focused select border computes to `--ring`, the density rows measure 32/40 px, and there are no CSP violations or 4xx responses after load.
   - Polish left open: "Switch case" in the user menu has no icon (misaligned with "Log out"); the new-case purpose counter lacks the picker's hint/right-aligned layout; the picker's brand panel is sparse.
 
+## Re-vendor from built contracts (2026-11-23)
+
+- **Why:** contracts 002/02 is verified (geosint-contracts#22), and contracts #24 to #26 built the intelligence, geo and records protos. Every proto this app vendors now has a canonical built file.
+- **Change:** `scripts/sync-contract-protos.mjs` now copies only canonical `proto/geosint/**` files from contracts `development` (3bc261f), with no drafts. `pnpm gen:contracts` regenerated `proto/` and `src/gen/`.
+- **Shape changes (field numbers unchanged; most diff lines are new doc comments):**
+  - ADR-0010 time-range renames of `from`/`to`:
+    - `occurred_after`/`occurred_before`: graph `FindCoActivityRequest`, timeline `GetTimelineRequest`, geo `GetHeatmapRequest`/`GetActivityClustersRequest`/`CorrelateWithEventsRequest`/`ListEventsRequest`, intelligence `ScoreCoordinationRequest`, records `LookupMovementRequest`
+    - `window_start`/`window_end`: cases `TaskingJob`
+    - `acquired_after`/`acquired_before`: geo `ListSatelliteScenesRequest`
+    - `first_activity_at`/`last_activity_at`: geo `ActivityCluster`
+  - `geo.GetHeatmapResponse` and `intelligence.StyloFingerprintResponse`: `string model_version` became `geosint.common.v1.Confidence confidence` (same number, wire-incompatible with the drafts; the model version now sits inside `Confidence`).
+  - `SimilarityLabel` moved within `intelligence.proto` (no change).
+- **Impact:** no mock handler or fixture set any changed field, so no source change was needed. `pnpm lint`, `pnpm typecheck` and `pnpm test` (200) pass. TC-003 now runs over the built protos.
+- **Release-age excludes:** the review on PR #14 asked to remove the four excludes (`@tanstack/query-core`, `@tanstack/react-query`, `lucide-react`, `react-router`). Tried on 2026-11-23: `pnpm install --frozen-lockfile` fails with `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` because pnpm verifies the lockfile against the policy too. They stay until 2026-11-27, when all four are older than 7 days. Remove them and re-run the install then.
+
 ## Verification: issue 02 (mock mode, 2026-11-23)
 
 - **Developer run, all green:**

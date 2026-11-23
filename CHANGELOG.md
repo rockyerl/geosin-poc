@@ -13,7 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Strict CSP and security headers from one source, plus an nginx header draft for geosint-deploy.
 - Keycloak login (PKCE, tokens in memory), case picker with a required purpose, and a case guard on every data route (001/02).
 - Connect transport with auth, case-context and error interceptors; friendly error messages with the gateway request ID (001/02).
-- Typed mock API for all nine gateway-facing services, generated from vendored contract drafts (`pnpm gen:contracts`) with persona fixtures (001/02).
+- Typed mock API for all nine gateway-facing services, generated from vendored contract protos (`pnpm gen:contracts`, canonical built protos since contracts 002/02) with persona fixtures (001/02).
 - App layout: collapsible sidebar, case header with purpose and DUMMY indicator, user menu and Ctrl+K command palette (001/02).
 - Density preference now changes row, control and panel sizes; shared `Select` with a visible focus border; self-hosted favicon (001/02).
 

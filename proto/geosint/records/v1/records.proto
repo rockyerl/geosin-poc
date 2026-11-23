@@ -1,161 +1,271 @@
-// Vendored from geosint-contracts/docs/specs/004-collector-records-services/contracts/records.proto. Do not edit. Regenerate: pnpm gen:contracts.
-// DRAFT: design sketch for spec 004. Implemented in proto/geosint/records/v1/records.proto.
-// RESTRICTED. Neutral names only (ADR-0007): no package, message, field, enum or comment may name an
-// agency, registry or agreement. Source mapping lives only in geosint-records/docs (restricted).
-// Server: geosint-records. Clients: geosint-core only (gateway for analyst lookups, resolver with the system case).
-// Every lookup is audited by core with the salted SHA-256 of the lookup key (spec 001 FR-009).
+// Vendored from geosint-contracts/proto/geosint/records/v1/records.proto. Do not edit. Regenerate: pnpm gen:contracts.
 syntax = "proto3";
 
+// RecordsService: RESTRICTED, analysis zone.
+// Neutral names only (ADR-0007): no package, message, field, enum or comment
+// names an agency, registry or agreement. The mapping from record type to
+// source lives only in geosint-records/docs (restricted); tools/namecheck
+// checks this file against the banned-terms list.
+// Server: geosint-records. Clients: geosint-core only (gateway for analyst
+// lookups, resolver under the system case).
+// Audit: core audits every lookup and stores the salted SHA-256 of the lookup
+// key, never the key itself (ADR-0003, spec 001 FR-009).
+// Sources: every record type runs in DUMMY mode until access is confirmed, and
+// LIVE adapters are stubs (ASSUMPTION RQ-003). Live sources need no contract
+// change.
 package geosint.records.v1;
 
 import "geosint/common/v1/common.proto";
 import "google/protobuf/timestamp.proto";
 
+// Neutral lookups over person, phone, vehicle and movement records, and the
+// mode of each record type. A lookup on a DISABLED type returns
+// FAILED_PRECONDITION; a lookup on a LIVE stub returns UNIMPLEMENTED. No match
+// is an empty result.
 service RecordsService {
+  // Person records by person_key, or by exact normalized name and birth date.
   rpc LookupPerson(LookupPersonRequest) returns (LookupPersonResponse);
+  // Phone records by E.164 number.
   rpc LookupPhone(LookupPhoneRequest) returns (LookupPhoneResponse);
+  // Vehicle records by normalized plate.
   rpc LookupVehicle(LookupVehicleRequest) returns (LookupVehicleResponse);
+  // Movement history by person_key or document number, optionally within a
+  // time range.
   rpc LookupMovement(LookupMovementRequest) returns (LookupMovementResponse);
+  // Current mode of every record type.
   rpc GetSourceModes(GetSourceModesRequest) returns (GetSourceModesResponse);
-  // Admin role only (ctx.roles, set by the gateway).
+  // Switches the mode of one record type. Admin role only (ctx.roles, set by
+  // the gateway).
   rpc SetSourceMode(SetSourceModeRequest) returns (SetSourceModeResponse);
 }
 
-// Lookups on a DISABLED source return FAILED_PRECONDITION. LIVE stubs return UNIMPLEMENTED ("pending agreement").
+// How a record type is served.
 enum SourceMode {
+  // Not set; never sent by the server.
   SOURCE_MODE_UNSPECIFIED = 0;
+  // Served from synthetic data; every record has source.is_dummy = true.
   SOURCE_MODE_DUMMY = 1;
+  // Served from the live source. Stub adapters return UNIMPLEMENTED until
+  // access is confirmed (ASSUMPTION RQ-003).
   SOURCE_MODE_LIVE = 2;
+  // Switched off: lookups return FAILED_PRECONDITION.
   SOURCE_MODE_DISABLED = 3;
 }
 
+// Kind of record. Each type has its own source mode.
 enum RecordType {
+  // Not set; never sent by the server.
   RECORD_TYPE_UNSPECIFIED = 0;
+  // Person records (connector "records.person").
   RECORD_TYPE_PERSON = 1;
+  // Phone records (connector "records.phone").
   RECORD_TYPE_PHONE = 2;
+  // Vehicle records (connector "records.vehicle").
   RECORD_TYPE_VEHICLE = 3;
+  // Movement records (connector "records.movement").
   RECORD_TYPE_MOVEMENT = 4;
 }
 
-// Every record carries source (connector "records.<type>", is_dummy).
+// One person record.
 message PersonRecord {
+  // Opaque, stable key of the person within the records source.
   string person_key = 1;
+  // Full name as recorded.
   string full_name = 2;
-  // ISO date YYYY-MM-DD.
+  // Birth date, ISO 8601 date YYYY-MM-DD.
   string birth_date = 3;
+  // Registered address, free text.
   string address = 4;
+  // Neutral region code of the registered address.
   string region_code = 5;
+  // Keys of the phone records linked to this person.
   repeated string linked_phone_keys = 6;
+  // Keys of the vehicle records linked to this person.
   repeated string linked_vehicle_keys = 7;
+  // Provenance: connector "records.person"; is_dummy is true in DUMMY mode.
   geosint.common.v1.SourceRef source = 8;
 }
 
+// One phone record.
 message PhoneRecord {
-  // E.164.
+  // Phone number, E.164.
   string phone_number = 1;
+  // person_key of the registered holder.
   string registered_person_key = 2;
+  // Neutral code of the network operator.
   string operator_code = 3;
+  // When the number was registered to the holder, UTC.
   google.protobuf.Timestamp registered_at = 4;
+  // Provenance: connector "records.phone"; is_dummy is true in DUMMY mode.
   geosint.common.v1.SourceRef source = 5;
 }
 
+// One vehicle record.
 message VehicleRecord {
-  // Normalized: upper case, single spaces.
+  // Plate, normalized: upper case, single spaces.
   string plate = 1;
+  // person_key of the registered owner.
   string registered_person_key = 2;
+  // Manufacturer.
   string make = 3;
+  // Model name.
   string model = 4;
+  // Color as recorded.
   string color = 5;
+  // Neutral region code of the registration.
   string region_code = 6;
+  // Provenance: connector "records.vehicle"; is_dummy is true in DUMMY mode.
   geosint.common.v1.SourceRef source = 7;
 }
 
+// Direction of one movement.
 enum MovementDirection {
+  // Not set; never sent by the server.
   MOVEMENT_DIRECTION_UNSPECIFIED = 0;
+  // Leaving.
   MOVEMENT_DIRECTION_OUTBOUND = 1;
+  // Arriving.
   MOVEMENT_DIRECTION_INBOUND = 2;
 }
+
+// One recorded movement.
 message Movement {
+  // Leaving or arriving.
   MovementDirection direction = 1;
+  // Neutral code of the place where the movement was recorded.
   string port_code = 2;
+  // When the movement happened, UTC.
   google.protobuf.Timestamp occurred_at = 3;
 }
+
+// Recorded movements of one person.
 message MovementHistory {
+  // person_key of the person.
   string person_key = 1;
+  // Movements in the requested range. Empty when nothing matches.
   repeated Movement movements = 2;
+  // Provenance: connector "records.movement"; is_dummy is true in DUMMY mode.
   geosint.common.v1.SourceRef source = 3;
 }
 
+// Look up person records.
 message LookupPersonRequest {
-  // Non-empty case_id and purpose required (system case allowed for the resolver).
+  // Non-empty case_id and purpose required (the resolver uses the system
+  // case). Core audits the hashed lookup key.
   geosint.common.v1.RequestContext ctx = 1;
+  // Lookup key.
   oneof key {
+    // Exact person_key.
     string person_key = 2;
+    // Exact normalized name and birth date.
     NameAndBirthDate name_and_birth_date = 3;
   }
 }
-// Exact match on normalized name + birth date; no fuzzy matching (RQ-004).
+
+// Exact match on normalized name and birth date; no fuzzy matching (RQ-004).
 message NameAndBirthDate {
+  // Full name, matched exactly after normalization.
   string full_name = 1;
-  // YYYY-MM-DD.
+  // Birth date, YYYY-MM-DD.
   string birth_date = 2;
 }
+
+// Result of LookupPerson.
 message LookupPersonResponse {
-  // Empty when not found. More than one only for name + birth date collisions.
+  // Matching records. Empty when not found; more than one only for name and
+  // birth date collisions.
   repeated PersonRecord records = 1;
 }
 
+// Look up phone records.
 message LookupPhoneRequest {
+  // Non-empty case_id and purpose required. Core audits the hashed lookup key.
   geosint.common.v1.RequestContext ctx = 1;
-  // E.164.
+  // Number to look up, E.164.
   string phone_number = 2;
 }
+
+// Result of LookupPhone.
 message LookupPhoneResponse {
+  // Matching records. Empty when not found.
   repeated PhoneRecord records = 1;
 }
 
+// Look up vehicle records.
 message LookupVehicleRequest {
+  // Non-empty case_id and purpose required. Core audits the hashed lookup key.
   geosint.common.v1.RequestContext ctx = 1;
+  // Plate to look up, normalized as VehicleRecord.plate.
   string plate = 2;
 }
+
+// Result of LookupVehicle.
 message LookupVehicleResponse {
+  // Matching records. Empty when not found.
   repeated VehicleRecord records = 1;
 }
 
+// Look up movement history.
 message LookupMovementRequest {
+  // Non-empty case_id and purpose required. Core audits the hashed lookup key.
   geosint.common.v1.RequestContext ctx = 1;
+  // Lookup key.
   oneof key {
+    // person_key of the person.
     string person_key = 2;
+    // Number of an identity document held by the person.
     string document_number = 3;
   }
-  google.protobuf.Timestamp from = 4;
-  google.protobuf.Timestamp to = 5;
+  // Inclusive lower bound on Movement.occurred_at (ADR-0010).
+  google.protobuf.Timestamp occurred_after = 4;
+  // Exclusive upper bound on Movement.occurred_at (ADR-0010).
+  google.protobuf.Timestamp occurred_before = 5;
 }
+
+// Result of LookupMovement.
 message LookupMovementResponse {
+  // Movement history of the person; movements is empty when nothing matches.
   MovementHistory history = 1;
 }
 
+// Mode of one record type.
 message SourceModeEntry {
+  // Record type.
   RecordType type = 1;
+  // Current mode.
   SourceMode mode = 2;
+  // When the mode was last changed, UTC.
   google.protobuf.Timestamp changed_at = 3;
+  // user_id of the admin who last changed the mode.
   string changed_by = 4;
 }
 
+// List the mode of every record type.
 message GetSourceModesRequest {
+  // Request context; audited (case_id rule: Q-016).
   geosint.common.v1.RequestContext ctx = 1;
 }
+
+// Result of GetSourceModes.
 message GetSourceModesResponse {
+  // One entry per record type.
   repeated SourceModeEntry modes = 1;
 }
 
+// Switch the mode of one record type.
 message SetSourceModeRequest {
+  // Request context; audited (case_id rule: Q-016). Admin role required.
   geosint.common.v1.RequestContext ctx = 1;
+  // Record type to switch.
   RecordType type = 2;
+  // New mode.
   SourceMode mode = 3;
-  // Required, audited.
+  // Why the mode is changed. Required, audited.
   string reason = 4;
 }
+
+// Result of SetSourceMode.
 message SetSourceModeResponse {
+  // The entry after the change.
   SourceModeEntry entry = 1;
 }

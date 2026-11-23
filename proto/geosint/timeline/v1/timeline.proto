@@ -1,23 +1,32 @@
-// Vendored from geosint-contracts/docs/specs/002-entity-graph-services/contracts/timeline.proto. Do not edit. Regenerate: pnpm gen:contracts.
-// DRAFT: design sketch for spec 002. Implemented in proto/geosint/timeline/v1/timeline.proto.
-// Server: geosint-core (spec 005). Clients: geosint-web (via gateway), geosint-intel (coordination, spec 008).
+// Vendored from geosint-contracts/proto/geosint/timeline/v1/timeline.proto. Do not edit. Regenerate: pnpm gen:contracts.
 syntax = "proto3";
 
+// Activity of entities over time: buckets, hour-of-week histograms, events and
+// overlap windows. Server: geosint-core (spec 005). Clients: geosint-web (via
+// gateway) and geosint-intel (coordination, spec 008).
 package geosint.timeline.v1;
 
 import "geosint/common/v1/common.proto";
 import "google/protobuf/timestamp.proto";
 
+// Timeline reads. Every RPC is audited by the gateway (ADR-0003) and acts on
+// ctx.case_id.
 service TimelineService {
+  // Returns activity buckets, histograms, events and overlap windows for up to
+  // 50 entities.
   rpc GetTimeline(GetTimelineRequest) returns (GetTimelineResponse);
 }
 
+// Reads the timeline of entities.
 message GetTimelineRequest {
+  // Request context (ADR-0003).
   geosint.common.v1.RequestContext ctx = 1;
   // 1-50 entities.
   repeated string entity_ids = 2;
-  google.protobuf.Timestamp from = 3;
-  google.protobuf.Timestamp to = 4;
+  // Inclusive lower bound on the activity occurred_at (ADR-0010).
+  google.protobuf.Timestamp occurred_after = 3;
+  // Exclusive upper bound on the activity occurred_at (ADR-0010).
+  google.protobuf.Timestamp occurred_before = 4;
   // One of 300, 3600, 86400.
   int32 bucket_seconds = 5;
   // When true, overlap windows (>= 2 entities active in the same bucket) are returned.
@@ -26,48 +35,76 @@ message GetTimelineRequest {
   geosint.common.v1.PageRequest page = 7;
 }
 
+// Activity count in one time bucket.
 message ActivityBucket {
+  // Start of the bucket.
   google.protobuf.Timestamp start = 1;
+  // Number of activities in the bucket.
   int32 count = 2;
 }
 
+// Activity of one entity.
 message EntityActivity {
+  // Entity the activity belongs to.
   string entity_id = 1;
+  // Activity counts per bucket.
   repeated ActivityBucket buckets = 2;
   // Exactly 168 values, index = dow*24 + hour, UTC, Monday = 0. Clients shift for WIB/WITA/WIT.
   repeated int32 hour_of_week_histogram = 3;
 }
 
+// Kind of timeline event.
 enum TimelineEventKind {
+  // Not set.
   TIMELINE_EVENT_KIND_UNSPECIFIED = 0;
+  // The entity posted.
   TIMELINE_EVENT_KIND_POST = 1;
+  // The entity mentioned another.
   TIMELINE_EVENT_KIND_MENTION = 2;
+  // The entity replied.
   TIMELINE_EVENT_KIND_REPLY = 3;
+  // The entity shared a post.
   TIMELINE_EVENT_KIND_SHARE = 4;
-  TIMELINE_EVENT_KIND_EVENT = 5; // EVENT entity (GDELT, news)
+  // EVENT entity (GDELT, news).
+  TIMELINE_EVENT_KIND_EVENT = 5;
 }
 
+// One dated event on an entity's timeline.
 message TimelineEvent {
+  // Event ID.
   string id = 1;
+  // Entity whose timeline holds the event.
   string entity_id = 2;
+  // What happened.
   TimelineEventKind kind = 3;
+  // When it happened.
   google.protobuf.Timestamp occurred_at = 4;
   // The post, mentioned account or event entity.
   string related_entity_id = 5;
   // <= 280 chars preview.
   string summary = 6;
+  // Provenance of the event.
   repeated geosint.common.v1.SourceRef sources = 7;
 }
 
+// A window in which several entities were active together.
 message OverlapWindow {
+  // Start of the window.
   google.protobuf.Timestamp start = 1;
+  // End of the window.
   google.protobuf.Timestamp end = 2;
+  // Entities active in the window.
   repeated string entity_ids = 3;
 }
 
+// The timeline.
 message GetTimelineResponse {
+  // Buckets and histograms per entity; always complete.
   repeated EntityActivity activities = 1;
+  // Events, paged.
   repeated TimelineEvent events = 2;
+  // Overlap windows; empty unless overlap was requested.
   repeated OverlapWindow overlaps = 3;
+  // Paging of events.
   geosint.common.v1.PageResponse page = 4;
 }
