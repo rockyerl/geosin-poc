@@ -1,16 +1,21 @@
 import { expect, test } from "@playwright/test";
+import { en, id, openUserMenu, pickCase, visitProbeViews } from "./helpers";
 
 interface ViolationWindow {
   __cspViolations: string[];
 }
 
-test("TC-005 a session loads and changes preferences with zero requests outside the app origin", async ({
+test("TC-005 a full session loads with zero requests outside the app origin and no failed responses", async ({
   page,
   baseURL,
 }) => {
   const appOrigin = new URL(baseURL!).origin;
   const requestUrls: string[] = [];
+  const failed: string[] = [];
   page.on("request", (request) => requestUrls.push(request.url()));
+  page.on("response", (response) => {
+    if (response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
+  });
   await page.addInitScript(() => {
     const store = window as unknown as ViolationWindow;
     store.__cspViolations = [];
@@ -19,10 +24,14 @@ test("TC-005 a session loads and changes preferences with zero requests outside 
     });
   });
 
+  // Pick a case, visit every data view, then change preferences from the user menu.
   const response = await page.goto("/");
-  await page.getByRole("combobox", { name: "Tema" }).selectOption("light");
-  await page.getByRole("combobox", { name: "Bahasa" }).selectOption("en");
-  await expect(page.getByRole("heading", { name: "Display preferences" })).toBeVisible();
+  await pickCase(page);
+  await visitProbeViews(page);
+  await openUserMenu(page);
+  await page.getByRole("combobox", { name: id["preferences.theme.label"] }).selectOption("light");
+  await page.getByRole("combobox", { name: id["preferences.language.label"] }).selectOption("en");
+  await expect(page.getByRole("heading", { name: en["preferences.title"] })).toBeVisible();
   // Not "networkidle": it is unreliable (can hang in Firefox). The only lazy loads after the
   // switches are font files, so wait until every pending font load has settled.
   await page.evaluate(async () => {
@@ -34,6 +43,8 @@ test("TC-005 a session loads and changes preferences with zero requests outside 
   expect(networkUrls.length).toBeGreaterThan(0);
   const foreign = networkUrls.filter((url) => new URL(url).origin !== appOrigin);
   expect(foreign).toEqual([]);
+  // The favicon is self-hosted now, so nothing in the session may 404.
+  expect(failed).toEqual([]);
 
   const violations = await page.evaluate(
     () => (window as unknown as ViolationWindow).__cspViolations,

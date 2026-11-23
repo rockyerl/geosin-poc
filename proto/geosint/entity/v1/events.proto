@@ -1,0 +1,42 @@
+// Vendored from geosint-contracts/proto/geosint/entity/v1/events.proto. Do not edit. Regenerate: pnpm gen:contracts.
+syntax = "proto3";
+
+// Kafka envelope for entity and relationship changes (contracts spec 002 FR-009).
+// Carried on normalized.entities, graph.events and intel.jobs.* (topics and
+// producers: docs/api-surface.md section 2). Encoding (Q-004): raw Protobuf
+// payload with headers ce_type = "geosint.entity.v1.EntityEvent", ce_id,
+// ce_source and sha256.
+package geosint.entity.v1;
+
+import "geosint/entity/v1/entity.proto";
+import "google/protobuf/timestamp.proto";
+
+// What happened to the entity or relationship in an EntityEvent.
+enum EntityEventOp {
+  // Not set.
+  ENTITY_EVENT_OP_UNSPECIFIED = 0;
+  // Created or changed; the item is the full new state.
+  ENTITY_EVENT_OP_UPSERT = 1;
+  // Removed; consumers need only the item's id.
+  ENTITY_EVENT_OP_DELETE = 2;
+  // Merged; the item is an entity whose merged_into is set.
+  ENTITY_EVENT_OP_MERGE = 3;
+}
+
+// One change to an entity or relationship, published to Kafka.
+message EntityEvent {
+  // What happened. Set by the producer.
+  EntityEventOp op = 1;
+  // The changed item: exactly one of entity or relationship. Set by the producer.
+  oneof item {
+    // The changed entity. Set by the producer.
+    Entity entity = 2;
+    // The changed relationship. Set by the producer.
+    Relationship relationship = 3;
+  }
+  // When the producer emitted the event, UTC. Set by the producer.
+  google.protobuf.Timestamp emitted_at = 4;
+  // Producing application, e.g. "geosint-normalizer" or
+  // "geosint-intel/narrative". Set by the producer.
+  string producer = 5;
+}

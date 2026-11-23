@@ -62,6 +62,13 @@ Scale (px / weight): page title 20/600 · panel title 15/600 · body 14/400 · d
 Contrast (checked 2026-11-22): every text pair ≥ 4.5:1, every UI mark and input border ≥ 3:1, in both themes.
 Examples: light body 15.8:1, light tertiary 5.3:1, light DUMMY badge 5.9:1, dark muted 11.0:1, dark primary 9.7:1.
 
+## 5. Theme switching
+- `html.dark` class (Tailwind `@custom-variant dark`). Preference: `system` | `light` | `dark`, default `dark`.
+- Stored only via `@/lib/preferences` (Zustand `persist`).
+- No flash, CSP-safe (no inline scripts): `index.html` ships `<html class="dark">`, so dark needs no JS; a same-origin
+  render-blocking `public/theme-init.js` removes `dark` only when the stored preference resolves to light.
+- Graph, map and charts read colours from CSS variables at runtime and re-read on theme change.
+
 ## 5a. Focus and form-control states
 Keyboard focus is **neutral**, not a brand or attention colour (changed 2026-11-23, web 001/01 review):
 - Forest on the dark theme is a bright green on near-black (a banned look in the `geosint-ui` skill), and amber
@@ -72,13 +79,20 @@ Keyboard focus is **neutral**, not a brand or attention colour (changed 2026-11-
   forced-colors mode.
 - Other focusable elements (buttons, links) keep the 2px `ring` outline with a 2px offset.
 - Contrast: focus line vs card about 16:1 (dark) and 13:1 (light).
+- The shared `Select` adds `focus-visible:border-ring`, because utilities outrank the base layer and `border-input`
+  would otherwise win the cascade.
 
-## 5. Theme switching
-- `html.dark` class (Tailwind `@custom-variant dark`). Preference: `system` | `light` | `dark`, default `dark`.
-- Stored only via `@/lib/preferences` (Zustand `persist`).
-- No flash, CSP-safe (no inline scripts): `index.html` ships `<html class="dark">`, so dark needs no JS; a same-origin
-  render-blocking `public/theme-init.js` removes `dark` only when the stored preference resolves to light.
-- Graph, map and charts read colours from CSS variables at runtime and re-read on theme change.
+## 5b. Density
+Density is a preference (`compact` default, `comfortable`), applied as `data-density` on `<html>`
+(`index.html`, `public/theme-init.js`, `applyDensity`). Three spacing tokens change with it:
+
+| Token | Utilities | Compact | Comfortable | Used for |
+|---|---|---|---|---|
+| `--spacing-row` | `h-row` | 2rem (32px) | 2.5rem (40px) | list and nav rows |
+| `--spacing-control` | `h-control`, `size-control` | 2rem | 2.5rem | inputs, selects, buttons |
+| `--spacing-gutter` | `p-gutter`, `gap-gutter` | 1rem | 1.5rem | panel padding |
+
+The override lives in the `theme.css` base layer, a later layer than the `@theme` defaults.
 
 ## 6. Enforcement
 - **Biome** (`biome.json`): `noTailwindRawColors` (also bans `bg-white`/`bg-black`), `noTailwindArbitraryValue`,
@@ -87,3 +101,7 @@ Keyboard focus is **neutral**, not a brand or attention colour (changed 2026-11-
   outside their wrappers, kebab-case files, feature boundary).
 - **Review**: `.claude/skills/geosint-ui/references/review.md` (our own primitive names like `primary-500` aren't
   known to the linter, so reviewers reject them in components).
+
+## 7. Brand mark
+`public/favicon.svg`: a forest reticle (`primary-400` stroke) with an amber centre dot. It is also the sidebar and
+picker brand image. Presentation attributes only, no `<style>`, so it is CSP-neutral.

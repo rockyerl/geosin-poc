@@ -75,13 +75,19 @@ pnpm dev              # http://127.0.0.1:5173 with the MOCK API (no backend need
 task -d ../geosint-deploy up:analysis
 pnpm dev:live
 ```
-Environment variables are documented in `.env.example`: `VITE_API_MODE`, `VITE_GATEWAY_URL`, `VITE_OIDC_AUTHORITY`, `VITE_OIDC_CLIENT_ID`.
+Environment variables are documented in `.env.example`: `VITE_API_MODE`, `VITE_GATEWAY_URL`, `VITE_OIDC_AUTHORITY`, `VITE_OIDC_CLIENT_ID`, `VITE_MOCK_ROLES`.
+
+In mock mode the user's roles come from `?mockRoles=auditor,admin` in the URL, else `VITE_MOCK_ROLES`, else `analyst`.
 
 ## Available scripts
 | Script | Description |
 |---|---|
 | `pnpm dev` | Dev server with the mock API |
-| `pnpm dev:live` | Dev server against `VITE_GATEWAY_URL` |
+| `pnpm dev:live` | Dev server against `VITE_GATEWAY_URL` (`--mode live`) |
+| `pnpm build:live` | Static build for a live gateway; the live build must use `--mode live` |
+| `pnpm gen:contracts` | Vendor contract protos from `../geosint-contracts` and generate TS into `src/gen` (temporary) |
+| `pnpm e2e:mock` | Playwright against the mock API (chromium + firefox) |
+| `pnpm e2e:live` | Playwright live project (needs a gateway and `GEOSINT_LIVE`) |
 | `pnpm lint` | `biome check` (lint + format check + import sorting) |
 | `pnpm format` | `biome format --write` |
 | `pnpm typecheck` | `tsc --noEmit` |

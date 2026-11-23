@@ -161,9 +161,10 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One issue
 ## 10. Last update
 
 - **Date:** 2026-11-23
-- **Last change:** 001/01 verified: Vite/React scaffold, pinned deps, theme wiring, id/en i18n, CSP headers; lint, typecheck, unit tests and e2e (chromium + firefox) green; TC-005, TC-006, TC-009 pass.
+- **Last change:** 001/02 built (not verified): Keycloak auth, case picker and guard, Connect interceptors, typed mock API for nine services from vendored contract drafts, app layout with Ctrl+K palette; preferences cleanup (option lists, shared Select, density, favicon). Merge gate: contracts 002/02 and records 001/03 must be verified first.
+- **Earlier 2026-11-23:** 001/01 verified: Vite/React scaffold, pinned deps, theme wiring, id/en i18n, CSP headers; lint, typecheck, unit tests and e2e (chromium + firefox) green; TC-005, TC-006, TC-009 pass.
 - **Earlier 2026-11-22:** docs scaffold: CLAUDE.md, README, project-state, architecture, checklists, questions, ADRs 0001–0003, specs 001–006.
 - **Also 2026-11-22:** agents + skills added (`.claude/`, tool-neutral `.agents/` + `AGENTS.md`), `docs/workflow.md`; plan moved to `geosint-contracts/docs/platform/`.
-- **Currently working on:** 001/01 verified; PR into `development` pending.
-- **Next step:** merge the geosint-contracts register PR for the 11 tooling packages, then the 001/01 PR; then `/feature-flow 001 02`.
-- **Blocked by:** the 001/01 PR waits for the register rows of the 11 new packages (geosint-contracts PR). 001/02 needs contracts 002/02 and the records persona manifest (001/03).
+- **Currently working on:** 001/02 built and green in mock mode: lint, typecheck, 200 unit tests, e2e mock (Chromium + Firefox), `task ci`, live-build mock-leak check, UI screenshot check. TC-001 to TC-009 ticked. Draft PR.
+- **Next step:** geosint-contracts register PR (react-router 8.5.2, class-variance-authority 0.7.1, licences); then, once contracts 002/02 and records 001/03 are verified, switch imports, run the integration test, set `Status: verified` and merge.
+- **Blocked by:** the 001/02 PR may not merge until contracts 002/02 and records 001/03 are verified, imports are switched to `@geosint/contracts` and the generated manifest, and the integration test passes.

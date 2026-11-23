@@ -1,0 +1,93 @@
+// Vendored from geosint-contracts/proto/geosint/audit/v1/audit.proto. Do not edit. Regenerate: pnpm gen:contracts.
+syntax = "proto3";
+
+// Read access to the audit trail (spec 001, ADR-0003).
+package geosint.audit.v1;
+
+import "geosint/common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// Read-only access to audit records. Only the "auditor" role may call it
+// (enforced in geosint-core). Both RPCs are case-less (contracts spec 002 FR-008):
+// ctx.case_id may be empty, for review across cases.
+service AuditService {
+  // Lists audit records matching the filters, one page at a time, ordered by
+  // occurred_at descending, then id descending.
+  rpc ListAuditRecords(ListAuditRecordsRequest) returns (ListAuditRecordsResponse);
+  // Returns one audit record by ID.
+  rpc GetAuditRecord(GetAuditRecordRequest) returns (GetAuditRecordResponse);
+}
+
+// One audited call. Written by geosint-core for every request; never changed.
+message AuditRecord {
+  // Audit record ID (UUIDv7). Set by geosint-core.
+  string id = 1;
+  // RequestContext.request_id of the audited call (UUIDv7). Set by geosint-core.
+  string request_id = 2;
+  // RequestContext.case_id of the audited call. May be empty for the case-less
+  // RPCs listed in contracts spec 002 FR-008. Set by geosint-core.
+  string case_id = 3;
+  // RequestContext.user_id of the audited call. Set by geosint-core.
+  string user_id = 4;
+  // Full RPC name, e.g. "geosint.records.v1.RecordsService/LookupPerson". Set by
+  // geosint-core.
+  string action = 5;
+  // Targets of the call. Two kinds, told apart by format: an entity ID (UUID), or
+  // for record lookups a keyed SHA-256 of the lookup key (64 lowercase hex
+  // characters; the key is a secret held only by geosint-core). Set by
+  // geosint-core.
+  repeated string target_refs = 6;
+  // RequestContext.purpose of the audited call, at most 500 Unicode code points.
+  // Set by geosint-core.
+  string purpose = 7;
+  // Number of items the call returned, >= 0. For server-streaming RPCs, the
+  // result limit the server applied when the record was written (the stream may
+  // end earlier). Set by geosint-core.
+  int32 result_count = 8;
+  // When geosint-core received the call, UTC. Set by geosint-core.
+  google.protobuf.Timestamp occurred_at = 9;
+  // Zone the call was served in. Set by geosint-core.
+  geosint.common.v1.Zone zone = 10;
+}
+
+// Request for AuditService.ListAuditRecords. Empty filters match everything.
+message ListAuditRecordsRequest {
+  // Request context (ADR-0003). Set by the client; gateway fields are overwritten.
+  geosint.common.v1.RequestContext ctx = 1;
+  // Only records with this case_id. Empty means any case. Set by the client.
+  string filter_case_id = 2;
+  // Only records with this user_id. Empty means any user. Set by the client.
+  string filter_user_id = 3;
+  // Only records with this full RPC name. Empty means any action. Set by the client.
+  string filter_action = 4;
+  // Only records with occurred_at at or after this time, UTC (inclusive). Unset
+  // means no lower bound. Set by the client.
+  google.protobuf.Timestamp occurred_after = 5;
+  // Only records with occurred_at before this time, UTC (exclusive). Unset means
+  // no upper bound. Set by the client.
+  google.protobuf.Timestamp occurred_before = 6;
+  // Paging input. Set by the client.
+  geosint.common.v1.PageRequest page = 7;
+}
+
+// Response for AuditService.ListAuditRecords.
+message ListAuditRecordsResponse {
+  // Matching audit records for this page. Set by the server.
+  repeated AuditRecord records = 1;
+  // Paging output. Set by the server.
+  geosint.common.v1.PageResponse page = 2;
+}
+
+// Request for AuditService.GetAuditRecord.
+message GetAuditRecordRequest {
+  // Request context (ADR-0003). Set by the client; gateway fields are overwritten.
+  geosint.common.v1.RequestContext ctx = 1;
+  // ID of the audit record to return. Set by the client.
+  string id = 2;
+}
+
+// Response for AuditService.GetAuditRecord.
+message GetAuditRecordResponse {
+  // The requested audit record. Set by the server.
+  AuditRecord record = 1;
+}

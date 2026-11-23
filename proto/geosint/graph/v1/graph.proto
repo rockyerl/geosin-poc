@@ -1,0 +1,69 @@
+// Vendored from geosint-contracts/docs/specs/002-entity-graph-services/contracts/graph.proto. Do not edit. Regenerate: pnpm gen:contracts.
+// DRAFT: design sketch for spec 002. Implemented in proto/geosint/graph/v1/graph.proto.
+// Server: geosint-core (Neo4j projection). Clients: geosint-web (via gateway), geosint-intel (FindCoActivity).
+syntax = "proto3";
+
+package geosint.graph.v1;
+
+import "geosint/common/v1/common.proto";
+import "geosint/entity/v1/entity.proto";
+import "google/protobuf/timestamp.proto";
+
+service GraphService {
+  rpc Expand(ExpandRequest) returns (ExpandResponse);
+  rpc FindCoActivity(FindCoActivityRequest) returns (FindCoActivityResponse);
+  rpc ShortestPath(ShortestPathRequest) returns (ShortestPathResponse);
+}
+
+message EntityNetwork {
+  repeated geosint.entity.v1.Entity entities = 1;
+  repeated geosint.entity.v1.Relationship relationships = 2;
+  // True when a server limit (max_nodes, time budget) cut the result. The UI shows a banner.
+  bool truncated = 3;
+}
+
+message ExpandRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  repeated string seed_ids = 2;
+  // 1-3. INVALID_ARGUMENT outside the range.
+  int32 depth = 3;
+  // Empty = all types.
+  repeated geosint.entity.v1.RelationshipType types = 4;
+  // Default 500, max 2000.
+  int32 max_nodes = 5;
+  // 0.0-1.0; relationships below are skipped.
+  float min_confidence = 6;
+}
+message ExpandResponse {
+  EntityNetwork network = 1;
+}
+
+message FindCoActivityRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  oneof anchor {
+    // content_sha256 or simhash64 of normalized text (stream spec 002 FR-005).
+    string content_hash = 2;
+    string narrative_id = 3;
+  }
+  // Accounts posting the anchor within this window count as co-active. 60-86400.
+  int32 window_seconds = 4;
+  google.protobuf.Timestamp from = 5;
+  google.protobuf.Timestamp to = 6;
+  // Restrict to these accounts (used by intel coordination scoring). Empty = any.
+  repeated string account_ids = 7;
+}
+message FindCoActivityResponse {
+  EntityNetwork network = 1;
+}
+
+message ShortestPathRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string from_id = 2;
+  string to_id = 3;
+  // Default 4, max 6.
+  int32 max_depth = 4;
+}
+message ShortestPathResponse {
+  // Empty entities when no path exists within max_depth.
+  EntityNetwork path = 1;
+}

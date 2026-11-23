@@ -1,6 +1,7 @@
 # 02 Keycloak login, case context, Connect interceptors, mock API and layout
 
-Status: ready-for-agent
+Status: built
+Merge gate: do not merge until geosint-contracts/002/02 and geosint-records/001/03 are verified, imports switched to @geosint/contracts and the generated persona manifest, and the integration test passes (developer, 2026-11-23).
 Category: enhancement
 Spec: 001 · Tasks: T003–T006, T009, T010 · Requirements: FR-003–FR-006, FR-009
 Blocked by: geosint-web/001/01, geosint-contracts/002/02 (TS clients for cases), geosint-records/001/03 (persona manifest for fixtures)
@@ -40,12 +41,12 @@ After issue 01, a styled shell with no auth or data exists.
 - ASSUMPTION (CQ-001) as in the header.
 
 **Acceptance criteria:**
-- [ ] TC-001: logged out → redirect to Keycloak
-- [ ] TC-002: no case → data routes blocked, picker shown
-- [ ] TC-003: every RPC request message has ctx.case_id and purpose
-- [ ] TC-004: analyst role → Audit nav hidden
-- [ ] TC-007: PERMISSION_DENIED → friendly message with request_id
-- [ ] TC-008: in mock mode every nav view loads fixture data
+- [x] TC-001: logged out → redirect to Keycloak (unit; live pending)
+- [x] TC-002: no case → data routes blocked, picker shown
+- [x] TC-003: every RPC request message has ctx.case_id and purpose (vendored drafts)
+- [x] TC-004: analyst role → Audit nav hidden
+- [x] TC-007: PERMISSION_DENIED → friendly message with request_id (mock gateway)
+- [x] TC-008: in mock mode every nav view loads fixture data
 
 **Out of scope:**
 - The feature views (specs 002–006)

@@ -1,0 +1,281 @@
+// Vendored from geosint-contracts/proto/geosint/entity/v1/entity.proto. Do not edit. Regenerate: pnpm gen:contracts.
+syntax = "proto3";
+
+// Entities, relationships and the entity service (contracts spec 002). Server:
+// geosint-core. Postgres is the source of truth; these messages mirror it
+// (ADR-0004). Entity and Relationship are reused verbatim in Kafka payloads
+// (events.proto).
+package geosint.entity.v1;
+
+import "geosint/common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// Search, read, resolution candidates, merge and analyst labels for entities.
+// Every RPC is audited by the gateway (ADR-0003) and acts on ctx.case_id.
+service EntityService {
+  // Streams entities matching a free-text query, most relevant first, so the UI
+  // renders results as they arrive.
+  rpc SearchEntities(SearchEntitiesRequest) returns (stream SearchEntitiesResponse);
+  // Returns one entity and its direct relationships.
+  rpc GetEntity(GetEntityRequest) returns (GetEntityResponse);
+  // Returns merge candidates for an entity with their confidence and signals.
+  // Never merges; an analyst confirms with MergeEntities.
+  rpc ResolveEntity(ResolveEntityRequest) returns (ResolveEntityResponse);
+  // Merges source entities into a target. Requires a reason. Reversible with
+  // UnmergeEntities.
+  rpc MergeEntities(MergeEntitiesRequest) returns (MergeEntitiesResponse);
+  // Reverses one earlier merge. Requires a reason.
+  rpc UnmergeEntities(UnmergeEntitiesRequest) returns (UnmergeEntitiesResponse);
+  // Sets or clears the analyst label (attrs["analyst_label"]) shown instead of
+  // display_name, e.g. to rename a narrative. Requires a reason. Allowed for any
+  // entity type.
+  rpc UpdateEntityLabel(UpdateEntityLabelRequest) returns (UpdateEntityLabelResponse);
+}
+
+// Kind of entity.
+enum EntityType {
+  // Not set.
+  ENTITY_TYPE_UNSPECIFIED = 0;
+  // A natural person.
+  ENTITY_TYPE_PERSON = 1;
+  // An account or profile on a platform.
+  ENTITY_TYPE_ACCOUNT = 2;
+  // A physical device, e.g. a phone or camera.
+  ENTITY_TYPE_DEVICE = 3;
+  // A named place.
+  ENTITY_TYPE_LOCATION = 4;
+  // Something that happened at a time and place, e.g. a news event.
+  ENTITY_TYPE_EVENT = 5;
+  // Content: a post, image, video, document or satellite scene; attrs["kind"]
+  // tells them apart.
+  ENTITY_TYPE_MEDIA = 6;
+  // A narrative: a cluster of related content (geosint-intel).
+  ENTITY_TYPE_NARRATIVE = 7;
+}
+
+// A person, account, device, place, event, piece of content or narrative.
+//
+// Well-known attrs keys. Keys are neutral (ADR-0007); values are strings.
+//   analyst_label        Analyst label set by UpdateEntityLabel; the UI shows it
+//                        instead of display_name. Absent when cleared.
+//   kind                 MEDIA subtype: "post", "content" or "scene".
+//   lang                 Language of the content or profile.
+//   content_sha256       SHA-256 of the normalized text, 64 lowercase hex
+//                        characters (geosint-stream spec 002).
+//   simhash64            SimHash of the normalized text (geosint-stream spec 002).
+//   platform             Platform of an ACCOUNT.
+//   handle               Handle of an ACCOUNT on its platform.
+//   profile_url          Profile URL of an ACCOUNT.
+//   bio                  Profile text of an ACCOUNT.
+//   device_make          Device maker, from media metadata.
+//   device_model         Device model, from media metadata.
+//   device_serial        Device serial number, from media metadata.
+//   phone_e164           Phone number in E.164 format.
+//   email                Email address.
+//   record.person.match  Set on a PERSON matched against a restricted record.
+// Other keys are allowed and must also be neutral.
+message Entity {
+  // Entity ID (UUID). Deterministic UUIDv5 for collected entities (geosint-stream
+  // spec 002 FR-004). Set by the producer.
+  string id = 1;
+  // Kind of entity. Set by the producer.
+  EntityType type = 2;
+  // Generated display name. The UI prefers attrs["analyst_label"] when set. Set by
+  // the producer.
+  string display_name = 3;
+  // How sure the platform is that this entity is real and correctly typed. Always
+  // set. Set by the producer.
+  geosint.common.v1.Confidence confidence = 4;
+  // Provenance: every source this entity was derived from. Set by the producer.
+  repeated geosint.common.v1.SourceRef sources = 5;
+  // Extra attributes by key. See the well-known keys above. Set by the producer.
+  map<string, string> attrs = 6;
+  // Where the entity is, if known; unset otherwise. Set by the producer.
+  geosint.common.v1.GeoPoint location = 7;
+  // When the entity was first stored, UTC. Set by geosint-core.
+  google.protobuf.Timestamp created_at = 8;
+  // When the entity was last changed, UTC. Set by geosint-core.
+  google.protobuf.Timestamp updated_at = 9;
+  // ID of the entity this one was merged into; empty when not merged. Set by
+  // geosint-core.
+  string merged_into = 10;
+}
+
+// Kind of directed link from Relationship.from_id to Relationship.to_id.
+enum RelationshipType {
+  // Not set.
+  RELATIONSHIP_TYPE_UNSPECIFIED = 0;
+  // from owns to, e.g. a person owns an account.
+  RELATIONSHIP_TYPE_OWNS = 1;
+  // from uses the device to.
+  RELATIONSHIP_TYPE_USES_DEVICE = 2;
+  // Account from follows account to.
+  RELATIONSHIP_TYPE_FOLLOWS = 3;
+  // from mentions to.
+  RELATIONSHIP_TYPE_MENTIONS = 4;
+  // from replies to to.
+  RELATIONSHIP_TYPE_REPLIES_TO = 5;
+  // from shares the content to.
+  RELATIONSHIP_TYPE_SHARES_CONTENT = 6;
+  // from and to were active together, e.g. posted the same content in a short
+  // window.
+  RELATIONSHIP_TYPE_CO_ACTIVE_WITH = 7;
+  // from is located at the place to.
+  RELATIONSHIP_TYPE_LOCATED_AT = 8;
+  // from took part in the event to.
+  RELATIONSHIP_TYPE_PARTICIPATED_IN = 9;
+  // from and to may be the same entity. Suggested by the resolver; an analyst
+  // confirms with MergeEntities or rejects it.
+  RELATIONSHIP_TYPE_SAME_AS_CANDIDATE = 10;
+}
+
+// A directed link between two entities.
+message Relationship {
+  // Relationship ID (UUID). Set by the producer.
+  string id = 1;
+  // ID of the source entity. Set by the producer.
+  string from_id = 2;
+  // ID of the target entity. Set by the producer.
+  string to_id = 3;
+  // Kind of link. Set by the producer.
+  RelationshipType type = 4;
+  // How sure the platform is about this link. Always set. Set by the producer.
+  geosint.common.v1.Confidence confidence = 5;
+  // Provenance: every source this link was derived from. Set by the producer.
+  repeated geosint.common.v1.SourceRef sources = 6;
+  // When the link was first observed, UTC. Set by the producer.
+  google.protobuf.Timestamp first_seen = 7;
+  // When the link was last observed, UTC. Set by the producer.
+  google.protobuf.Timestamp last_seen = 8;
+}
+
+// Request for EntityService.SearchEntities.
+message SearchEntitiesRequest {
+  // Request context (ADR-0003). Set by the client; gateway fields are overwritten.
+  geosint.common.v1.RequestContext ctx = 1;
+  // Free text matched against display_name, the analyst label, handles and
+  // identifiers. Set by the client.
+  string query = 2;
+  // Only these entity types. Empty means all types. Set by the client.
+  repeated EntityType types = 3;
+  // Result limit: page_size caps the number of streamed results (0 to 500, 0 =
+  // server default). The stream carries no next-page token, so page_token must
+  // be empty; servers reject a non-empty token with INVALID_ARGUMENT. Set by the
+  // client.
+  geosint.common.v1.PageRequest page = 4;
+}
+
+// One streamed result of EntityService.SearchEntities.
+message SearchEntitiesResponse {
+  // The matching entity. Set by the server.
+  Entity entity = 1;
+  // Search relevance, 0.0 to 1.0 (not confidence). Set by the server.
+  float relevance = 2;
+}
+
+// Request for EntityService.GetEntity.
+message GetEntityRequest {
+  // Request context (ADR-0003). Set by the client; gateway fields are overwritten.
+  geosint.common.v1.RequestContext ctx = 1;
+  // ID of the entity to return. Set by the client.
+  string id = 2;
+}
+
+// Response for EntityService.GetEntity.
+message GetEntityResponse {
+  // The requested entity. Set by the server.
+  Entity entity = 1;
+  // Direct relationships of the entity, at most 500; use GraphService.Expand for
+  // more. Set by the server.
+  repeated Relationship relationships = 2;
+}
+
+// Request for EntityService.ResolveEntity.
+message ResolveEntityRequest {
+  // Request context (ADR-0003). Set by the client; gateway fields are overwritten.
+  geosint.common.v1.RequestContext ctx = 1;
+  // ID of the entity to find candidates for. Set by the client.
+  string id = 2;
+  // Maximum candidates to return, 0 to 50. 0 means the default of 10. Servers
+  // reject a value below 0 or above 50 with INVALID_ARGUMENT. Set by the client.
+  int32 max_candidates = 3;
+}
+
+// One merge candidate returned by EntityService.ResolveEntity.
+message ResolveCandidate {
+  // The candidate entity. Set by the server.
+  Entity entity = 1;
+  // How likely the candidate is the same entity. confidence.signals lists each
+  // rule that fired, e.g. SIGNAL_KIND_USERNAME_REUSE, SIGNAL_KIND_DEVICE_EXIF,
+  // SIGNAL_KIND_RECORD_MATCH. Set by the server.
+  geosint.common.v1.Confidence confidence = 2;
+}
+
+// Response for EntityService.ResolveEntity.
+message ResolveEntityResponse {
+  // Candidates, highest confidence first. Set by the server.
+  repeated ResolveCandidate candidates = 1;
+}
+
+// Request for EntityService.MergeEntities.
+message MergeEntitiesRequest {
+  // Request context (ADR-0003). Set by the client; gateway fields are overwritten.
+  geosint.common.v1.RequestContext ctx = 1;
+  // ID of the entity that remains after the merge. Set by the client.
+  string target_id = 2;
+  // IDs of the entities merged into the target; at least one. Servers reject an
+  // empty list with INVALID_ARGUMENT. Set by the client.
+  repeated string source_ids = 3;
+  // Why the entities are merged, stored in the audit trail. Required, at most
+  // 1000 Unicode code points. Servers reject an empty or longer value with
+  // INVALID_ARGUMENT. Set by the client.
+  string reason = 4;
+}
+
+// Response for EntityService.MergeEntities.
+message MergeEntitiesResponse {
+  // The target entity after the merge. Set by the server.
+  Entity merged = 1;
+  // ID of this merge, used by UnmergeEntities. Set by the server.
+  string merge_id = 2;
+}
+
+// Request for EntityService.UnmergeEntities.
+message UnmergeEntitiesRequest {
+  // Request context (ADR-0003). Set by the client; gateway fields are overwritten.
+  geosint.common.v1.RequestContext ctx = 1;
+  // ID of the merge to reverse, from MergeEntitiesResponse.merge_id. Set by the
+  // client.
+  string merge_id = 2;
+  // Why the merge is reversed, stored in the audit trail. Required, at most 1000
+  // Unicode code points. Servers reject an empty or longer value with
+  // INVALID_ARGUMENT. Set by the client.
+  string reason = 3;
+}
+
+// Response for EntityService.UnmergeEntities.
+message UnmergeEntitiesResponse {
+  // The source entities restored by the unmerge. Set by the server.
+  repeated Entity restored = 1;
+}
+
+// Request for EntityService.UpdateEntityLabel.
+message UpdateEntityLabelRequest {
+  // Request context (ADR-0003). Set by the client; gateway fields are overwritten.
+  geosint.common.v1.RequestContext ctx = 1;
+  // ID of the entity to label. Set by the client.
+  string id = 2;
+  // New analyst label, at most 200 Unicode code points. Empty clears the label.
+  // Servers reject a longer value with INVALID_ARGUMENT. Set by the client.
+  string label = 3;
+  // Why the label changes, stored in the audit trail. Required, at most 1000
+  // Unicode code points. Servers reject an empty or longer value with
+  // INVALID_ARGUMENT. Set by the client.
+  string reason = 4;
+}
+
+// Response for EntityService.UpdateEntityLabel.
+message UpdateEntityLabelResponse {
+  // The entity after the change. Set by the server.
+  Entity entity = 1;
+}

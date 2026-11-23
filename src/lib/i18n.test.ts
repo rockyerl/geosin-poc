@@ -21,8 +21,20 @@ function flatten(tree: Tree, prefix = ""): Record<string, string> {
 const flatId = flatten(id);
 const flatEn = flatten(en);
 
-// Proper nouns and endonyms that are identical in both languages on purpose.
-const isSameOnPurpose = (key: string) => key === "app.name" || key.startsWith("languageNames.");
+// Identical in both languages on purpose: proper nouns, endonyms, the platform DUMMY badge,
+// pure formats, and Indonesian loanwords that are spelled the same (Audit, Supervisor, …).
+const SAME_ON_PURPOSE = new Set([
+  "app.name",
+  "shell.dummy.label",
+  "cases.purpose.count",
+  "nav.audit",
+  "views.audit.title",
+  "roles.supervisor",
+  "roles.auditor",
+  "roles.admin",
+]);
+const isSameOnPurpose = (key: string) =>
+  SAME_ON_PURPOSE.has(key) || key.startsWith("languageNames.");
 
 describe("locale files", () => {
   it("have identical key sets in id and en", () => {

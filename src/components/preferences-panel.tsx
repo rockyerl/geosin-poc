@@ -1,15 +1,12 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { Select } from "@/components/ui/select";
 import {
-  type Density,
-  type Language,
-  type ThemePreference,
+  DENSITY_OPTIONS,
+  LANGUAGE_OPTIONS,
+  THEME_OPTIONS,
   usePreferences,
 } from "@/lib/preferences";
-
-const THEMES: ThemePreference[] = ["system", "light", "dark"];
-const DENSITIES: Density[] = ["compact", "comfortable"];
-const LANGUAGES: Language[] = ["id", "en"];
 
 export function PreferencesPanel() {
   const { t } = useTranslation();
@@ -34,54 +31,45 @@ export function PreferencesPanel() {
         <label htmlFor={themeId} className="text-xs font-medium text-muted-foreground">
           {t("preferences.theme.label")}
         </label>
-        <select
+        <Select
           id={themeId}
           value={theme}
-          onChange={(e) => setTheme(e.target.value as ThemePreference)}
-          className="h-10 rounded-sm border border-input bg-background px-3 text-sm text-foreground hover:border-muted-foreground"
-        >
-          {THEMES.map((value) => (
-            <option key={value} value={value}>
-              {t(`preferences.theme.${value}`)}
-            </option>
-          ))}
-        </select>
+          onValueChange={setTheme}
+          options={THEME_OPTIONS.map((value) => ({
+            value,
+            label: t(`preferences.theme.${value}`),
+          }))}
+        />
       </div>
 
       <div className="grid gap-1">
         <label htmlFor={densityId} className="text-xs font-medium text-muted-foreground">
           {t("preferences.density.label")}
         </label>
-        <select
+        <Select
           id={densityId}
           value={density}
-          onChange={(e) => setDensity(e.target.value as Density)}
-          className="h-10 rounded-sm border border-input bg-background px-3 text-sm text-foreground hover:border-muted-foreground"
-        >
-          {DENSITIES.map((value) => (
-            <option key={value} value={value}>
-              {t(`preferences.density.${value}`)}
-            </option>
-          ))}
-        </select>
+          onValueChange={setDensity}
+          options={DENSITY_OPTIONS.map((value) => ({
+            value,
+            label: t(`preferences.density.${value}`),
+          }))}
+        />
       </div>
 
       <div className="grid gap-1">
         <label htmlFor={languageId} className="text-xs font-medium text-muted-foreground">
           {t("preferences.language.label")}
         </label>
-        <select
+        <Select
           id={languageId}
           value={language}
-          onChange={(e) => setLanguage(e.target.value as Language)}
-          className="h-10 rounded-sm border border-input bg-background px-3 text-sm text-foreground hover:border-muted-foreground"
-        >
-          {LANGUAGES.map((value) => (
-            <option key={value} value={value}>
-              {t(`languageNames.${value}`)}
-            </option>
-          ))}
-        </select>
+          onValueChange={setLanguage}
+          options={LANGUAGE_OPTIONS.map((value) => ({
+            value,
+            label: t(`languageNames.${value}`),
+          }))}
+        />
       </div>
     </section>
   );

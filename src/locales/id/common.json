@@ -3,9 +3,6 @@
     "name": "GEOSINT",
     "tagline": "Antarmuka analis"
   },
-  "scaffold": {
-    "status": "Kerangka aplikasi siap. Tampilan analisis menyusul."
-  },
   "preferences": {
     "title": "Preferensi tampilan",
     "theme": {
@@ -26,5 +23,135 @@
   "languageNames": {
     "id": "Bahasa Indonesia",
     "en": "English"
+  },
+  "nav": {
+    "search": "Pencarian",
+    "graph": "Bagan tautan",
+    "map": "Peta",
+    "timeline": "Linimasa",
+    "notes": "Catatan",
+    "audit": "Audit",
+    "sourceModes": "Mode sumber",
+    "label": "Navigasi utama",
+    "collapse": "Ciutkan bilah sisi",
+    "expand": "Bentangkan bilah sisi"
+  },
+  "shell": {
+    "dummy": {
+      "label": "DUMMY",
+      "hint": "Sebagian data di sesi ini adalah data dummy"
+    },
+    "purpose": {
+      "label": "Tujuan"
+    },
+    "changePurpose": "Ubah tujuan",
+    "switchCase": "Ganti kasus",
+    "logout": "Keluar",
+    "userMenu": "Akun dan preferensi"
+  },
+  "palette": {
+    "open": "Perintah",
+    "placeholder": "Ketik perintah atau tampilan",
+    "empty": "Tidak ada perintah yang cocok",
+    "group": {
+      "navigation": "Buka",
+      "case": "Kasus",
+      "preferences": "Preferensi",
+      "session": "Sesi"
+    },
+    "theme": "Tema: {{value}}",
+    "density": "Kerapatan: {{value}}",
+    "language": "Bahasa: {{value}}"
+  },
+  "auth": {
+    "redirecting": "Mengalihkan ke halaman masuk…",
+    "configError": "Masuk belum dikonfigurasi. Atur VITE_OIDC_AUTHORITY (asal yang sama dengan aplikasi) dan VITE_OIDC_CLIENT_ID.",
+    "signInFailed": "Gagal masuk. Muat ulang halaman untuk mencoba lagi."
+  },
+  "roles": {
+    "analyst": "Analis",
+    "supervisor": "Supervisor",
+    "auditor": "Auditor",
+    "admin": "Administrator"
+  },
+  "cases": {
+    "title": "Pilih kasus",
+    "subtitle": "Setiap kueri dijalankan di bawah satu kasus dan tujuan yang dinyatakan.",
+    "filter": "Saring kasus",
+    "list": "Kasus Anda",
+    "closed": "Ditutup",
+    "showClosed": "Tampilkan kasus yang ditutup",
+    "empty": "Anda belum menjadi anggota kasus apa pun. Buat kasus untuk mulai.",
+    "purpose": {
+      "label": "Tujuan",
+      "hint": "Alasan Anda membuka kasus ini. Disimpan di log audit.",
+      "count": "{{count}}/{{max}}"
+    },
+    "open": "Buka kasus",
+    "new": "Kasus baru",
+    "create": "Buat dan buka",
+    "field": {
+      "title": "Judul",
+      "description": "Deskripsi"
+    },
+    "signedInAs": "Masuk sebagai {{name}}"
+  },
+  "common": {
+    "cancel": "Batal",
+    "save": "Simpan",
+    "working": "Memproses…"
+  },
+  "views": {
+    "empty": "Belum ada data untuk kasus ini.",
+    "search": {
+      "title": "Pencarian",
+      "description": "Pencarian entitas hadir di spesifikasi 002.",
+      "probe": "{{count}} entitas tersedia dari API"
+    },
+    "graph": {
+      "title": "Bagan tautan",
+      "description": "Bagan tautan hadir di spesifikasi 003.",
+      "probe": "{{nodes}} simpul, {{links}} tautan di sekitar entitas yang disematkan"
+    },
+    "map": {
+      "title": "Peta",
+      "description": "Peta hadir di spesifikasi 004.",
+      "probe": "{{count}} peristiwa tersedia"
+    },
+    "timeline": {
+      "title": "Linimasa",
+      "description": "Linimasa hadir di spesifikasi 005.",
+      "probe": "{{count}} peristiwa untuk entitas yang disematkan"
+    },
+    "notes": {
+      "title": "Catatan",
+      "description": "Catatan kasus hadir di spesifikasi 006.",
+      "probe": "{{count}} catatan di kasus ini"
+    },
+    "audit": {
+      "title": "Audit",
+      "description": "Tampilan audit hadir di spesifikasi 006.",
+      "probe": "{{count}} catatan audit untuk kasus ini"
+    },
+    "sources": {
+      "title": "Mode sumber",
+      "description": "Kontrol mode sumber hadir di spesifikasi 006.",
+      "probe": "{{count}} sumber catatan terkonfigurasi"
+    },
+    "notFound": "Halaman ini tidak ada.",
+    "backToCases": "Kembali ke daftar kasus"
+  },
+  "errors": {
+    "permissionDenied": "Anda tidak memiliki izin untuk tindakan ini. Minta akses kepada supervisor Anda.",
+    "unauthenticated": "Sesi Anda telah berakhir. Silakan masuk kembali.",
+    "notFound": "Item yang diminta tidak ditemukan.",
+    "invalidArgument": "Permintaan ditolak karena tidak valid. Periksa masukan lalu coba lagi.",
+    "failedPrecondition": "Buka kasus sebelum menjalankan kueri.",
+    "resourceExhausted": "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
+    "unavailable": "Server tidak dapat dijangkau. Coba lagi sebentar lagi.",
+    "deadlineExceeded": "Permintaan terlalu lama. Coba lagi.",
+    "unimplemented": "Fungsi ini belum tersedia.",
+    "unknown": "Terjadi kesalahan di server. Hubungi dukungan dengan ID permintaan.",
+    "requestId": "ID permintaan"
   }
 }

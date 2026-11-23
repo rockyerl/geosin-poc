@@ -1,0 +1,223 @@
+// Vendored from geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/geo.proto. Do not edit. Regenerate: pnpm gen:contracts.
+// DRAFT: design sketch for spec 003. Implemented in proto/geosint/geo/v1/geo.proto.
+// Server: geosint-intel (specs 006, 007). Client: geosint-web (via gateway).
+// No raster bytes over gRPC: rasters go by ObjectRef, imagery by tile URL served in the analysis zone (Q-005).
+syntax = "proto3";
+
+package geosint.geo.v1;
+
+import "geosint/common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+service GeoService {
+  rpc GetHeatmap(GetHeatmapRequest) returns (GetHeatmapResponse);
+  rpc GetActivityClusters(GetActivityClustersRequest) returns (GetActivityClustersResponse);
+  rpc CorrelateWithEvents(CorrelateWithEventsRequest) returns (CorrelateWithEventsResponse);
+  // EVENT entities with a location inside an area (map event markers).
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
+  rpc ListSatelliteScenes(ListSatelliteScenesRequest) returns (ListSatelliteScenesResponse);
+  // Audited when the layer is opened; individual tiles are not audited (core FR-013).
+  rpc GetSatelliteLayer(GetSatelliteLayerRequest) returns (GetSatelliteLayerResponse);
+  // Sync for areas <= 100 km2; larger via geosint.jobs.v1.JobService.StartJob.
+  rpc DetectChange(DetectChangeRequest) returns (DetectChangeResponse);
+}
+
+// WGS84 degrees.
+message BoundingBox {
+  double min_lon = 1;
+  double min_lat = 2;
+  double max_lon = 3;
+  double max_lat = 4;
+}
+
+// ---------- Aggregation (intel spec 007) ----------
+
+enum CellScheme {
+  CELL_SCHEME_UNSPECIFIED = 0;
+  CELL_SCHEME_H3 = 1; // IQ-004 accepted
+}
+
+message GetHeatmapRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  BoundingBox bbox = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+  // Optional narrative filter.
+  string narrative_id = 5;
+  // H3 resolution 5-8 (intel spec 007 FR-002).
+  int32 resolution = 6;
+  // Low-confidence locations are excluded by default.
+  bool include_low_confidence = 7;
+}
+message HeatmapCell {
+  CellScheme cell_scheme = 1;
+  // H3 index as hex string.
+  string cell_id = 2;
+  int64 count = 3;
+  // 0.0-1.0, mean location confidence of the contributing accounts.
+  float mean_confidence = 4;
+}
+message GetHeatmapResponse {
+  repeated HeatmapCell cells = 1;
+  string model_version = 2;
+}
+
+message GetActivityClustersRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  BoundingBox bbox = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+  string narrative_id = 5;
+  // Default 3.
+  int32 min_members = 6;
+}
+message ActivityCluster {
+  string cluster_id = 1;
+  geosint.common.v1.GeoPoint centroid = 2;
+  double radius_km = 3;
+  google.protobuf.Timestamp from = 4;
+  google.protobuf.Timestamp to = 5;
+  repeated string member_entity_ids = 6;
+  geosint.common.v1.Confidence confidence = 7;
+}
+message GetActivityClustersResponse {
+  repeated ActivityCluster clusters = 1;
+}
+
+message CorrelateWithEventsRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  oneof anchor {
+    string narrative_id = 2;
+    string cluster_id = 3;
+  }
+  // Empty = all event types.
+  repeated string event_types = 4;
+  google.protobuf.Timestamp from = 5;
+  google.protobuf.Timestamp to = 6;
+  // Default 72 h.
+  int32 max_lag_seconds = 7;
+  // Default 10, max 50.
+  int32 top_k = 8;
+}
+message EventCorrelation {
+  string event_id = 1;
+  string event_type = 2;
+  geosint.common.v1.GeoPoint location = 3;
+  google.protobuf.Timestamp occurred_at = 4;
+  // Positive = activity after the event.
+  int64 lag_seconds = 5;
+  // 0.0-1.0.
+  float strength = 6;
+  geosint.common.v1.Confidence confidence = 7;
+}
+message CorrelateWithEventsResponse {
+  // Ranked by strength.
+  repeated EventCorrelation correlations = 1;
+}
+
+message ListEventsRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  BoundingBox bbox = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+  repeated string event_types = 5;
+  geosint.common.v1.PageRequest page = 6;
+}
+message GeoEvent {
+  // EVENT entity ID.
+  string event_id = 1;
+  string event_type = 2;
+  string title = 3;
+  geosint.common.v1.GeoPoint location = 4;
+  google.protobuf.Timestamp occurred_at = 5;
+  repeated geosint.common.v1.SourceRef sources = 6;
+}
+message ListEventsResponse {
+  repeated GeoEvent events = 1;
+  geosint.common.v1.PageResponse page = 2;
+}
+
+// ---------- Satellite (intel spec 006) ----------
+
+message ListSatelliteScenesRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  BoundingBox bbox = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+  // 0-100.
+  float max_cloud_pct = 5;
+  geosint.common.v1.PageRequest page = 6;
+}
+enum BandPreset {
+  BAND_PRESET_UNSPECIFIED = 0;
+  BAND_PRESET_TRUE_COLOR = 1;
+  BAND_PRESET_NDVI = 2;
+  BAND_PRESET_NDBI = 3;
+}
+message SatelliteScene {
+  string scene_id = 1;
+  // "sentinel2" or "landsat".
+  string sensor = 2;
+  google.protobuf.Timestamp acquired_at = 3;
+  float cloud_pct = 4;
+  // GeoJSON Polygon.
+  string footprint_geojson = 5;
+  // Band and product COGs.
+  repeated geosint.common.v1.ObjectRef assets = 6;
+  repeated BandPreset available_presets = 7;
+}
+message ListSatelliteScenesResponse {
+  repeated SatelliteScene scenes = 1;
+  geosint.common.v1.PageResponse page = 2;
+}
+
+message GetSatelliteLayerRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string scene_id = 2;
+  BandPreset preset = 3;
+}
+message RasterLayer {
+  // Gateway-relative, e.g. "/tiles/{scene_id}/{preset}/{z}/{x}/{y}.png". The client adds JWT + X-Geosint-Case.
+  string tile_url_template = 1;
+  BoundingBox bounds = 2;
+  // 8.
+  int32 min_zoom = 3;
+  // 15.
+  int32 max_zoom = 4;
+  string attribution = 5;
+}
+message GetSatelliteLayerResponse {
+  RasterLayer layer = 1;
+}
+
+enum ChangeType {
+  CHANGE_TYPE_UNSPECIFIED = 0;
+  CHANGE_TYPE_VEGETATION_LOSS = 1;
+  CHANGE_TYPE_BUILT_UP_GAIN = 2;
+  CHANGE_TYPE_WATER_CHANGE = 3;
+}
+message DetectChangeRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  BoundingBox bbox = 2;
+  string before_scene_id = 3;
+  string after_scene_id = 4;
+  // Empty = all types.
+  repeated ChangeType types = 5;
+}
+message ChangePolygon {
+  ChangeType type = 1;
+  // GeoJSON Polygon or MultiPolygon.
+  string geometry_geojson = 2;
+  double area_m2 = 3;
+  // 0.0-1.0.
+  float score = 4;
+}
+message ChangeResult {
+  repeated ChangePolygon polygons = 1;
+  // 0.0-1.0 overall.
+  float change_score = 2;
+  geosint.common.v1.Confidence confidence = 3;
+}
+message DetectChangeResponse {
+  ChangeResult result = 1;
+}

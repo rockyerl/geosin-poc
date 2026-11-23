@@ -1,0 +1,160 @@
+// Vendored from geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/intelligence.proto. Do not edit. Regenerate: pnpm gen:contracts.
+// DRAFT: design sketch for spec 003. Implemented in proto/geosint/intelligence/v1/intelligence.proto.
+// Server: geosint-intel. Clients: geosint-web (via gateway), geosint-core (resolver signals, later).
+// Phase 1: pretrained models + statistics. Phase 2: the ML Engineer replaces implementations, same contract.
+// Long calls also run async through geosint.jobs.v1.JobService.StartJob (limits noted per RPC).
+syntax = "proto3";
+
+package geosint.intelligence.v1;
+
+import "geosint/common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+service IntelligenceService {
+  // Sync for <= 500 posts; larger batches via StartJob.
+  rpc ClassifyNarrative(ClassifyNarrativeRequest) returns (ClassifyNarrativeResponse);
+  rpc InferLocation(InferLocationRequest) returns (InferLocationResponse);
+  // Sync for <= 50 accounts; 51-200 via StartJob; > 200 INVALID_ARGUMENT.
+  rpc ScoreCoordination(ScoreCoordinationRequest) returns (ScoreCoordinationResponse);
+  rpc AnalyzePhoto(AnalyzePhotoRequest) returns (AnalyzePhotoResponse);
+  rpc StyloFingerprint(StyloFingerprintRequest) returns (StyloFingerprintResponse);
+  rpc CompareStyle(CompareStyleRequest) returns (CompareStyleResponse);
+}
+
+// ---------- Narratives (intel spec 002) ----------
+
+message ClassifyNarrativeRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  // MEDIA entity IDs with attrs.kind = post.
+  repeated string post_ids = 2;
+}
+message NarrativeCluster {
+  // Stable NARRATIVE entity ID (overlap matching across re-clustering).
+  string narrative_id = 1;
+  // Generated c-TF-IDF label. Analysts rename via EntityService.UpdateEntityLabel.
+  string label = 2;
+  repeated string top_terms = 3;
+  repeated string member_post_ids = 4;
+  repeated string representative_post_ids = 5;
+  geosint.common.v1.Confidence confidence = 6;
+}
+message ClassifyNarrativeResponse {
+  repeated NarrativeCluster clusters = 1;
+}
+
+// ---------- Location (intel spec 003) ----------
+
+message InferLocationRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string account_id = 2;
+}
+message LocationEstimate {
+  string region_name = 1;
+  // 1 = province, 2 = regency/city, 3 = district.
+  int32 admin_level = 2;
+  // Neutral region code (BPS-style), e.g. "31.71".
+  string region_code = 3;
+  // IANA, e.g. Asia/Jakarta.
+  string timezone = 4;
+  // Optional.
+  geosint.common.v1.GeoPoint point = 5;
+  double radius_km = 6;
+  // signals: TIMEZONE, PLACE_MENTION, EXIF_GPS, NETWORK, RECORD_MATCH (each one used).
+  geosint.common.v1.Confidence confidence = 7;
+}
+message InferLocationResponse {
+  // Unset when evidence is insufficient (confidence below the publish threshold).
+  LocationEstimate estimate = 1;
+}
+
+// ---------- Coordination (intel spec 008) ----------
+
+message ScoreCoordinationRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  // 2-200 ACCOUNT entity IDs.
+  repeated string account_ids = 2;
+  // Optional analysis window; default last 30 days.
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+}
+message CoordinationEvidence {
+  string account_a = 1;
+  string account_b = 2;
+  // CO_ACTIVITY, NARRATIVE_OVERLAP, TEMPORAL_SYNC or STYLOMETRY.
+  geosint.common.v1.SignalKind kind = 3;
+  // Human-readable, e.g. "posted identical text 14 times within 5 minutes".
+  string detail = 4;
+  // 0.0-1.0 pair score for this signal.
+  float score = 5;
+}
+message ScoreCoordinationResponse {
+  // method STATISTICAL; an indicator, never proof of common control.
+  geosint.common.v1.Confidence confidence = 1;
+  // Strongest pairs first, <= 50.
+  repeated CoordinationEvidence evidence = 2;
+}
+
+// ---------- Photos (intel spec 005) ----------
+
+message AnalyzePhotoRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  geosint.common.v1.ObjectRef media = 2;
+}
+message ExifData {
+  // Optional.
+  geosint.common.v1.GeoPoint gps = 1;
+  string device_make = 2;
+  string device_model = 3;
+  string device_serial = 4;
+  google.protobuf.Timestamp taken_at = 5;
+}
+message Face {
+  // Bounding box, normalized 0-1.
+  float x = 1;
+  float y = 2;
+  float w = 3;
+  float h = 4;
+  // Raw embedding stays inside intel, NEVER on the wire (CLAUDE.md rule 10).
+  string embedding_id = 5;
+}
+message PhotoAnalysis {
+  ExifData exif = 1;
+  // Proof only; empty in production until legal sign-off.
+  repeated Face faces = 2;
+  repeated string scene_tags = 3;
+  geosint.common.v1.Confidence confidence = 4;
+}
+message AnalyzePhotoResponse {
+  PhotoAnalysis analysis = 1;
+}
+
+// ---------- Stylometry (intel spec 004) ----------
+
+message StyloFingerprintRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string account_id = 2;
+}
+message StyloFingerprintResponse {
+  // Vector stays in intel's pgvector store; only the ID crosses the wire.
+  string vector_id = 1;
+  map<string, float> features_summary = 2;
+  string model_version = 3;
+  // Posts used; below the minimum the vector is flagged insufficient.
+  int32 sample_count = 4;
+  bool sufficient = 5;
+}
+
+enum SimilarityLabel {
+  SIMILARITY_LABEL_UNSPECIFIED = 0;
+  SIMILARITY_LABEL_INDICATOR = 1; // never "proof"
+}
+message CompareStyleRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string vector_id_a = 2;
+  string vector_id_b = 3;
+}
+message CompareStyleResponse {
+  // Calibrated similarity.
+  geosint.common.v1.Confidence confidence = 1;
+  SimilarityLabel label = 2;
+}

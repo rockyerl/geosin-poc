@@ -3,9 +3,6 @@
     "name": "GEOSINT",
     "tagline": "Analyst interface"
   },
-  "scaffold": {
-    "status": "App scaffold ready. Analysis views follow."
-  },
   "preferences": {
     "title": "Display preferences",
     "theme": {
@@ -26,5 +23,135 @@
   "languageNames": {
     "id": "Bahasa Indonesia",
     "en": "English"
+  },
+  "nav": {
+    "search": "Search",
+    "graph": "Link chart",
+    "map": "Map",
+    "timeline": "Timeline",
+    "notes": "Notes",
+    "audit": "Audit",
+    "sourceModes": "Source modes",
+    "label": "Main navigation",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "shell": {
+    "dummy": {
+      "label": "DUMMY",
+      "hint": "Some data in this session is dummy data"
+    },
+    "purpose": {
+      "label": "Purpose"
+    },
+    "changePurpose": "Change purpose",
+    "switchCase": "Switch case",
+    "logout": "Log out",
+    "userMenu": "Account and preferences"
+  },
+  "palette": {
+    "open": "Commands",
+    "placeholder": "Type a command or view",
+    "empty": "No matching commands",
+    "group": {
+      "navigation": "Go to",
+      "case": "Case",
+      "preferences": "Preferences",
+      "session": "Session"
+    },
+    "theme": "Theme: {{value}}",
+    "density": "Density: {{value}}",
+    "language": "Language: {{value}}"
+  },
+  "auth": {
+    "redirecting": "Redirecting to sign-in…",
+    "configError": "Sign-in is not configured. Set VITE_OIDC_AUTHORITY (same origin as the app) and VITE_OIDC_CLIENT_ID.",
+    "signInFailed": "Sign-in failed. Reload the page to try again."
+  },
+  "roles": {
+    "analyst": "Analyst",
+    "supervisor": "Supervisor",
+    "auditor": "Auditor",
+    "admin": "Administrator"
+  },
+  "cases": {
+    "title": "Choose a case",
+    "subtitle": "Every query runs under a case and a stated purpose.",
+    "filter": "Filter cases",
+    "list": "Your cases",
+    "closed": "Closed",
+    "showClosed": "Show closed cases",
+    "empty": "You are not a member of any case. Create a case to start.",
+    "purpose": {
+      "label": "Purpose",
+      "hint": "Why you are opening this case. Stored in the audit log.",
+      "count": "{{count}}/{{max}}"
+    },
+    "open": "Open case",
+    "new": "New case",
+    "create": "Create and open",
+    "field": {
+      "title": "Title",
+      "description": "Description"
+    },
+    "signedInAs": "Signed in as {{name}}"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "working": "Working…"
+  },
+  "views": {
+    "empty": "No data for this case yet.",
+    "search": {
+      "title": "Search",
+      "description": "Entity search arrives in spec 002.",
+      "probe": "{{count}} entities available from the API"
+    },
+    "graph": {
+      "title": "Link chart",
+      "description": "The link chart arrives in spec 003.",
+      "probe": "{{nodes}} nodes, {{links}} links around pinned entities"
+    },
+    "map": {
+      "title": "Map",
+      "description": "The map arrives in spec 004.",
+      "probe": "{{count}} events available"
+    },
+    "timeline": {
+      "title": "Timeline",
+      "description": "The timeline arrives in spec 005.",
+      "probe": "{{count}} events for pinned entities"
+    },
+    "notes": {
+      "title": "Notes",
+      "description": "Case notes arrive in spec 006.",
+      "probe": "{{count}} notes in this case"
+    },
+    "audit": {
+      "title": "Audit",
+      "description": "The audit view arrives in spec 006.",
+      "probe": "{{count}} audit records for this case"
+    },
+    "sources": {
+      "title": "Source modes",
+      "description": "Source mode controls arrive in spec 006.",
+      "probe": "{{count}} record sources configured"
+    },
+    "notFound": "This page does not exist.",
+    "backToCases": "Back to cases"
+  },
+  "errors": {
+    "permissionDenied": "You don't have permission for this action. Ask your supervisor for access.",
+    "unauthenticated": "Your session has ended. Sign in again.",
+    "notFound": "The requested item was not found.",
+    "invalidArgument": "The request was rejected as invalid. Check the input and try again.",
+    "failedPrecondition": "Open a case before running queries.",
+    "resourceExhausted": "Too many requests. Wait a moment and try again.",
+    "unavailable": "The server is unreachable. Try again shortly.",
+    "deadlineExceeded": "The request took too long. Try again.",
+    "unimplemented": "This function is not available yet.",
+    "unknown": "Something went wrong on the server. Contact support with the request ID.",
+    "requestId": "Request ID"
   }
 }

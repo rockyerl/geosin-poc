@@ -1,11 +1,20 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { createElement } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PreferencesPanel } from "@/components/preferences-panel";
+import id from "@/locales/id/common.json";
 import { matchMediaListenerCount, setPrefersLight } from "@/test/match-media";
+import { initI18n } from "./i18n";
 import {
+  applyDensity,
   applyTheme,
   DEFAULT_PREFERENCES,
+  DENSITY_OPTIONS,
   initPreferences,
+  LANGUAGE_OPTIONS,
   PREFERENCES_STORAGE_KEY,
   resolveTheme,
+  THEME_OPTIONS,
   type ThemePreference,
   usePreferences,
 } from "./preferences";
@@ -136,5 +145,78 @@ describe("initPreferences", () => {
     expect(matchMediaListenerCount()).toBe(0);
     expect(root).toHaveClass("dark");
     expect(root).toHaveAttribute("lang", "id");
+  });
+});
+
+describe("density", () => {
+  let stop: (() => void) | undefined;
+
+  afterEach(() => {
+    stop?.();
+    stop = undefined;
+  });
+
+  it("applyDensity writes data-density on the root element", () => {
+    applyDensity("comfortable");
+
+    expect(root.dataset.density).toBe("comfortable");
+  });
+
+  it("initPreferences applies the stored density immediately", () => {
+    usePreferences.setState({ density: "comfortable" });
+
+    stop = initPreferences();
+
+    expect(root.dataset.density).toBe("comfortable");
+  });
+
+  it("initPreferences updates data-density when the density changes", () => {
+    stop = initPreferences();
+    expect(root.dataset.density).toBe("compact");
+
+    usePreferences.getState().setDensity("comfortable");
+    expect(root.dataset.density).toBe("comfortable");
+
+    usePreferences.getState().setDensity("compact");
+    expect(root.dataset.density).toBe("compact");
+  });
+
+  it("stops updating data-density after cleanup", () => {
+    stop = initPreferences();
+
+    stop();
+    stop = undefined;
+    usePreferences.getState().setDensity("comfortable");
+
+    expect(root.dataset.density).toBe("compact");
+  });
+});
+
+describe("option lists", () => {
+  const i18n = initI18n();
+
+  beforeEach(async () => {
+    await vi.waitFor(() => expect(i18n.language).toBe("id"));
+  });
+
+  function renderedValues(label: string): string[] {
+    const select = screen.getByRole("combobox", { name: label });
+    return within(select)
+      .getAllByRole("option")
+      .map((option) => (option as HTMLOptionElement).value);
+  }
+
+  it("match the values the preferences panel renders for each select", () => {
+    render(createElement(PreferencesPanel));
+
+    expect(renderedValues(id.preferences.theme.label)).toEqual([...THEME_OPTIONS]);
+    expect(renderedValues(id.preferences.density.label)).toEqual([...DENSITY_OPTIONS]);
+    expect(renderedValues(id.preferences.language.label)).toEqual([...LANGUAGE_OPTIONS]);
+  });
+
+  it("include the defaults", () => {
+    expect(THEME_OPTIONS).toContain(DEFAULT_PREFERENCES.theme);
+    expect(DENSITY_OPTIONS).toContain(DEFAULT_PREFERENCES.density);
+    expect(LANGUAGE_OPTIONS).toContain(DEFAULT_PREFERENCES.language);
   });
 });

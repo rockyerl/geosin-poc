@@ -2,7 +2,14 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setPrefersLight } from "@/test/match-media";
-import { DEFAULT_PREFERENCES, PREFERENCES_STORAGE_KEY, usePreferences } from "./preferences";
+import {
+  DEFAULT_PREFERENCES,
+  DENSITY_OPTIONS,
+  LANGUAGE_OPTIONS,
+  PREFERENCES_STORAGE_KEY,
+  THEME_OPTIONS,
+  usePreferences,
+} from "./preferences";
 
 // Resolved from the project root (Vitest's cwd): under jsdom, import.meta.url is not a file: URL.
 const source = readFileSync(resolve(process.cwd(), "public/theme-init.js"), "utf8");
@@ -87,6 +94,22 @@ describe("public/theme-init.js", () => {
     expect(root).toHaveAttribute("lang", "id");
   });
 
+  it("sets data-density from a stored comfortable density", () => {
+    seed({ density: "comfortable" });
+
+    runThemeInit();
+
+    expect(root.dataset.density).toBe("comfortable");
+  });
+
+  it("ignores a stored density that is not supported", () => {
+    seed({ density: "huge" });
+
+    runThemeInit();
+
+    expect(root.dataset.density).toBe("compact");
+  });
+
   it("honours a theme written by the preferences store", () => {
     usePreferences.getState().setTheme("light");
     usePreferences.getState().setLanguage("en");
@@ -95,5 +118,29 @@ describe("public/theme-init.js", () => {
 
     expect(root).not.toHaveClass("dark");
     expect(root).toHaveAttribute("lang", "en");
+  });
+});
+
+// theme-init.js runs before the bundle, so it repeats the option literals; these tests keep the
+// copies equal to the lists in preferences.ts.
+describe("public/theme-init.js literals", () => {
+  function literals(key: "theme" | "density" | "language"): string[] {
+    const pattern = new RegExp(`state\\.${key} === "(\\w+)"`, "g");
+    return [...source.matchAll(pattern)].map((match) => match[1] as string);
+  }
+
+  it("lists exactly the density options", () => {
+    expect(literals("density").sort()).toEqual([...DENSITY_OPTIONS].sort());
+  });
+
+  it("lists exactly the language options", () => {
+    expect(literals("language").sort()).toEqual([...LANGUAGE_OPTIONS].sort());
+  });
+
+  it("only names theme options, and checks at least one", () => {
+    const found = literals("theme");
+
+    expect(found.length).toBeGreaterThan(0);
+    for (const literal of found) expect(THEME_OPTIONS).toContain(literal);
   });
 });

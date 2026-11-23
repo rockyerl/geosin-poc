@@ -26,7 +26,12 @@ tasks:
 
   e2e:
     cmds:
-      - pnpm e2e
+      - pnpm e2e:mock
+
+  gen:
+    desc: Vendor contract protos from ../geosint-contracts and generate TS (temporary, web 001/02)
+    cmds:
+      - pnpm gen:contracts
 
   ci:
     desc: lint, typecheck, test, build, e2e

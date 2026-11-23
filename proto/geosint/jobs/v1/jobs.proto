@@ -1,0 +1,74 @@
+// Vendored from geosint-contracts/docs/specs/003-intelligence-geo-services/contracts/jobs.proto. Do not edit. Regenerate: pnpm gen:contracts.
+// DRAFT: design sketch for spec 003 (FR-013). Implemented in proto/geosint/jobs/v1/jobs.proto.
+// Async pattern for long-running calls, to avoid gRPC deadlines.
+// Servers: geosint-intel (intelligence + geo jobs) and geosint-core (ExportEvidence).
+// Routing: job_id is prefixed by the owning service ("intel:", "core:"); the gateway routes GetJob/CancelJob by prefix.
+syntax = "proto3";
+
+package geosint.jobs.v1;
+
+import "geosint/common/v1/common.proto";
+import "google/protobuf/any.proto";
+import "google/protobuf/timestamp.proto";
+
+service JobService {
+  // request must be a supported request message (see the table in docs/api-surface.md), e.g.
+  // geosint.intelligence.v1.ClassifyNarrativeRequest or geosint.geo.v1.DetectChangeRequest.
+  // Its own ctx is ignored; the StartJobRequest ctx applies.
+  rpc StartJob(StartJobRequest) returns (StartJobResponse);
+  rpc GetJob(GetJobRequest) returns (GetJobResponse);
+  rpc CancelJob(CancelJobRequest) returns (CancelJobResponse);
+}
+
+enum JobState {
+  JOB_STATE_UNSPECIFIED = 0;
+  JOB_STATE_QUEUED = 1;
+  JOB_STATE_RUNNING = 2;
+  JOB_STATE_SUCCEEDED = 3;
+  JOB_STATE_FAILED = 4;
+  JOB_STATE_CANCELLED = 5;
+}
+
+message JobStatus {
+  string job_id = 1;
+  // Full name of the wrapped request type, e.g. "geosint.geo.v1.DetectChangeRequest".
+  string kind = 2;
+  JobState state = 3;
+  // 0.0-1.0, best effort.
+  float progress = 4;
+  string case_id = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  oneof result {
+    // The sync RPC's response message (e.g. DetectChangeResponse) or a dedicated *Result message.
+    google.protobuf.Any inline_result = 8;
+    // For results > 1 MiB: a serialized response message in object storage.
+    geosint.common.v1.ObjectRef result_object = 9;
+  }
+  // Sanitized, no stack traces or secrets. Set when FAILED.
+  string error = 10;
+}
+
+message StartJobRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  google.protobuf.Any request = 2;
+}
+message StartJobResponse {
+  JobStatus job = 1;
+}
+
+message GetJobRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string job_id = 2;
+}
+message GetJobResponse {
+  JobStatus job = 1;
+}
+
+message CancelJobRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string job_id = 2;
+}
+message CancelJobResponse {
+  JobStatus job = 1;
+}

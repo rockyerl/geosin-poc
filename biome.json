@@ -15,6 +15,7 @@
       "!playwright-report",
       "!test-results",
       "!src/gen",
+      "!proto",
       "!public/assets",
       "!.agents",
       "!.claude",
@@ -170,7 +171,12 @@
       }
     },
     {
-      "includes": ["src/lib/preferences.ts", "src/lib/transport.ts", "src/lib/tiles.ts"],
+      "includes": [
+        "src/lib/preferences.ts",
+        "src/lib/transport.ts",
+        "src/lib/tiles.ts",
+        "src/lib/auth/oidc-client.ts"
+      ],
       "linter": {
         "rules": {
           "style": {

@@ -23,6 +23,11 @@
   --font-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans Variable", ui-sans-serif, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
 
+  /* Density (web 001/02). Compact is the default; [data-density="comfortable"] overrides below. */
+  --spacing-row: 2rem; /* list and nav rows: 32px */
+  --spacing-control: 2rem; /* inputs, selects, buttons */
+  --spacing-gutter: 1rem; /* panel padding */
+
   --color-black: #0d0c0c;
   --color-white: #ffffff;
 
@@ -403,6 +408,11 @@
   }
   html.dark {
     color-scheme: dark;
+  }
+  :root[data-density="comfortable"] {
+    --spacing-row: 2.5rem;
+    --spacing-control: 2.5rem;
+    --spacing-gutter: 1.5rem;
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;

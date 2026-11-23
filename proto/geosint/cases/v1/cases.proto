@@ -1,0 +1,316 @@
+// Vendored from geosint-contracts/docs/specs/002-entity-graph-services/contracts/cases.proto. Do not edit. Regenerate: pnpm gen:contracts.
+// DRAFT: design sketch for spec 002. Implemented in proto/geosint/cases/v1/cases.proto.
+// Server: geosint-core (spec 006). Client: geosint-web (via gateway).
+//
+// Target case: every RPC acts on ctx.case_id, EXCEPT the case-less CreateCase and ListCases
+// (ctx present, case_id may be empty; spec 002 FR-008, enforced by the gateway).
+syntax = "proto3";
+
+package geosint.cases.v1;
+
+import "geosint/common/v1/common.proto";
+import "geosint/jobs/v1/jobs.proto";
+import "google/protobuf/timestamp.proto";
+
+service CaseService {
+  rpc CreateCase(CreateCaseRequest) returns (CreateCaseResponse); // case-less
+  rpc ListCases(ListCasesRequest) returns (ListCasesResponse); // case-less
+  rpc GetCase(GetCaseRequest) returns (GetCaseResponse);
+  // Owner or supervisor only.
+  rpc AddMember(AddMemberRequest) returns (AddMemberResponse);
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse);
+  rpc CloseCase(CloseCaseRequest) returns (CloseCaseResponse);
+  rpc ReopenCase(ReopenCaseRequest) returns (ReopenCaseResponse);
+
+  rpc PinEntity(PinEntityRequest) returns (PinEntityResponse);
+  rpc UnpinEntity(UnpinEntityRequest) returns (UnpinEntityResponse);
+  // Append-only. Editing = AddNote with supersedes_id.
+  rpc AddNote(AddNoteRequest) returns (AddNoteResponse);
+  rpc ListNoteVersions(ListNoteVersionsRequest) returns (ListNoteVersionsResponse);
+
+  // Saved link-chart layouts (web spec 003).
+  rpc SaveLayout(SaveLayoutRequest) returns (SaveLayoutResponse);
+  rpc GetLayout(GetLayoutRequest) returns (GetLayoutResponse);
+
+  // Single-use, gateway-relative upload URL for graph/map snapshots attached to an export.
+  rpc CreateSnapshotUpload(CreateSnapshotUploadRequest) returns (CreateSnapshotUploadResponse);
+  // Async: returns a job; the job result is ExportEvidenceResult.
+  rpc ExportEvidence(ExportEvidenceRequest) returns (ExportEvidenceResponse);
+  // Short-lived, gateway-relative download URL for an evidence package or a raw source object. Audited.
+  rpc GetDownloadUrl(GetDownloadUrlRequest) returns (GetDownloadUrlResponse);
+  // Signed collection tasking file for the collection zone (ADR-0001, collector spec 001 FR-009).
+  rpc CreateTaskingFile(CreateTaskingFileRequest) returns (CreateTaskingFileResponse);
+}
+
+enum CaseState {
+  CASE_STATE_UNSPECIFIED = 0;
+  CASE_STATE_OPEN = 1;
+  CASE_STATE_CLOSED = 2;
+}
+
+enum CaseRole {
+  CASE_ROLE_UNSPECIFIED = 0;
+  CASE_ROLE_OWNER = 1;
+  CASE_ROLE_MEMBER = 2;
+}
+
+message CaseMember {
+  string user_id = 1;
+  CaseRole role = 2;
+  google.protobuf.Timestamp added_at = 3;
+}
+
+message Case {
+  string id = 1;
+  // <= 200 chars.
+  string title = 2;
+  // <= 2000 chars.
+  string description = 3;
+  CaseState state = 4;
+  string owner_id = 5;
+  repeated CaseMember members = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message PinnedEntity {
+  string entity_id = 1;
+  string pinned_by = 2;
+  google.protobuf.Timestamp pinned_at = 3;
+}
+
+message Note {
+  // Version ID.
+  string id = 1;
+  // Previous version's ID; empty for the first version.
+  string supersedes_id = 2;
+  // 1-based.
+  int32 version = 3;
+  // Markdown, <= 20,000 chars. Rendered without raw HTML.
+  string markdown = 4;
+  string author_id = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message SavedLayout {
+  string id = 1;
+  string name = 2;
+  // JSON: node positions and visible entity IDs. <= 1 MiB. Schema owned by geosint-web.
+  string layout_json = 3;
+  string author_id = 4;
+  google.protobuf.Timestamp saved_at = 5;
+}
+
+message CreateCaseRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string title = 2;
+  string description = 3;
+}
+message CreateCaseResponse {
+  Case case_info = 1;
+}
+
+message ListCasesRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  bool include_closed = 2;
+  geosint.common.v1.PageRequest page = 3;
+}
+message ListCasesResponse {
+  // Member cases; all cases for supervisors.
+  repeated Case cases = 1;
+  geosint.common.v1.PageResponse page = 2;
+}
+
+message GetCaseRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+}
+message GetCaseResponse {
+  Case case_info = 1;
+  repeated PinnedEntity pins = 2;
+  // Latest version of each note.
+  repeated Note notes = 3;
+  repeated SavedLayout layouts = 4;
+}
+
+message AddMemberRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string user_id = 2;
+  CaseRole role = 3;
+}
+message AddMemberResponse {
+  Case case_info = 1;
+}
+
+message RemoveMemberRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string user_id = 2;
+}
+message RemoveMemberResponse {
+  Case case_info = 1;
+}
+
+message CloseCaseRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string reason = 2;
+}
+message CloseCaseResponse {
+  Case case_info = 1;
+}
+
+message ReopenCaseRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string reason = 2;
+}
+message ReopenCaseResponse {
+  Case case_info = 1;
+}
+
+message PinEntityRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string entity_id = 2;
+}
+message PinEntityResponse {
+  PinnedEntity pin = 1;
+}
+
+message UnpinEntityRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string entity_id = 2;
+}
+message UnpinEntityResponse {}
+
+message AddNoteRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string markdown = 2;
+  // Empty = new note; set = new version of that note.
+  string supersedes_id = 3;
+}
+message AddNoteResponse {
+  Note note = 1;
+}
+
+message ListNoteVersionsRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  // Any version ID of the note.
+  string note_id = 2;
+}
+message ListNoteVersionsResponse {
+  // Oldest first.
+  repeated Note versions = 1;
+}
+
+message SaveLayoutRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  // Empty = create; set = overwrite.
+  string layout_id = 2;
+  string name = 3;
+  string layout_json = 4;
+}
+message SaveLayoutResponse {
+  SavedLayout layout = 1;
+}
+
+message GetLayoutRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string layout_id = 2;
+}
+message GetLayoutResponse {
+  SavedLayout layout = 1;
+}
+
+message CreateSnapshotUploadRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  // image/png or image/svg+xml.
+  string content_type = 2;
+  // <= 20 MiB.
+  int64 size_bytes = 3;
+}
+message CreateSnapshotUploadResponse {
+  // Gateway-relative, single-use, expires in 10 minutes. HTTP PUT the bytes.
+  string upload_url = 1;
+  // Where the object will be once uploaded; pass it to ExportEvidence.
+  geosint.common.v1.ObjectRef target = 2;
+}
+
+message ExportEvidenceRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  // Empty = all pinned entities.
+  repeated string entity_ids = 2;
+  // Uploaded graph/map snapshots, included in the ZIP and the PDF report.
+  repeated geosint.common.v1.ObjectRef snapshots = 3;
+}
+message ExportEvidenceResponse {
+  geosint.jobs.v1.JobStatus job = 1;
+}
+// Carried in JobStatus.inline_result (google.protobuf.Any) when the job succeeds.
+message ExportEvidenceResult {
+  // Signed ZIP in bucket "evidence" (contains manifest, items, hashes, audit summary, PDF report).
+  geosint.common.v1.ObjectRef package = 1;
+  // Copy of the PDF report for preview; the authoritative copy is inside the signed ZIP.
+  geosint.common.v1.ObjectRef report_pdf = 2;
+  // Detached signature of the ZIP.
+  geosint.common.v1.ObjectRef signature = 3;
+  bool contains_dummy = 4;
+  // e.g. "cosign verify-blob --key evidence.pub --signature <sig> <zip>"
+  string verify_command = 5;
+}
+
+message GetDownloadUrlRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  // Allowed buckets: "evidence" (this case's packages) and "raw" (source objects of visible entities).
+  geosint.common.v1.ObjectRef object = 2;
+}
+message GetDownloadUrlResponse {
+  // Gateway-relative, expires in 5 minutes.
+  string url = 1;
+}
+
+// ---------- Signed tasking file (analysis -> collection, carried by approved transfer) ----------
+
+enum TaskingJobKind {
+  TASKING_JOB_KIND_UNSPECIFIED = 0;
+  TASKING_JOB_KIND_ACCOUNT = 1; // connector + handle
+  TASKING_JOB_KIND_USERNAME = 2; // username search across OSINT tools
+  TASKING_JOB_KIND_AREA = 3; // satellite and/or events over an area
+}
+
+message TaskingJob {
+  TaskingJobKind kind = 1;
+  // Neutral connector ID for ACCOUNT (telegram, x, tiktok, facebook, instagram).
+  string connector = 2;
+  // ACCOUNT: handle. USERNAME: username.
+  string target = 3;
+  // AREA only. GeoJSON Polygon in WGS84 (rectangle or drawn polygon).
+  string area_geojson = 4;
+  google.protobuf.Timestamp from = 5;
+  google.protobuf.Timestamp to = 6;
+  bool satellite = 7;
+  bool events = 8;
+  // 0-100.
+  int32 max_cloud_pct = 9;
+  int32 max_items = 10;
+}
+
+// Serialized as canonical protojson; the collector verifies the detached ECDSA P-256 signature (KQ-004).
+message TaskingFile {
+  repeated TaskingJob jobs = 1;
+  string case_id = 2;
+  string issued_by = 3;
+  google.protobuf.Timestamp issued_at = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  // UUIDv7, prevents replays.
+  string tasking_id = 6;
+}
+
+message CreateTaskingFileRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  repeated TaskingJob jobs = 2;
+  // Default 72 h, max 14 days.
+  int32 expires_in_hours = 3;
+}
+message CreateTaskingFileResponse {
+  // JSON tasking file in bucket "evidence" under tasking/.
+  geosint.common.v1.ObjectRef file = 1;
+  // Detached signature.
+  geosint.common.v1.ObjectRef signature = 2;
+}

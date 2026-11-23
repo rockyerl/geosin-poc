@@ -24,6 +24,15 @@ Browser ──(OIDC PKCE)──► Keycloak
 | Charts | Apache ECharts | Timeline, histograms |
 | Auth | oidc-client-ts | Keycloak, PKCE, silent renew |
 
+## As built (001/02)
+- **Routes:** `/cases`, `/cases/:caseId/{search,graph,map,timeline,notes,audit,admin/sources}` and `/auth/callback`. `CaseGuard` redirects to `/cases` unless the open case matches the URL; `RoleGuard` guards `audit` (auditor) and `admin/sources` (admin).
+- **Stores:** `case-session` (case, title, purpose; not persisted, so a reload returns to the picker) and `preferences` (the only persisted store).
+- **Interceptors, outermost first:** error, auth, context. The context interceptor fails closed: no active case on a data RPC throws `FailedPrecondition` before the request leaves. Only `ListCases` and `CreateCase` are case-less.
+- **Cache:** query keys carry no `ctx`, so the query cache is cleared on every case change (open, switch, logout) instead of putting the case in each key.
+- **Codegen:** until `@geosint/contracts` ships, `pnpm gen:contracts` vendors protos (canonical for common, audit, entity; drafts for the rest) into `proto/` and generates `src/gen/` with `buf`. Both are committed.
+- **Mock gateway checks:** `src/mocks/gateway.ts` emulates the gateway: missing context or purpose is `InvalidArgument`, an unknown case `NotFound`, a non-member without the supervisor role `PermissionDenied`, a missing role `PermissionDenied`; errors carry a `mock-req-NNNNNN` request ID.
+- **Auth:** oidc-client-ts with PKCE; the user store is in memory and only the transient PKCE state uses `sessionStorage`. Keycloak is assumed on the app origin (WQ-007).
+
 ## Cross-view state
 A **selection bus** (Zustand store) holds selected entity IDs, time range and narrative filter. The map, graph and timeline subscribe to it, so brushing time in the timeline filters the map and graph.
 

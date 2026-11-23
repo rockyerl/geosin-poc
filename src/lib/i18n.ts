@@ -2,7 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import en from "@/locales/en/common.json";
 import id from "@/locales/id/common.json";
-import { usePreferences } from "./preferences";
+import { LANGUAGE_OPTIONS, usePreferences } from "./preferences";
 
 export function initI18n(): typeof i18n {
   if (i18n.isInitialized) return i18n;
@@ -11,7 +11,7 @@ export function initI18n(): typeof i18n {
     resources: { id: { common: id }, en: { common: en } },
     lng: usePreferences.getState().language,
     fallbackLng: "id",
-    supportedLngs: ["id", "en"],
+    supportedLngs: [...LANGUAGE_OPTIONS],
     defaultNS: "common",
     ns: ["common"],
     // React escapes output; never use <Trans> with HTML (CLAUDE.md rule 9).

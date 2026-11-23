@@ -1,0 +1,161 @@
+// Vendored from geosint-contracts/docs/specs/004-collector-records-services/contracts/records.proto. Do not edit. Regenerate: pnpm gen:contracts.
+// DRAFT: design sketch for spec 004. Implemented in proto/geosint/records/v1/records.proto.
+// RESTRICTED. Neutral names only (ADR-0007): no package, message, field, enum or comment may name an
+// agency, registry or agreement. Source mapping lives only in geosint-records/docs (restricted).
+// Server: geosint-records. Clients: geosint-core only (gateway for analyst lookups, resolver with the system case).
+// Every lookup is audited by core with the salted SHA-256 of the lookup key (spec 001 FR-009).
+syntax = "proto3";
+
+package geosint.records.v1;
+
+import "geosint/common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+service RecordsService {
+  rpc LookupPerson(LookupPersonRequest) returns (LookupPersonResponse);
+  rpc LookupPhone(LookupPhoneRequest) returns (LookupPhoneResponse);
+  rpc LookupVehicle(LookupVehicleRequest) returns (LookupVehicleResponse);
+  rpc LookupMovement(LookupMovementRequest) returns (LookupMovementResponse);
+  rpc GetSourceModes(GetSourceModesRequest) returns (GetSourceModesResponse);
+  // Admin role only (ctx.roles, set by the gateway).
+  rpc SetSourceMode(SetSourceModeRequest) returns (SetSourceModeResponse);
+}
+
+// Lookups on a DISABLED source return FAILED_PRECONDITION. LIVE stubs return UNIMPLEMENTED ("pending agreement").
+enum SourceMode {
+  SOURCE_MODE_UNSPECIFIED = 0;
+  SOURCE_MODE_DUMMY = 1;
+  SOURCE_MODE_LIVE = 2;
+  SOURCE_MODE_DISABLED = 3;
+}
+
+enum RecordType {
+  RECORD_TYPE_UNSPECIFIED = 0;
+  RECORD_TYPE_PERSON = 1;
+  RECORD_TYPE_PHONE = 2;
+  RECORD_TYPE_VEHICLE = 3;
+  RECORD_TYPE_MOVEMENT = 4;
+}
+
+// Every record carries source (connector "records.<type>", is_dummy).
+message PersonRecord {
+  string person_key = 1;
+  string full_name = 2;
+  // ISO date YYYY-MM-DD.
+  string birth_date = 3;
+  string address = 4;
+  string region_code = 5;
+  repeated string linked_phone_keys = 6;
+  repeated string linked_vehicle_keys = 7;
+  geosint.common.v1.SourceRef source = 8;
+}
+
+message PhoneRecord {
+  // E.164.
+  string phone_number = 1;
+  string registered_person_key = 2;
+  string operator_code = 3;
+  google.protobuf.Timestamp registered_at = 4;
+  geosint.common.v1.SourceRef source = 5;
+}
+
+message VehicleRecord {
+  // Normalized: upper case, single spaces.
+  string plate = 1;
+  string registered_person_key = 2;
+  string make = 3;
+  string model = 4;
+  string color = 5;
+  string region_code = 6;
+  geosint.common.v1.SourceRef source = 7;
+}
+
+enum MovementDirection {
+  MOVEMENT_DIRECTION_UNSPECIFIED = 0;
+  MOVEMENT_DIRECTION_OUTBOUND = 1;
+  MOVEMENT_DIRECTION_INBOUND = 2;
+}
+message Movement {
+  MovementDirection direction = 1;
+  string port_code = 2;
+  google.protobuf.Timestamp occurred_at = 3;
+}
+message MovementHistory {
+  string person_key = 1;
+  repeated Movement movements = 2;
+  geosint.common.v1.SourceRef source = 3;
+}
+
+message LookupPersonRequest {
+  // Non-empty case_id and purpose required (system case allowed for the resolver).
+  geosint.common.v1.RequestContext ctx = 1;
+  oneof key {
+    string person_key = 2;
+    NameAndBirthDate name_and_birth_date = 3;
+  }
+}
+// Exact match on normalized name + birth date; no fuzzy matching (RQ-004).
+message NameAndBirthDate {
+  string full_name = 1;
+  // YYYY-MM-DD.
+  string birth_date = 2;
+}
+message LookupPersonResponse {
+  // Empty when not found. More than one only for name + birth date collisions.
+  repeated PersonRecord records = 1;
+}
+
+message LookupPhoneRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  // E.164.
+  string phone_number = 2;
+}
+message LookupPhoneResponse {
+  repeated PhoneRecord records = 1;
+}
+
+message LookupVehicleRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  string plate = 2;
+}
+message LookupVehicleResponse {
+  repeated VehicleRecord records = 1;
+}
+
+message LookupMovementRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  oneof key {
+    string person_key = 2;
+    string document_number = 3;
+  }
+  google.protobuf.Timestamp from = 4;
+  google.protobuf.Timestamp to = 5;
+}
+message LookupMovementResponse {
+  MovementHistory history = 1;
+}
+
+message SourceModeEntry {
+  RecordType type = 1;
+  SourceMode mode = 2;
+  google.protobuf.Timestamp changed_at = 3;
+  string changed_by = 4;
+}
+
+message GetSourceModesRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+}
+message GetSourceModesResponse {
+  repeated SourceModeEntry modes = 1;
+}
+
+message SetSourceModeRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  RecordType type = 2;
+  SourceMode mode = 3;
+  // Required, audited.
+  string reason = 4;
+}
+message SetSourceModeResponse {
+  SourceModeEntry entry = 1;
+}

@@ -1,0 +1,73 @@
+// Vendored from geosint-contracts/docs/specs/002-entity-graph-services/contracts/timeline.proto. Do not edit. Regenerate: pnpm gen:contracts.
+// DRAFT: design sketch for spec 002. Implemented in proto/geosint/timeline/v1/timeline.proto.
+// Server: geosint-core (spec 005). Clients: geosint-web (via gateway), geosint-intel (coordination, spec 008).
+syntax = "proto3";
+
+package geosint.timeline.v1;
+
+import "geosint/common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+service TimelineService {
+  rpc GetTimeline(GetTimelineRequest) returns (GetTimelineResponse);
+}
+
+message GetTimelineRequest {
+  geosint.common.v1.RequestContext ctx = 1;
+  // 1-50 entities.
+  repeated string entity_ids = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+  // One of 300, 3600, 86400.
+  int32 bucket_seconds = 5;
+  // When true, overlap windows (>= 2 entities active in the same bucket) are returned.
+  bool overlap = 6;
+  // Paging applies to events only; buckets and histograms are always complete.
+  geosint.common.v1.PageRequest page = 7;
+}
+
+message ActivityBucket {
+  google.protobuf.Timestamp start = 1;
+  int32 count = 2;
+}
+
+message EntityActivity {
+  string entity_id = 1;
+  repeated ActivityBucket buckets = 2;
+  // Exactly 168 values, index = dow*24 + hour, UTC, Monday = 0. Clients shift for WIB/WITA/WIT.
+  repeated int32 hour_of_week_histogram = 3;
+}
+
+enum TimelineEventKind {
+  TIMELINE_EVENT_KIND_UNSPECIFIED = 0;
+  TIMELINE_EVENT_KIND_POST = 1;
+  TIMELINE_EVENT_KIND_MENTION = 2;
+  TIMELINE_EVENT_KIND_REPLY = 3;
+  TIMELINE_EVENT_KIND_SHARE = 4;
+  TIMELINE_EVENT_KIND_EVENT = 5; // EVENT entity (GDELT, news)
+}
+
+message TimelineEvent {
+  string id = 1;
+  string entity_id = 2;
+  TimelineEventKind kind = 3;
+  google.protobuf.Timestamp occurred_at = 4;
+  // The post, mentioned account or event entity.
+  string related_entity_id = 5;
+  // <= 280 chars preview.
+  string summary = 6;
+  repeated geosint.common.v1.SourceRef sources = 7;
+}
+
+message OverlapWindow {
+  google.protobuf.Timestamp start = 1;
+  google.protobuf.Timestamp end = 2;
+  repeated string entity_ids = 3;
+}
+
+message GetTimelineResponse {
+  repeated EntityActivity activities = 1;
+  repeated TimelineEvent events = 2;
+  repeated OverlapWindow overlaps = 3;
+  geosint.common.v1.PageResponse page = 4;
+}

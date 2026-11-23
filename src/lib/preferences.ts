@@ -1,9 +1,14 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export type ThemePreference = "system" | "light" | "dark";
-export type Density = "compact" | "comfortable";
-export type Language = "id" | "en";
+// One list per option; the panel, the palette and i18n read these. public/theme-init.js
+// repeats the literals (it runs before the bundle), and a test keeps them equal.
+export const THEME_OPTIONS = ["system", "light", "dark"] as const;
+export type ThemePreference = (typeof THEME_OPTIONS)[number];
+export const DENSITY_OPTIONS = ["compact", "comfortable"] as const;
+export type Density = (typeof DENSITY_OPTIONS)[number];
+export const LANGUAGE_OPTIONS = ["id", "en"] as const;
+export type Language = (typeof LANGUAGE_OPTIONS)[number];
 
 // public/theme-init.js reads this key and shape before React loads; keep them in sync.
 export const PREFERENCES_STORAGE_KEY = "geosint-preferences";
@@ -57,10 +62,15 @@ export function applyLanguage(language: Language): void {
   document.documentElement.lang = language;
 }
 
+export function applyDensity(density: Density): void {
+  document.documentElement.dataset.density = density;
+}
+
 export function initPreferences(): () => void {
   const apply = (state: PreferencesState) => {
     applyTheme(state.theme);
     applyLanguage(state.language);
+    applyDensity(state.density);
   };
   apply(usePreferences.getState());
 
