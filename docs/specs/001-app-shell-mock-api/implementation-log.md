@@ -21,7 +21,7 @@
 - **Soft path and merge gate.** geosint-contracts 002/02 (case TS clients) and geosint-records 001/03 (persona manifest) are not verified yet, so this issue is built on the soft path and can reach `built`, not `verified`. **Do not merge until both are verified, imports are switched to `@geosint/contracts` and the generated persona manifest, and the integration test passes.** The PR is opened as a draft.
 - **Vendored protos.** `scripts/sync-contract-protos.mjs` copies canonical protos (common, audit, entity, events) and the drafts (cases, graph, timeline, jobs, intelligence, geo, records) from `../geosint-contracts` into `proto/`, and `buf generate` writes `src/gen/` (protoc-gen-es 2.17.0). Both are committed so CI does not need the sibling repo. If a draft does not match a canonical file, generation fails and the vendored protos are not patched.
 - **No radix, cmdk, sonner or tw-animate-css.** `radix-ui` has conflicting versions in the register and the other three have no row. The palette and dialogs use native `<dialog>`, selects are native `<select>`, the user menu uses the HTML `popover` attribute. No shadcn component is copied in.
-- **Register rows pending** (geosint-contracts PR, before install): react-router 8.5.2 exact (MIT), class-variance-authority 0.7.1 (Apache-2.0, new row), licences for @connectrpc/* (Apache-2.0), @bufbuild/protobuf and protoc-gen-es (Apache-2.0), oidc-client-ts (Apache-2.0), lucide-react (ISC), @tanstack/react-query (MIT) and Buf CLI (Apache-2.0).
+- **Register rows pending** (geosint-contracts PR, before install): react-router 8.5.2 exact (MIT), class-variance-authority 0.7.1 (Apache-2.0, new row), licences for @connectrpc/* (Apache-2.0), @bufbuild/protobuf (Apache-2.0 AND BSD-3-Clause) and protoc-gen-es (Apache-2.0), oidc-client-ts (Apache-2.0), lucide-react (ISC), @tanstack/react-query (MIT) and Buf CLI (Apache-2.0).
 - **Install from 2026-11-27** (lucide-react 1.77.0 is the youngest pin). Earlier installs fail with `ERR_PNPM_NO_MATURE_MATCHING_VERSION`; no `minimumReleaseAgeExclude`.
 - **sessionStorage override.** `src/lib/auth/oidc-client.ts` joins the `noRestrictedGlobals` override: only the transient PKCE state uses `sessionStorage` (it must survive the redirect); the user store is in memory, so tokens never persist.
 - **Cache clear on case change.** Query keys carry no `ctx`, so `useCaseActions` clears the query cache on open, switch and logout.
@@ -57,6 +57,17 @@
   - `SimilarityLabel` moved within `intelligence.proto` (no change).
 - **Impact:** no mock handler or fixture set any changed field, so no source change was needed. `pnpm lint`, `pnpm typecheck` and `pnpm test` (200) pass. TC-003 now runs over the built protos.
 - **Release-age excludes:** the review on PR #14 asked to remove the four excludes (`@tanstack/query-core`, `@tanstack/react-query`, `lucide-react`, `react-router`). Tried on 2026-11-23: `pnpm install --frozen-lockfile` fails with `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` because pnpm verifies the lockfile against the policy too. They stay until 2026-11-27, when all four are older than 7 days. Remove them and re-run the install then.
+
+## WQ-009: AuditService is case-less (2026-11-23)
+
+- **Why:** the built `cases.proto` and `audit.proto` (contracts 002/02, verified) name AuditService ListAuditRecords and GetAuditRecord as case-less, for audit review across cases. Before this, the context interceptor rejected them with FailedPrecondition when no case was open.
+- **Change:**
+  - `CASE_LESS_METHODS` now holds all four case-less RPCs. Like ListCases and CreateCase, the audit RPCs send an empty `case_id` and `CASE_LESS_PURPOSE`.
+  - The mock audit service checks with `caseLess: true` and still requires the auditor role.
+  - The Audit route stays behind the case guard (spec 006 scope). The view still filters by the open case through `filter_case_id`.
+- **Tests:** the interceptor test pins the four-RPC set. Two new mock transport tests: an auditor with no case open can list audit records, and an analyst with no case open still gets PermissionDenied. `pnpm lint`, `pnpm typecheck` and `pnpm test` (203) pass.
+- **e2e mock:** all 30 tests pass. On the first run, TC-005 (`e2e/offline.spec.ts`) failed once in Firefox. It passed in three reruns and in a second full run, so it looks flaky. Watch it.
+- **Still open (WQ-009):** the purpose wording on the case-less RPCs.
 
 ## Verification: issue 02 (mock mode, 2026-11-23)
 
