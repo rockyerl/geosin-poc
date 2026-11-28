@@ -24,33 +24,30 @@ export function loadFlat(language: "id" | "en"): Record<string, string> {
 export const id = loadFlat("id");
 export const en = loadFlat("en");
 
-export const CASE_ONE_TITLE = "Operasi Pesisir Utara (dummy)";
-export const DEFAULT_PURPOSE = "Pemeriksaan awal (dummy)";
+export const CASE_ONE_TITLE = "Operasi Koridor Pesisir Utara (dummy)";
+export const DEFAULT_PURPOSE = id["cases.purpose.default"] as string;
 
-// The views that show a probe line fed by an RPC (spec 001/02), with their id nav label.
-export const PROBE_VIEWS = [
-  "nav.search",
-  "nav.graph",
-  "nav.map",
-  "nav.timeline",
-  "nav.notes",
-] as const;
+// The four analytical GEOSINT views fed by RPCs.
+export const PROBE_VIEWS = ["nav.map", "nav.search", "nav.graph", "nav.timeline"] as const;
 
-// From the case picker: select case-001, state a purpose and open it. The UI starts in Indonesian.
-export async function pickCase(page: Page, purpose = DEFAULT_PURPOSE): Promise<void> {
+// From the case picker: open case-001 (1-click with default purpose, or fill a custom purpose).
+export async function pickCase(page: Page, customPurpose?: string): Promise<void> {
   await expect(page.getByRole("heading", { name: id["cases.title"] })).toBeVisible();
-  await page.getByRole("option", { name: CASE_ONE_TITLE }).click();
-  await page.getByRole("textbox", { name: id["cases.purpose.label"] }).fill(purpose);
+  await expect(page.getByRole("option", { name: CASE_ONE_TITLE })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  if (customPurpose !== undefined) {
+    await page.getByRole("textbox", { name: id["cases.purpose.label"] }).fill(customPurpose);
+  }
   await page.getByRole("button", { name: id["cases.open"] }).click();
-  await expect(page).toHaveURL(/\/cases\/case-001\/search$/);
-  // The URL changes before the router commits the shell (transition), so wait for the shell too.
+  await expect(page).toHaveURL(/\/cases\/case-001\/map$/);
   await expect(page.getByRole("navigation", { name: id["nav.label"] })).toBeVisible();
 }
 
-// Opens `path` (the mock roles come from its query string, read once at boot) and enters case-001.
-export async function openCase(page: Page, path = "/", purpose = DEFAULT_PURPOSE): Promise<void> {
+export async function openCase(page: Page, path = "/", customPurpose?: string): Promise<void> {
   await page.goto(path);
-  await pickCase(page, purpose);
+  await pickCase(page, customPurpose);
 }
 
 export async function openUserMenu(page: Page): Promise<void> {
@@ -67,7 +64,6 @@ export function navLink(page: Page, labelKey: string) {
 export async function visitProbeViews(page: Page): Promise<void> {
   for (const labelKey of PROBE_VIEWS) {
     await navLink(page, labelKey).click();
-    // Wait for the new view first, so a probe left by the previous view is never read.
     const view = labelKey.split(".")[1];
     await expect(
       page.getByRole("heading", { name: id[`views.${view}.title`] as string, level: 2 }),

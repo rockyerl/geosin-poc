@@ -1,11 +1,9 @@
 import { CircleUser, LogOut } from "lucide-react";
 import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 import { PreferencesPanel } from "@/components/preferences-panel";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/auth-context";
-import { hasRole } from "@/lib/auth/roles";
 import { useCaseActions } from "../use-case-actions";
 
 // Native popover: Esc and outside click close it, and focus returns to the trigger.
@@ -44,15 +42,6 @@ export function UserMenu() {
           <PreferencesPanel />
         </div>
         <div className="grid gap-1 border-t border-border pt-3">
-          {hasRole(session.roles, "admin") ? (
-            <Link
-              to="admin/sources"
-              onClick={close}
-              className="flex h-row items-center rounded-sm px-2 text-sm hover:bg-muted"
-            >
-              {t("nav.sourceModes")}
-            </Link>
-          ) : null}
           <Button
             variant="ghost"
             className="justify-start"

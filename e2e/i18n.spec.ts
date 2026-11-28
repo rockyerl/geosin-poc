@@ -5,11 +5,10 @@ import { en, id, openUserMenu, pickCase } from "./helpers";
 // Interpolated strings and aria-only strings are left out; the leftover check below still covers them.
 const SHELL_KEYS = [
   "app.name",
+  "nav.map",
   "nav.search",
   "nav.graph",
-  "nav.map",
   "nav.timeline",
-  "nav.notes",
   "palette.open",
   "shell.switchCase",
   "shell.logout",
@@ -24,8 +23,8 @@ const SHELL_KEYS = [
   "preferences.language.label",
   "languageNames.id",
   "languageNames.en",
-  "views.search.title",
-  "views.search.description",
+  "views.map.title",
+  "views.map.description",
 ] as const;
 
 const PICKER_KEYS = [

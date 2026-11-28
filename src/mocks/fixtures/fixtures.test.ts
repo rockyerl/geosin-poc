@@ -2,7 +2,12 @@ import { type DescMessage, type MessageShape, toBinary } from "@bufbuild/protobu
 import { describe, expect, it } from "vitest";
 import { AuditRecordSchema } from "@/gen/geosint/audit/v1/audit_pb";
 import { CaseSchema, NoteSchema, PinnedEntitySchema } from "@/gen/geosint/cases/v1/cases_pb";
-import { EntitySchema, RelationshipSchema } from "@/gen/geosint/entity/v1/entity_pb";
+import {
+  EntitySchema,
+  EntityType,
+  RelationshipSchema,
+  RelationshipType,
+} from "@/gen/geosint/entity/v1/entity_pb";
 import { GeoEventSchema } from "@/gen/geosint/geo/v1/geo_pb";
 import { SourceMode, SourceModeEntrySchema } from "@/gen/geosint/records/v1/records_pb";
 import { TimelineEventSchema } from "@/gen/geosint/timeline/v1/timeline_pb";
@@ -129,5 +134,27 @@ describe("buildFixtureDb", () => {
 
     expect(db.cases.map((c) => c.id)).toEqual(["case-001", "case-002", "case-003"]);
     expect(db.cases[2]?.members.some((m) => m.userId === "mock-user")).toBe(false);
+  });
+
+  it("TC-011 builds the unified GEOSINT scenario with narrative, event, media, location (high and low confidence), person, account and device entities", () => {
+    const db = buildFixtureDb(manifest());
+    const types = new Set(db.entities.map((e) => e.type));
+
+    expect(types).toEqual(
+      new Set([
+        EntityType.NARRATIVE,
+        EntityType.MEDIA,
+        EntityType.LOCATION,
+        EntityType.EVENT,
+        EntityType.PERSON,
+        EntityType.ACCOUNT,
+        EntityType.DEVICE,
+      ]),
+    );
+    const locations = db.entities.filter((e) => e.type === EntityType.LOCATION);
+    expect(locations.some((l) => (l.confidence?.score ?? 0) >= 0.8)).toBe(true);
+    expect(locations.some((l) => (l.confidence?.score ?? 1) < 0.5)).toBe(true);
+    expect(db.relationships.some((r) => r.type === RelationshipType.CO_ACTIVE_WITH)).toBe(true);
+    expect(db.relationships.some((r) => r.type === RelationshipType.SHARES_CONTENT)).toBe(true);
   });
 });

@@ -141,12 +141,12 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One issue
 ### Specs
 | # | Spec | Status |
 |---|---|---|
-| 001 | [App shell, auth, case context, mock API](docs/specs/001-app-shell-mock-api/spec.md) | Ready |
-| 002 | [Entity search + detail](docs/specs/002-entity-search-detail/spec.md) | Ready |
-| 003 | [Link chart](docs/specs/003-link-chart/spec.md) | Ready |
-| 004 | [Map + satellite layer](docs/specs/004-map-satellite-layer/spec.md) | Ready |
-| 005 | [Timeline view](docs/specs/005-timeline-view/spec.md) | Ready |
-| 006 | [Case files + audit view](docs/specs/006-case-files-audit-view/spec.md) | Ready |
+| 001 | [App shell, auth, case context, mock API](docs/specs/001-app-shell-mock-api/spec.md) | Verified in mock mode (01, 02, 03) |
+| 002 | [Entity search + detail](docs/specs/002-entity-search-detail/spec.md) | Verified in mock mode (01 active; 02 `wontfix` for POC) |
+| 003 | [Link chart](docs/specs/003-link-chart/spec.md) | Verified in mock mode (01, 02) |
+| 004 | [Map + satellite layer](docs/specs/004-map-satellite-layer/spec.md) | Verified in mock mode (01, 02) |
+| 005 | [Timeline view](docs/specs/005-timeline-view/spec.md) | Verified in mock mode (01) |
+| 006 | [Case files + audit view](docs/specs/006-case-files-audit-view/spec.md) | Out of scope for POC (`wontfix`) |
 
 ## 9. Related repos
 
@@ -160,12 +160,14 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One issue
 
 ## 10. Last update
 
-- **Date:** 2026-11-23
-- **Last change:** 001/02 PR review follow-ups: protos re-vendored from the built contracts (contracts 002/02 verified; ADR-0010 time-range renames, no mock impact); AuditService made case-less (WQ-009); Testing Library async timeout raised to 3 s (flaky role-guard test); `@bufbuild/protobuf` licence corrected. Release-age excludes kept: removing them fails `pnpm install --frozen-lockfile` until 2026-11-27.
+- **Date:** 2026-11-28
+- **Last change:** Delivered and verified all 7 satellite-led GEOSINT POC issues (`001/03`, `002/01`, `004/01`, `004/02`, `005/01`, `003/01`, `003/02`) in mock mode; `pnpm lint`, `pnpm typecheck`, `pnpm test` (223 tests), `pnpm build`, and `pnpm e2e:mock` (30 tests across Chromium + Firefox, zero external requests) all green.
+- **Earlier 2026-11-28:** Triage aligned to satellite-led GEOSINT POC scope: `002/02`, `006/01`, `006/02` set to `wontfix` (`docs/out-of-scope/`).
+- **Earlier 2026-11-23:** 001/02 PR review follow-ups: protos re-vendored from the built contracts (contracts 002/02 verified; ADR-0010 time-range renames, no mock impact); AuditService made case-less (WQ-009); Testing Library async timeout raised to 3 s (flaky role-guard test); `@bufbuild/protobuf` licence corrected. Release-age excludes kept: removing them fails `pnpm install --frozen-lockfile` until 2026-11-27.
 - **Earlier 2026-11-23:** 001/02 built (not verified): Keycloak auth, case picker and guard, Connect interceptors, typed mock API for nine services, app layout with Ctrl+K palette; preferences cleanup (option lists, shared Select, density, favicon).
 - **Earlier 2026-11-23:** 001/01 verified: Vite/React scaffold, pinned deps, theme wiring, id/en i18n, CSP headers; lint, typecheck, unit tests and e2e (chromium + firefox) green; TC-005, TC-006, TC-009 pass.
 - **Earlier 2026-11-22:** docs scaffold: CLAUDE.md, README, project-state, architecture, checklists, questions, ADRs 0001–0003, specs 001–006.
 - **Also 2026-11-22:** agents + skills added (`.claude/`, tool-neutral `.agents/` + `AGENTS.md`), `docs/workflow.md`; plan moved to `geosint-contracts/docs/platform/`.
-- **Currently working on:** 001/02 draft PR #14, green in mock mode: lint, typecheck, 203 unit tests, e2e mock (Chromium + Firefox). TC-001 to TC-009 ticked. Contracts register PR (#21) and contracts 002/02 (#22) are done.
-- **Next step:** on or after 2026-11-27 remove the four `minimumReleaseAgeExclude` entries (react-router, @tanstack/react-query + query-core, lucide-react) and re-run `pnpm install --frozen-lockfile`. Then, once records 001/03 and contracts 005/02 ship, switch imports, run the integration test, set `Status: verified` and merge.
-- **Blocked by:** geosint-records 001/03 (persona manifest; records issue #3 not started) and contracts 005/02 (`@geosint/contracts` packaging). Open: WQ-009 purpose text on the case-less RPCs (contracts to confirm).
+- **Currently working on:** POC complete and verified in mock mode on `feat/001-03-poc-shell-and-scenario`.
+- **Next step:** review screenshots / run `pnpm dev` for live demonstration, then commit and push to the target GitHub remote.
+- **Blocked by:** none for mock POC.

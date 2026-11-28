@@ -5,22 +5,21 @@ import { usePreferences } from "@/lib/preferences";
 import id from "@/locales/id/common.json";
 import { renderApp, shellRoutes } from "@/test/render-app";
 
-const CASE = { id: "case-001", title: "Operasi Pesisir Utara (dummy)" };
+const CASE = { id: "case-001", title: "Operasi Koridor Pesisir Utara (dummy)" };
 const OPEN_KEYS = "{Control>}k{/Control}";
 
 async function renderShell(roles: Parameters<typeof renderApp>[0]["roles"] = ["analyst"]) {
   const view = await renderApp({
     routes: shellRoutes(),
-    path: "/cases/case-001/search",
+    path: "/cases/case-001/map",
     activeCase: CASE,
     roles,
   });
-  await screen.findByTestId("route-search");
+  await screen.findByTestId("route-map");
   return { user: userEvent.setup(), ...view };
 }
 
 const paletteInput = () => screen.getByRole("combobox", { name: id.palette.placeholder });
-// Scoped to the palette: Audit, Switch case and Log out also appear in the sidebar and user menu.
 const paletteOptions = () =>
   within(screen.getByRole("listbox", { name: id.palette.open })).queryAllByRole("option");
 const labels = () => paletteOptions().map((o) => o.textContent);
@@ -69,11 +68,11 @@ describe("CommandPalette", () => {
     await user.keyboard(OPEN_KEYS);
     await screen.findByRole("combobox", { name: id.palette.placeholder });
 
-    // Order: Search (active), Link chart.
+    // Order: Map (active), Search.
     await user.keyboard("{ArrowDown}{Enter}");
 
     await waitFor(() =>
-      expect(screen.getByTestId("location")).toHaveTextContent("/cases/case-001/graph"),
+      expect(screen.getByTestId("location")).toHaveTextContent("/cases/case-001/search"),
     );
     await waitFor(() =>
       expect(
@@ -82,8 +81,8 @@ describe("CommandPalette", () => {
     );
   });
 
-  it("groups the commands under role=group elements named by their headings", async () => {
-    const { user } = await renderShell();
+  it("groups the commands under role=group elements and exposes only the four GEOSINT views", async () => {
+    const { user } = await renderShell(["analyst", "auditor", "admin"]);
     await user.keyboard(OPEN_KEYS);
     await screen.findByRole("combobox", { name: id.palette.placeholder });
     const list = screen.getByRole("listbox", { name: id.palette.open });
@@ -96,28 +95,12 @@ describe("CommandPalette", () => {
     ]) {
       expect(within(list).getByRole("group", { name })).toBeInTheDocument();
     }
+    const navGroup = within(list).getByRole("group", { name: id.palette.group.navigation });
     expect(
-      within(within(list).getByRole("group", { name: id.palette.group.navigation })).getByRole(
-        "option",
-        { name: id.nav.map },
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it("does not offer the Audit command to an analyst", async () => {
-    const { user } = await renderShell(["analyst"]);
-    await user.keyboard(OPEN_KEYS);
-    await screen.findByRole("combobox", { name: id.palette.placeholder });
-
-    expect(labels()).not.toContain(id.nav.audit);
-  });
-
-  it("offers the Audit command to an auditor", async () => {
-    const { user } = await renderShell(["auditor"]);
-    await user.keyboard(OPEN_KEYS);
-    await screen.findByRole("combobox", { name: id.palette.placeholder });
-
-    expect(labels()).toContain(id.nav.audit);
+      within(navGroup)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual([id.nav.map, id.nav.search, id.nav.graph, id.nav.timeline]);
   });
 
   it("sets the theme preference from the theme command", async () => {

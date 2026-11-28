@@ -1,9 +1,9 @@
 # Tasks 005: Timeline view
 
-- [ ] T001 Multi-entity lanes and buckets (FR-001)
-- [ ] T002 Hour-of-week grid with timezone toggle (FR-002)
-- [ ] T003 Overlap highlighting (FR-003)
-- [ ] T004 Brush to selection bus (FR-004)
-- [ ] T005 Event overlay (FR-005)
-- [ ] T006 Bucket drill-down (FR-006)
-- [ ] T007 Run [test cases](checklists/test-case.md); update the docs
+- [x] T001 Multi-entity lanes and buckets (FR-001)
+- [x] T002 Hour-of-week grid with timezone toggle (FR-002)
+- [x] T003 Overlap highlighting (FR-003)
+- [x] T004 Brush to selection bus (FR-004)
+- [x] T005 Event overlay (FR-005)
+- [x] T006 Bucket drill-down (FR-006)
+- [x] T007 Run [test cases](checklists/test-case.md); update the docs

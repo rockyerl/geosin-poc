@@ -6,24 +6,24 @@
       "display_names": ["Bayu Wicaksono Adiputra Dummy"],
       "handles": { "telegram": "@bayu_pesisir_dummy", "x": "bayu.pesisir.dummy" },
       "device": { "make": "Dummyphone", "model": "DP-7", "serial": "DUMMY-SN-0001" },
-      "posting_hours": [6, 7, 21, 22],
-      "photo_gps": [{ "lat": -6.9175, "lon": 107.6191 }]
+      "posting_hours": [7, 13, 20, 21],
+      "photo_gps": [{ "lat": -6.236, "lon": 107.882 }]
     },
     {
       "persona_id": "persona-b",
       "display_names": ["Sekar Ayu Kusumawardhani Dummy"],
-      "handles": { "telegram": "@sekar_ayu_dummy", "x": "sekar.ayu.dummy" },
+      "handles": { "telegram": "@sekar_pantura_dummy", "x": "sekar.pantura.dummy" },
       "device": { "make": "Dummyphone", "model": "DP-8", "serial": "DUMMY-SN-0002" },
-      "posting_hours": [8, 12, 20],
-      "photo_gps": [{ "lat": -7.2575, "lon": 112.7521 }]
+      "posting_hours": [8, 14, 20, 21],
+      "photo_gps": [{ "lat": -6.271, "lon": 107.922 }]
     },
     {
       "persona_id": "persona-c",
       "display_names": ["Muhammad Rizky Firmansyah Dummy"],
-      "handles": { "telegram": "@rizky_firman_dummy", "x": "rizky.firman.dummy" },
+      "handles": { "telegram": "@rizky_koridor_dummy", "x": "rizky.koridor.dummy" },
       "device": { "make": "Dummyphone", "model": "DP-9", "serial": "DUMMY-SN-0003" },
-      "posting_hours": [5, 13, 23],
-      "photo_gps": [{ "lat": -5.1477, "lon": 119.4327 }]
+      "posting_hours": [6, 13, 20, 22],
+      "photo_gps": [{ "lat": -6.302, "lon": 107.844 }]
     }
   ]
 }

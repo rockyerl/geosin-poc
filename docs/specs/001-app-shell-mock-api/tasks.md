@@ -10,3 +10,4 @@
 - [x] T008 CSP and the no-external-requests test (FR-008)
 - [x] T009 Layout, nav, header, Ctrl+K palette (FR-009)
 - [~] T010 Run [test cases](checklists/test-case.md); update the docs (mock run green 2026-11-23; contracts 002/02 verified and built protos re-vendored, WQ-009 case-less audit fixed; pending: records 001/03, `@geosint/contracts` packaging (contracts 005/02), release-age excludes removed on or after 2026-11-27, integration test)
+- [x] T011 Trim shell routes/nav to Map, Search, Graph and Timeline; pre-select the default POC case + localized purpose and open directly to Map; upgrade mock fixtures to the unified Indonesian GEOSINT scenario; remove matured `minimumReleaseAgeExclude` entries (FR-004, FR-006, FR-009)

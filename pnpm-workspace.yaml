@@ -2,15 +2,5 @@
 # Supply-chain rule (geosint-contracts/docs/versions.md, web section): never install a release younger than 7 days.
 # Reason: CVE-2026-45321 (42 compromised @tanstack/* packages, May 2026).
 minimumReleaseAge: 10080
-minimumReleaseAgeExclude:
-  - "@vitest/mocker@5.1.1"
-  - "@vitest/spy@5.1.1"
-  - i18next@27.2.2
-  - react-i18next@18.0.3
-  - vitest@5.1.1
-  - "@tanstack/query-core@5.108.1"
-  - "@tanstack/react-query@5.108.1"
-  - lucide-react@1.77.0
-  - react-router@8.5.2
 
 # Dependency lifecycle scripts stay blocked (pnpm default). Allow one only via a reviewed PR.

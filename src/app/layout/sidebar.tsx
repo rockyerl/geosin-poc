@@ -3,13 +3,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth/auth-context";
 import { cn } from "@/lib/utils";
-import { visibleNavItems } from "./nav-items";
+import { NAV_ITEMS } from "./nav-items";
 
 export function Sidebar() {
   const { t } = useTranslation();
-  const { session } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const toggleLabel = t(collapsed ? "nav.expand" : "nav.collapse");
 
@@ -26,7 +24,7 @@ export function Sidebar() {
       </div>
 
       <nav aria-label={t("nav.label")} className="flex flex-1 flex-col gap-1 p-2">
-        {visibleNavItems(session.roles).map((item) => {
+        {NAV_ITEMS.map((item) => {
           const label = t(item.labelKey);
           return (
             <NavLink

@@ -9,13 +9,13 @@ import id from "@/locales/id/common.json";
 import { renderApp } from "@/test/render-app";
 import { CasePickerPage } from "./case-picker-page";
 
-const CASE_ONE = "Operasi Pesisir Utara (dummy)";
-const CASE_TWO = "Kajian Jaringan Akun Lintas Platform Wilayah Timur (dummy)";
+const CASE_ONE = "Operasi Koridor Pesisir Utara (dummy)";
+const CASE_TWO = "Pemantauan Alur Logistik Kepulauan Timur (dummy)";
 const CLOSED_CASE = "Arsip Pemantauan 2025 (dummy)";
 
 const ROUTES = [
   { path: "/cases", element: <CasePickerPage /> },
-  { path: "/cases/:caseId/search", element: <p data-testid="route-search">search</p> },
+  { path: "/cases/:caseId/map", element: <p data-testid="route-map">map</p> },
 ];
 
 async function renderPicker(roles: Parameters<typeof renderApp>[0]["roles"] = ["analyst"]) {
@@ -46,47 +46,58 @@ describe("CasePickerPage", () => {
     expect(closed).toHaveTextContent(id.cases.closed);
   });
 
-  it("keeps Open disabled until a case is selected and the purpose is not empty", async () => {
+  it("TC-010 pre-selects the first open case and default purpose for 1-click entry to Map, and disables Open when purpose is cleared", async () => {
     const { user } = await renderPicker();
-    expect(openButton()).toBeDisabled();
 
-    await user.click(screen.getByRole("option", { name: CASE_ONE }));
+    expect(screen.getByRole("option", { name: CASE_ONE })).toHaveAttribute("aria-selected", "true");
+    expect(purposeField()).toHaveValue(id.cases.purpose.default);
+    expect(openButton()).toBeEnabled();
+
+    await user.clear(purposeField());
     expect(openButton()).toBeDisabled();
 
     await user.type(purposeField(), "   ");
     expect(openButton()).toBeDisabled();
 
-    await user.type(purposeField(), "Pemeriksaan awal");
-    expect(openButton()).toBeEnabled();
-  });
-
-  it("opens the selected case with the purpose and navigates to its search view", async () => {
-    const { user } = await renderPicker();
-
-    await user.click(screen.getByRole("option", { name: CASE_ONE }));
-    await user.type(purposeField(), "Pemeriksaan awal");
+    await user.clear(purposeField());
+    await user.type(purposeField(), id.cases.purpose.default);
     await user.click(openButton());
 
     expect(useCaseSession.getState()).toMatchObject({
       caseId: "case-001",
       caseTitle: CASE_ONE,
-      purpose: "Pemeriksaan awal",
+      purpose: id.cases.purpose.default,
     });
     await waitFor(() =>
-      expect(screen.getByTestId("location")).toHaveTextContent("/cases/case-001/search"),
+      expect(screen.getByTestId("location")).toHaveTextContent("/cases/case-001/map"),
     );
   });
 
-  it("selects a case with the arrow keys", async () => {
+  it("opens in 1 click without typing when using the pre-filled default case and purpose", async () => {
+    const { user } = await renderPicker();
+
+    await user.click(openButton());
+
+    expect(useCaseSession.getState()).toMatchObject({
+      caseId: "case-001",
+      caseTitle: CASE_ONE,
+      purpose: id.cases.purpose.default,
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("location")).toHaveTextContent("/cases/case-001/map"),
+    );
+  });
+
+  it("selects the next case with the arrow keys", async () => {
     const { user } = await renderPicker();
 
     screen.getByRole("listbox").focus();
     await user.keyboard("{ArrowDown}");
 
-    expect(screen.getByRole("option", { name: CASE_ONE })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("option", { name: CASE_TWO })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("creates a case from the dialog and opens it with the purpose", async () => {
+  it("creates a case from the dialog and opens it on the map view with the purpose", async () => {
     const { user } = await renderPicker();
 
     await user.click(screen.getByRole("button", { name: id.cases.new }));
@@ -102,7 +113,7 @@ describe("CasePickerPage", () => {
     await user.click(within(dialog).getByRole("button", { name: id.cases.create }));
 
     await waitFor(() =>
-      expect(screen.getByTestId("location")).toHaveTextContent("/cases/case-100/search"),
+      expect(screen.getByTestId("location")).toHaveTextContent("/cases/case-100/map"),
     );
     expect(useCaseSession.getState()).toMatchObject({
       caseId: "case-100",

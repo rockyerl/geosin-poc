@@ -2,7 +2,6 @@ import { type KeyboardEvent as ReactKeyboardEvent, useId, useMemo, useState } fr
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Dialog } from "@/components/ui/dialog";
-import { useAuth } from "@/lib/auth/auth-context";
 import { useCaseSession } from "@/lib/case-session";
 import {
   DENSITY_OPTIONS,
@@ -12,7 +11,7 @@ import {
 } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { useCaseActions } from "../use-case-actions";
-import { visibleNavItems } from "./nav-items";
+import { NAV_ITEMS } from "./nav-items";
 
 type Group = "navigation" | "case" | "preferences" | "session";
 
@@ -50,7 +49,6 @@ function PaletteBody({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { session } = useAuth();
   const { switchCase, logout } = useCaseActions();
   const caseId = useCaseSession((s) => s.caseId);
   const setTheme = usePreferences((s) => s.setTheme);
@@ -62,7 +60,7 @@ function PaletteBody({
 
   const commands = useMemo<PaletteCommand[]>(
     () => [
-      ...visibleNavItems(session.roles).map((item) => ({
+      ...NAV_ITEMS.map((item) => ({
         id: `nav-${item.id}`,
         group: "navigation" as const,
         label: t(item.labelKey),
@@ -100,18 +98,7 @@ function PaletteBody({
         run: () => void logout(),
       },
     ],
-    [
-      session.roles,
-      t,
-      navigate,
-      caseId,
-      switchCase,
-      onChangePurpose,
-      setTheme,
-      setDensity,
-      setLanguage,
-      logout,
-    ],
+    [t, navigate, caseId, switchCase, onChangePurpose, setTheme, setDensity, setLanguage, logout],
   );
 
   const needle = query.trim().toLowerCase();

@@ -1,0 +1,7 @@
+# Implementation log: 004 map and satellite layer
+
+## 2026-11-28: issues 01 and 02 (offline basemap, satellite scenes/compare/AI change detection, H3 narrative heatmap, clusters, event correlation, AOI)
+
+- **Tile auth & PMTiles protocol (`src/lib/tiles.ts`):** Added `ensurePmtilesProtocol` (`pmtiles@4.5.0`) and `createTileTransformRequest` enforcing same-origin/gateway origin checks while injecting `Authorization: Bearer <token>` and `X-Geosint-Case` headers onto satellite raster tile requests.
+- **Base Satellite & AI Change Detection (`004/01`):** Implemented `ListSatelliteScenes`, `GetSatelliteLayer`, and async `DetectChange` (`JobService` `StartJob` → `GetJob` unpacking `DetectChangeResponse`), self-hosted Indonesia Northern Coastal Corridor vector basemap + multi-spectral satellite composites (`True Color`, `NDVI`, `NDBI`), Before/After swipe compare (`--highlight` amber divider), and colour-blind-safe hatched `ChangePolygon`s (`VEGETATION_LOSS`, `BUILT_UP_GAIN`, `WATER_CHANGE`).
+- **Big Data Geospatial Correlation (`004/02`):** Implemented `GetHeatmap` (`h3-js@4.5.0` resolution-7 hexagons coloured by `--heat-1..6` and `meanConfidence` opacity), `GetActivityClusters` (cluster handoff to Link Chart / Timeline), `CorrelateWithEvents` (top-3 ranked correlation cards with lag, strength, and `ConfidenceBadge`), interactive AOI box drawing + GeoJSON download (`CreateTaskingFile`), low-confidence location toggle, and live `useSelectionBus` `timeRange` filtering.

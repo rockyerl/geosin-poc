@@ -24,13 +24,20 @@ export function CasePickerPage() {
   const [includeClosed, setIncludeClosed] = useState(false);
   const [filter, setFilter] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [purpose, setPurpose] = useState("");
+  const [customPurpose, setCustomPurpose] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
   const query = useQuery(CaseService.method.listCases, { includeClosed });
   const needle = filter.trim().toLowerCase();
   const cases = (query.data?.cases ?? []).filter((c) => c.title.toLowerCase().includes(needle));
-  const selected = cases.find((c) => c.id === selectedId) ?? null;
+  // Pre-select the first visible case until the analyst chooses another (spec 001 FR-004).
+  const effectiveSelectedId =
+    selectedId !== null && cases.some((c) => c.id === selectedId)
+      ? selectedId
+      : (cases[0]?.id ?? null);
+  const selected = cases.find((c) => c.id === effectiveSelectedId) ?? null;
+  // Derive the default purpose from i18n until edited so language switches leave no stale text.
+  const purpose = customPurpose ?? t("cases.purpose.default");
   const canOpen = !!selected && purpose.trim() !== "";
 
   const submit = () => {
@@ -39,7 +46,7 @@ export function CasePickerPage() {
 
   const onListKeyDown = (e: KeyboardEvent) => {
     if (cases.length === 0) return;
-    const at = cases.findIndex((c) => c.id === selectedId);
+    const at = cases.findIndex((c) => c.id === effectiveSelectedId);
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setSelectedId(cases[Math.min(at + 1, cases.length - 1)]?.id ?? null);
@@ -121,11 +128,12 @@ export function CasePickerPage() {
                   id={`${listId}-${c.id}`}
                   role="option"
                   tabIndex={-1}
-                  aria-selected={c.id === selectedId}
+                  aria-selected={c.id === effectiveSelectedId}
                   onClick={() => setSelectedId(c.id)}
                   className={cn(
                     "flex h-row cursor-pointer items-center justify-between gap-2 rounded-sm px-2 text-sm hover:bg-muted",
-                    c.id === selectedId && "bg-accent text-accent-foreground hover:bg-accent",
+                    c.id === effectiveSelectedId &&
+                      "bg-accent text-accent-foreground hover:bg-accent",
                   )}
                 >
                   <span title={c.title} className="min-w-0 truncate">
@@ -151,7 +159,7 @@ export function CasePickerPage() {
               required
               maxLength={PURPOSE_MAX}
               value={purpose}
-              onChange={(e) => setPurpose(e.target.value)}
+              onChange={(e) => setCustomPurpose(e.target.value)}
             />
             <div className="flex justify-between gap-2 text-xs text-muted-foreground">
               <span>{t("cases.purpose.hint")}</span>

@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "GEOSINT",
-    "tagline": "Antarmuka analis"
+    "tagline": "Workstation analisis geospasial dan korelasi sumber terbuka"
   },
   "preferences": {
     "title": "Preferensi tampilan",
@@ -25,13 +25,10 @@
     "en": "English"
   },
   "nav": {
+    "map": "Peta",
     "search": "Pencarian",
     "graph": "Bagan tautan",
-    "map": "Peta",
     "timeline": "Linimasa",
-    "notes": "Catatan",
-    "audit": "Audit",
-    "sourceModes": "Mode sumber",
     "label": "Navigasi utama",
     "collapse": "Ciutkan bilah sisi",
     "expand": "Bentangkan bilah sisi"
@@ -84,6 +81,7 @@
     "empty": "Anda belum menjadi anggota kasus apa pun. Buat kasus untuk mulai.",
     "purpose": {
       "label": "Tujuan",
+      "default": "Pemantauan korelasi narasi, kejadian lapangan, dan citra satelit (dummy)",
       "hint": "Alasan Anda membuka kasus ini. Disimpan di log audit.",
       "count": "{{count}}/{{max}}"
     },
@@ -103,43 +101,240 @@
   },
   "views": {
     "empty": "Belum ada data untuk kasus ini.",
+    "map": {
+      "title": "Peta",
+      "description": "Korelasi citra satelit, konsentrasi akun penyebar narasi, dan kejadian lapangan.",
+      "probe": "{{count}} peristiwa tersedia"
+    },
     "search": {
       "title": "Pencarian",
-      "description": "Pencarian entitas hadir di spesifikasi 002.",
+      "description": "Temukan narasi, akun, lokasi, kejadian, dan aktor.",
       "probe": "{{count}} entitas tersedia dari API"
     },
     "graph": {
       "title": "Bagan tautan",
-      "description": "Bagan tautan hadir di spesifikasi 003.",
+      "description": "Pemetaan jaringan aktor, akun penyebar narasi, perangkat, dan kejadian.",
       "probe": "{{nodes}} simpul, {{links}} tautan di sekitar entitas yang disematkan"
-    },
-    "map": {
-      "title": "Peta",
-      "description": "Peta hadir di spesifikasi 004.",
-      "probe": "{{count}} peristiwa tersedia"
     },
     "timeline": {
       "title": "Linimasa",
-      "description": "Linimasa hadir di spesifikasi 005.",
+      "description": "Korelasi waktu aktivitas akun, jendela serentak, dan pola zona waktu.",
       "probe": "{{count}} peristiwa untuk entitas yang disematkan"
-    },
-    "notes": {
-      "title": "Catatan",
-      "description": "Catatan kasus hadir di spesifikasi 006.",
-      "probe": "{{count}} catatan di kasus ini"
-    },
-    "audit": {
-      "title": "Audit",
-      "description": "Tampilan audit hadir di spesifikasi 006.",
-      "probe": "{{count}} catatan audit untuk kasus ini"
-    },
-    "sources": {
-      "title": "Mode sumber",
-      "description": "Kontrol mode sumber hadir di spesifikasi 006.",
-      "probe": "{{count}} sumber catatan terkonfigurasi"
     },
     "notFound": "Halaman ini tidak ada.",
     "backToCases": "Kembali ke daftar kasus"
+  },
+  "search": {
+    "subtitle": "Pencarian streaming lintas narasi, akun, kejadian lapangan, lokasi, dan perangkat.",
+    "inputLabel": "Cari entitas",
+    "placeholder": "Cari narasi, @handle akun, lokasi, atau kejadian…",
+    "filterAria": "Saring tipe entitas",
+    "allTypes": "Semua tipe",
+    "resultsAria": "Hasil pencarian entitas",
+    "sourceCount": "{{count}} sumber",
+    "empty": "Tidak ada entitas yang cocok dengan kueri atau saringan tipe ini.",
+    "selectPrompt": "Pilih entitas dari daftar untuk memeriksa detail dan sumber bukti."
+  },
+  "entity": {
+    "types": {
+      "narrative": "Narasi",
+      "account": "Akun",
+      "person": "Aktor",
+      "location": "Lokasi",
+      "event": "Kejadian",
+      "media": "Konten media",
+      "device": "Perangkat",
+      "unspecified": "Tidak ditentukan"
+    },
+    "confidence": {
+      "label": "Skor keyakinan",
+      "methodLabel": "Metode penilaian",
+      "signalsLabel": "Sinyal pembentuk skor",
+      "noSignals": "Tidak ada rincian sinyal tambahan.",
+      "bands": {
+        "high": "tinggi",
+        "medium": "sedang",
+        "low": "rendah"
+      },
+      "methods": {
+        "rule": "Aturan deterministik",
+        "statistical": "Korelasi statistik",
+        "mlModel": "Model kecerdasan buatan",
+        "analyst": "Penilaian analis",
+        "unspecified": "Belum ditentukan"
+      },
+      "signals": {
+        "exactIdentifier": "Kecocokan pengenal pasti",
+        "usernameReuse": "Penggunaan ulang nama akun",
+        "deviceExif": "Jejak perangkat EXIF",
+        "timezone": "Pola zona waktu",
+        "placeMention": "Penyebutan lokasi",
+        "exifGps": "Koordinat GPS media",
+        "network": "Keterhubungan jaringan",
+        "stylometry": "Kemiripan gaya bahasa",
+        "face": "Kemiripan biometrik wajah",
+        "recordMatch": "Kecocokan catatan",
+        "coActivity": "Aktivitas serentak",
+        "narrativeOverlap": "Tumpang tindih narasi",
+        "temporalSync": "Sinkronisasi waktu",
+        "unspecified": "Sinyal umum"
+      }
+    },
+    "indicator": {
+      "label": "Indikator",
+      "hint": "Hasil inferensi algoritmik sebagai petunjuk awal, bukan bukti tunggal."
+    },
+    "logged": {
+      "label": "Tercatat audit",
+      "hint": "Tindakan ini direkam dalam jejak audit kasus."
+    },
+    "actions": {
+      "pin": "Sematkan ke kasus",
+      "unpin": "Lepas sematan",
+      "showOnMap": "Tampilkan di peta",
+      "openInGraph": "Buka di bagan tautan",
+      "showTimeline": "Lihat linimasa"
+    },
+    "tabs": {
+      "ariaLabel": "Bagian detail entitas",
+      "overview": "Ringkasan",
+      "sources": "Sumber bukti",
+      "relationships": "Relasi jaringan"
+    },
+    "detail": {
+      "ariaLabel": "Panel detail entitas",
+      "notFound": "Entitas tidak ditemukan.",
+      "backToSearch": "Kembali ke pencarian",
+      "coordinates": "Koordinat geospasial (WGS84)",
+      "attributes": "Atribut entitas",
+      "noAttributes": "Tidak ada atribut tambahan pada entitas ini."
+    },
+    "sources": {
+      "empty": "Belum ada sumber tercatat.",
+      "copyHash": "Salin hash SHA-256",
+      "viewRaw": "Lihat mentah",
+      "rawTitle": "Pratinjau objek sumber mentah",
+      "connectorLabel": "Konektor pengumpul"
+    },
+    "relationships": {
+      "empty": "Belum ada relasi tercatat untuk entitas ini.",
+      "types": {
+        "owns": "Memiliki akun",
+        "usesDevice": "Menggunakan perangkat",
+        "follows": "Mengikuti",
+        "mentions": "Menyebut lokasi atau kejadian",
+        "repliesTo": "Membalas",
+        "sharesContent": "Menyebarkan narasi atau konten",
+        "coActiveWith": "Aktif serentak dengan",
+        "locatedAt": "Berlokasi di",
+        "participatedIn": "Terlibat dalam kejadian",
+        "sameAsCandidate": "Kandidat entitas serupa",
+        "unspecified": "Relasi lainnya"
+      }
+    }
+  },
+  "map": {
+    "canvasAria": "Kanvas peta geospasial koridor Indonesia",
+    "controlsAria": "Kontrol lapisan peta dan citra satelit",
+    "correlationAria": "Panel korelasi kejadian lapangan dan klaster aktivitas",
+    "narrativeLabel": "Narasi yang dipantau",
+    "satelliteSection": "Lapisan citra satelit",
+    "sceneDate": "Tanggal akuisisi",
+    "cloudCover": "awan {{pct}}%",
+    "bandPresetLabel": "Komposit spektral satelit",
+    "opacityLabel": "Opasitas citra",
+    "compareToggle": "Bandingkan sebelum dan sesudah",
+    "swipeLabel": "Geser pembanding citra",
+    "beforeShort": "Sebelum",
+    "afterShort": "Sesudah",
+    "detectChange": "Deteksi perubahan lahan (AI)",
+    "detectingProgress": "Mendeteksi perubahan ({{pct}}%)…",
+    "changeSummary": "{{count}} zona perubahan lahan terdeteksi",
+    "changeTypes": {
+      "vegetationLoss": "Kehilangan vegetasi",
+      "builtUpGain": "Lahan terbangun baru",
+      "water": "Perubahan garis air"
+    },
+    "analyticLayers": "Lapisan analitik sumber terbuka",
+    "heatmapToggle": "Peta panas konsentrasi narasi (H3)",
+    "clustersToggle": "Klaster pergerakan akun",
+    "eventsToggle": "Titik kejadian lapangan",
+    "lowConfidenceToggle": "Tampilkan lokasi keyakinan rendah",
+    "legendTitle": "Intensitas aktivitas narasi (H3)",
+    "legendTotal": "{{count}} sinyal",
+    "legendLow": "Rendah",
+    "legendHigh": "Padat",
+    "aoiSection": "Area pantauan khusus (AOI)",
+    "aoiDraw": "Gambar kotak AOI",
+    "aoiDrawing": "Seret di kanvas…",
+    "aoiFocusBerth": "Fokus sektor dermaga",
+    "aoiExport": "Unduh GeoJSON",
+    "aoiClear": "Hapus batas area",
+    "clusterLabel": "Klaster aktivitas akun",
+    "membersShort": "entitas",
+    "correlationTitle": "Korelasi kejadian lapangan",
+    "correlationSubtitle": "Peringkat korelasi ruang-waktu terhadap lonjakan narasi aktif.",
+    "correlationEmpty": "Belum ada kejadian berkorelasi.",
+    "lagLabel": "Jeda waktu",
+    "strengthLabel": "Kekuatan",
+    "selectedClusterTitle": "Anggota klaster terpilih",
+    "timeFilterActive": "Saringan rentang waktu aktif",
+    "clearTimeFilter": "Hapus saringan waktu"
+  },
+  "timeline": {
+    "lanesAria": "Jalur linimasa aktivitas entitas",
+    "bucketLabel": "Ukuran interval waktu",
+    "modeLabel": "Mode tampilan jalur",
+    "modes": {
+      "lanes": "Jalur terpisah",
+      "stacked": "Tumpukan padat"
+    },
+    "timezoneLabel": "Zona waktu tampilan",
+    "overlayEvents": "Sertakan penanda kejadian lapangan",
+    "overlapSummary": "{{count}} jendela aktivitas serentak terdeteksi",
+    "overlapLegend": "Sorotan kuning menandai ≥ 2 entitas aktif bersamaan",
+    "eventsRowLabel": "Kejadian lapangan terkorelasi",
+    "brushLabel": "Rentang waktu saringan lintas tampilan",
+    "brushStart": "Batas awal",
+    "brushEnd": "Batas akhir",
+    "focusSurge": "Fokus lonjakan pra-kejadian",
+    "resetBrush": "Reset rentang",
+    "bucketEventsAria": "Daftar aktivitas pada interval terpilih",
+    "bucketEventsTitle": "Rincian aktivitas pada interval waktu ini",
+    "bucketEventsEmpty": "Tidak ada aktivitas tercatat pada interval ini.",
+    "openEntity": "Buka detail entitas",
+    "rhythmTitle": "Pola jam mingguan (7 × 24)",
+    "days": {
+      "mon": "Senin",
+      "tue": "Selasa",
+      "wed": "Rabu",
+      "thu": "Kamis",
+      "fri": "Jumat",
+      "sat": "Sabtu",
+      "sun": "Minggu"
+    }
+  },
+  "graph": {
+    "canvasAria": "Kanvas bagan tautan jaringan aktor dan narasi",
+    "depthLabel": "Kedalaman ekspansi jaringan",
+    "layoutLabel": "Tata letak jaringan",
+    "layouts": {
+      "fcose": "Gaya pegas (fcose)",
+      "concentric": "Konsentris derajat",
+      "hierarchical": "Hirarki narasi ke aktor"
+    },
+    "minConfidence": "Keyakinan minimum",
+    "pinNode": "Kunci posisi simpul",
+    "findCoActivity": "Temukan ko-aktivitas",
+    "pathFrom": "Simpul asal",
+    "pathTo": "Simpul tujuan",
+    "shortestPath": "Lacak jalur terpendek",
+    "layoutName": "Nama formasi tata letak",
+    "saveLayout": "Simpan tata letak",
+    "truncatedBanner": "Sebagian hasil jaringan dipangkas oleh batas maksimum server. Persempit saringan untuk melihat seluruh tautan.",
+    "coActivityActive": "Menyorot klaster akun yang menyebarkan narasi secara serentak dalam jendela 1 jam.",
+    "legendHint": "Klik dua kali simpul untuk memperluas tetangga · Seret untuk mengunci posisi",
+    "legendDashed": "Garis putus-putus = keyakinan rendah (< 50%), simpul redup = di luar fokus aktif"
   },
   "errors": {
     "permissionDenied": "Anda tidak memiliki izin untuk tindakan ini. Minta akses kepada supervisor Anda.",

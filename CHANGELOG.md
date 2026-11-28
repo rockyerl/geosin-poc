@@ -7,6 +7,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Actor Link Chart (`003/01`, `003/02`): network canvas with entity shape+colour encoding, incremental double-click expansion, `fcose` / concentric / hierarchical layouts, co-activity cluster detection, shortest-path tracing, saved layouts per case, standalone SVG snapshot export, and 2k/5k performance benchmark.
+- Timeline correlation view (`005/01`): multi-entity activity lanes, simultaneous overlap window highlights, `UTC / WIB / WITA / WIT` 7×24 rhythm heat grid, ground-event markers, bucket drill-down, and `< 300 ms` cross-view time-range brush.
+- Base Satellite & Spatial Correlation Map (`004/01`, `004/02`): offline Indonesia Northern Coastal Corridor basemap + PMTiles protocol, satellite scenes with spectral presets (`True Color`, `NDVI`, `NDBI`), Before/After swipe compare, async AI land-change detection (`DetectChange`), H3 narrative concentration heatmap, activity clusters, ranked ground-event correlations, AOI spatial filter + GeoJSON export, and authenticated tile requests (`X-Geosint-Case` + JWT).
+- Entity Search & Detail workbench (`002/01`): streaming search virtualised with `@tanstack/react-virtual`, entity type filter chips, detail inspector with attributes/sources/relationships, `ConfidenceBadge` signals popover, `DummyBadge`, `IndicatorLabel`, `SourceList` raw preview, and Zustand cross-view `selection-bus`.
+
+- Unified Indonesian GEOSINT POC mock scenario (coastal corridor narratives, coordinated accounts, relay device, high/low-confidence locations, ground events, overlapping timeline bursts) and 1-click default case/purpose preset opening directly to the Map view (001/03).
+- Focused shell navigation and routes on the four core GEOSINT analytical views: Map, Search, Link chart, and Timeline (001/03).
+
 - Vite + React + TypeScript scaffold with pinned dependencies, mise and Taskfile (001/01).
 - Design system wired in: Tailwind 4, theme tokens, self-hosted IBM Plex fonts, dark by default with no flash.
 - id/en i18n and a persisted preferences store (theme, density, language).

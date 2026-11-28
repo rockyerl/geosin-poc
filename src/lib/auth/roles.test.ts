@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { NAV_ITEMS, visibleNavItems } from "@/app/layout/nav-items";
 import { hasRole, parseRoles, ROLES } from "./roles";
 
 function base64url(text: string): string {
@@ -46,25 +45,5 @@ describe("hasRole", () => {
 
   it("knows the four platform roles", () => {
     expect([...ROLES]).toEqual(["analyst", "supervisor", "auditor", "admin"]);
-  });
-});
-
-describe("visibleNavItems", () => {
-  it("hides Audit from an analyst", () => {
-    const ids = visibleNavItems(["analyst"]).map((item) => item.id);
-
-    expect(ids).not.toContain("audit");
-  });
-
-  it("shows Audit to an auditor", () => {
-    const ids = visibleNavItems(["auditor"]).map((item) => item.id);
-
-    expect(ids).toContain("audit");
-  });
-
-  it("shows every view that needs no role to an analyst", () => {
-    const open = NAV_ITEMS.filter((item) => !item.requiredRole).map((item) => item.id);
-
-    expect(visibleNavItems(["analyst"]).map((item) => item.id)).toEqual(open);
   });
 });

@@ -12,7 +12,6 @@ import {
 } from "react-router";
 import { vi } from "vitest";
 import { CaseGuard } from "@/app/guards/case-guard";
-import { RoleGuard } from "@/app/guards/role-guard";
 import { AppLayout } from "@/app/layout/app-layout";
 import { AuthProvider } from "@/lib/auth/auth-context";
 import type { Role } from "@/lib/auth/roles";
@@ -53,15 +52,11 @@ export function shellRoutes(): RouteObject[] {
         {
           element: <AppLayout />,
           children: [
+            { index: true, element: <Navigate to="map" replace /> },
+            { path: "map", element: probe("map") },
             { path: "search", element: probe("search") },
             { path: "graph", element: probe("graph") },
-            { path: "map", element: probe("map") },
             { path: "timeline", element: probe("timeline") },
-            { path: "notes", element: probe("notes") },
-            {
-              path: "audit",
-              element: <RoleGuard requiredRole="auditor">{probe("audit")}</RoleGuard>,
-            },
           ],
         },
       ],

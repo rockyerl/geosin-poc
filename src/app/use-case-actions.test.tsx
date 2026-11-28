@@ -26,14 +26,14 @@ function Actions() {
 }
 
 const ROUTES = [{ path: "*", element: <Actions /> }];
-const OPEN_CASE = { id: "case-001", title: "Operasi Pesisir Utara (dummy)" };
+const OPEN_CASE = { id: "case-001", title: "Operasi Koridor Pesisir Utara (dummy)" };
 const CACHE_KEY = ["entity", "search-probe"];
 
 async function setup() {
   const user = userEvent.setup();
   const view = await renderApp({
     routes: ROUTES,
-    path: "/cases/case-001/search",
+    path: "/cases/case-001/map",
     activeCase: OPEN_CASE,
   });
   view.queryClient.setQueryData(CACHE_KEY, 12);
@@ -43,7 +43,7 @@ async function setup() {
 
 // The query keys carry no ctx, so the cache is the only thing keeping one case's data out of the next.
 describe("useCaseActions", () => {
-  it("openCase empties the query cache, stores the new case and purpose, and navigates to its search view", async () => {
+  it("openCase empties the query cache, stores the new case and purpose, and navigates to its map view", async () => {
     const { user, queryClient } = await setup();
 
     await user.click(screen.getByRole("button", { name: "open" }));
@@ -55,7 +55,7 @@ describe("useCaseActions", () => {
       purpose: "tujuan baru",
     });
     await waitFor(() =>
-      expect(screen.getByTestId("location")).toHaveTextContent("/cases/case-002/search"),
+      expect(screen.getByTestId("location")).toHaveTextContent("/cases/case-002/map"),
     );
   });
 
