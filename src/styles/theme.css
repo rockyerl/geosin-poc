@@ -229,6 +229,13 @@
   --change-built-up-gain: var(--color-auxiliary-600);
   --change-water: var(--color-blue-500);
 
+  /* Tactical force plotting & cross-country mobility (Spec 007). */
+  --force-blue: var(--color-blue-600);
+  --force-red: var(--color-danger-600);
+  --terrain-go: var(--color-success-600);
+  --terrain-slow: var(--color-auxiliary-600);
+  --terrain-nogo: var(--color-danger-600);
+
   --chart-1: var(--color-primary-400);
   --chart-2: var(--color-blue-500);
   --chart-3: var(--color-auxiliary-600);
@@ -320,6 +327,12 @@
   --change-built-up-gain: var(--color-auxiliary-400);
   --change-water: var(--color-blue-300);
 
+  --force-blue: var(--color-blue-300);
+  --force-red: var(--color-danger-300);
+  --terrain-go: var(--color-success-300);
+  --terrain-slow: var(--color-auxiliary-400);
+  --terrain-nogo: var(--color-danger-400);
+
   --chart-1: var(--color-primary-300);
   --chart-2: var(--color-blue-300);
   --chart-3: var(--color-auxiliary-400);
@@ -388,6 +401,11 @@
   --color-confidence-low: var(--confidence-low);
   --color-confidence-medium: var(--confidence-medium);
   --color-confidence-high: var(--confidence-high);
+  --color-force-blue: var(--force-blue);
+  --color-force-red: var(--force-red);
+  --color-terrain-go: var(--terrain-go);
+  --color-terrain-slow: var(--terrain-slow);
+  --color-terrain-nogo: var(--terrain-nogo);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

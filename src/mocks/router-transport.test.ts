@@ -218,12 +218,12 @@ describe("mock transport: fixture data for case-001", () => {
     const results = await collect(
       api()
         .client(EntityService)
-        .searchEntities({ query: "BAYU", page: { pageSize: 500 } }),
+        .searchEntities({ query: "SEBATIK", page: { pageSize: 500 } }),
     );
 
     expect(results.length).toBeGreaterThan(0);
     for (const { entity } of results) {
-      expect(entity?.displayName.toLowerCase()).toContain("bayu");
+      expect(entity?.displayName.toLowerCase()).toContain("sebatik");
     }
   });
 

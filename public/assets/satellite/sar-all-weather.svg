@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600">
+  <defs>
+    <pattern id="sarGrid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#161a1d"/>
+      <circle cx="3" cy="4" r="1" fill="#343c42"/>
+      <circle cx="11" cy="9" r="1.2" fill="#2b3238"/>
+      <circle cx="7" cy="13" r="0.9" fill="#465058"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="600" fill="#0a0d10"/>
+  <polygon points="0,0 820,0 790,150 745,280 710,420 650,530 560,600 0,600" fill="url(#sarGrid)"/>
+  <!-- Ridge radar shadow & foreshortening -->
+  <ellipse cx="235" cy="145" rx="155" ry="75" fill="none" stroke="#6c7883" stroke-width="2.5" stroke-dasharray="8 4"/>
+  <!-- Sub-canopy metallic vehicle corner-reflector returns & InSAR deformation -->
+  <circle cx="298" cy="146" r="5" fill="#f8fafc"/>
+  <circle cx="312" cy="153" r="4.5" fill="#f8fafc"/>
+  <circle cx="326" cy="149" r="4" fill="#e2e8f0"/>
+  <!-- Maritime SAR dark-hull wake signature -->
+  <line x1="865" y1="245" x2="812" y2="212" stroke="#cbd5e1" stroke-width="2.5"/>
+  <circle cx="810" cy="210" r="5.5" fill="#ffffff"/>
+</svg>

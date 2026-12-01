@@ -20,14 +20,16 @@ import { cn } from "@/lib/utils";
 
 function secondaryMeta(entity: Entity): string {
   const parts: string[] = [];
-  if (entity.attrs.platform) parts.push(entity.attrs.platform);
-  if (entity.attrs.handle && entity.attrs.handle !== entity.displayName) {
-    parts.push(entity.attrs.handle);
-  }
-  if (entity.attrs.topic_cluster) parts.push(entity.attrs.topic_cluster);
+  if (entity.attrs.layer_group) parts.push(entity.attrs.layer_group);
+  if (entity.attrs.facility_class) parts.push(entity.attrs.facility_class);
+  if (entity.attrs.force_side) parts.push(entity.attrs.force_side);
+  if (entity.attrs.mmsi) parts.push(`MMSI ${entity.attrs.mmsi}`);
+  if (entity.attrs.icao_hex) parts.push(`ICAO ${entity.attrs.icao_hex}`);
+  if (entity.attrs.lac_cid) parts.push(entity.attrs.lac_cid);
+  if (entity.attrs.ethno_linguistic) parts.push(entity.attrs.ethno_linguistic);
   if (entity.attrs.event_type) parts.push(entity.attrs.event_type);
-  if (entity.attrs.device_serial) parts.push(entity.attrs.device_serial);
-  return parts.join(" · ");
+  if (entity.attrs.aor_code) parts.push(entity.attrs.aor_code);
+  return parts.slice(0, 2).join(" · ");
 }
 
 export function SearchView() {

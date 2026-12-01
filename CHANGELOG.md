@@ -7,6 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- 7-Layer Tactical & Strategic GEOSINT Common Operational Picture (`007/01`):
+  - **Layer 1 (Imagery & Remote Sensing):** switchable Optical VHR/Multispectral, All-Weather X-band SAR, Tactical UAV Orthophoto, and SWIR/TIR Thermal rasters with multitemporal swipe and AI change/anomaly polygons.
+  - **Layer 2 (Elevation & Terrain):** DEM hypsometric bands, spot elevation cursor HUD, contours, steep slope zones, interactive **Viewshed / Line-of-Sight (LOS)** calculator from observation posts, and **Cross-Country Mobility (CCM)** speed matrix (`GO` / `SLOW-GO` / `NO-GO`).
+  - **Layer 3 (Foundation Vectors):** international land/maritime borders, district lines, AOR + interactive AOI GeoJSON export, arterial roads, forest trails, load-rated bridges (`MLC`), rail spur, port, airstrip, drop zone (`DZ`), rivers, swamp, wet fording site, and settlement footprints.
+  - **Layer 4 (Vital Objects & Critical Infrastructure):** `Obvitnas` fuel terminal, pipeline, 150 kV substation/powerline, dam, supply/fuel depot, field hospital + Medevac HLZ, district office, and `Pos Pamtas` command post.
+  - **Layer 5 (Tactical, SIGINT & Tracking):** BTS cell towers (`MCC/MNC/LAC/Cell ID`) with directional azimuth sector cones, passive GSM checkposts, maritime AIS & aviation ADS-B tracks, and APP-6-inspired Blue Force (`BFT`) & Red Force unit plotting with infiltration routes.
+  - **Layer 6 (Human Geography):** ethno-linguistic/clan zones, historical conflict/sabotage incidents, clandestine smuggling corridors, sympathizer pockets, `IDP` concentration camp, and humanitarian neutral/safe zones.
+  - **Layer 7 (METOC):** tactical weather overlays (wind barbs, convective rain/cloud cell, visibility) & oceanography (tide gauge, coastal current, amphibious landing beach morphology) plus a 48-hour METOC operational readiness matrix in Timeline (`UTC / WIB / WITA / WIT`).
+
+### Removed
+
+- Anonymous social-media deep profiling (`007/01`): removed `personas.json` / `@handle` social-media accounts, personal phone/EXIF device profiling, and the 7×24 anonymous account posting-hour grid (`HourOfWeekGrid`) as out-of-scope for this project (`docs/out-of-scope/civil-identity-profiler.md`).
+
 - Actor Link Chart (`003/01`, `003/02`): network canvas with entity shape+colour encoding, incremental double-click expansion, `fcose` / concentric / hierarchical layouts, co-activity cluster detection, shortest-path tracing, saved layouts per case, standalone SVG snapshot export, and 2k/5k performance benchmark.
 - Timeline correlation view (`005/01`): multi-entity activity lanes, simultaneous overlap window highlights, `UTC / WIB / WITA / WIT` 7×24 rhythm heat grid, ground-event markers, bucket drill-down, and `< 300 ms` cross-view time-range brush.
 - Base Satellite & Spatial Correlation Map (`004/01`, `004/02`): offline Indonesia Northern Coastal Corridor basemap + PMTiles protocol, satellite scenes with spectral presets (`True Color`, `NDVI`, `NDBI`), Before/After swipe compare, async AI land-change detection (`DetectChange`), H3 narrative concentration heatmap, activity clusters, ranked ground-event correlations, AOI spatial filter + GeoJSON export, and authenticated tile requests (`X-Geosint-Case` + JWT).

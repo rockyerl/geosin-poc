@@ -1,0 +1,12 @@
+# Plan: Spec 007 — Seven-layer tactical GEOSINT & removal of anonymous deep profiling
+
+## Architecture & Module Boundaries
+1. **Vendored contract stability (`CLAUDE.md` §2 & §3 rule 7):** Keep `proto/**` and `src/gen/**` untouched. Map tactical operational entities cleanly onto `Entity` (`LOCATION` = infrastructure/terrain posts, `EVENT` = tactical/conflict incidents, `DEVICE` = BTS/GSM checkpost/AIS/ADS-B sensors, `PERSON` = BFT/Red Force units, `ACCOUNT` = socio-geography/clan/IDP groups, `MEDIA` = Optical/SAR/UAV/Thermal remote-sensing products, `NARRATIVE` = operational sector corridors).
+2. **Deep domain module (`src/lib/tactical-layers.ts`):** Pure TypeScript module defining the 7-layer hierarchy (`LayerGroupId` `L1`–`L7`, 21 sub-layer IDs `1a`–`7b`), deterministic Viewshed/LOS ray-obstruction computation over synthetic DEM ridges, Cross-Country Mobility (`GO`/`SLOW-GO`/`NO-GO`) speed calculation, and 48-hour METOC meteorological/tidal readiness series shifted by `UTC`/`WIB`/`WITA`/`WIT`. Contains zero imports from `@/features` (satisfying Biome boundary rules).
+3. **Deterministic theater dataset (`src/mocks/fixtures/tactical-data.ts` & `src/mocks/fixtures/build.ts`):** Combined coastal–hilly–border theater (*Sektor Gabungan Teluk Sebatik & Perbatasan Utara*, 4.04°N–4.22°N, 117.68°E–117.94°E) with full spatial features for layers 1–7, `isDummy: true` on all `SourceRef`, deterministic SHA-256 hashes, and zero forbidden PII keys.
+4. **Self-hosted multi-sensor imagery (`public/assets/satellite/`):** Add `sar-all-weather.svg`, `uav-orthophoto.svg`, and `thermal-swir-tir.svg` alongside updated optical `before-true-color.svg`, `after-true-color.svg`, `after-ndvi.svg`, and `after-ndbi.svg`.
+5. **UI Views (`geosint-ui` compliant):**
+   - `MapView` + `MapControlsDock` + `MapCanvas` + `MapCorrelationPanel`: 7-layer accordion/group controls, sensor mode switch (`Optik`, `SAR`, `UAV`, `SWIR/TIR`), interactive Viewshed/LOS + CCM controls, tactical feature inspector, event correlation list, and METOC weather/oceanography readiness panel.
+   - `SearchView` + `EntityDetailPanel`: Tactical entity type icons/labels and attribute table.
+   - `GraphView`: Multi-sensor & tactical network correlation (Red Force ↔ smuggling route ↔ GSM checkpost ↔ AIS vessel ↔ clan/sympathizer zone ↔ vital infrastructure).
+   - `TimelineView` + `MetocWindowMatrix`: Multi-INT operational event lanes + 48-hour METOC weather/tidal operational readiness matrix (replacing `HourOfWeekGrid`).

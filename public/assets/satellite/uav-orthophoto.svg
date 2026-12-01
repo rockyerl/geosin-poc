@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600">
+  <defs>
+    <pattern id="ortho" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#8fd3a8" stroke-width="0.6" stroke-opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="600" fill="#0d283a"/>
+  <polygon points="0,0 820,0 790,150 745,280 710,420 650,530 560,600 0,600" fill="#234d32"/>
+  <!-- High-res UAV photogrammetric swath corridor -->
+  <polygon points="180,85 775,260 735,435 145,255" fill="url(#ortho)" stroke="#eab308" stroke-width="2" stroke-dasharray="10 5"/>
+  <polyline points="220,145 390,205 565,285 725,360" fill="none" stroke="#fde047" stroke-width="3"/>
+  <rect x="282" y="132" width="38" height="24" fill="none" stroke="#fef08a" stroke-width="2"/>
+  <rect x="698" y="342" width="44" height="32" fill="none" stroke="#fef08a" stroke-width="2"/>
+</svg>

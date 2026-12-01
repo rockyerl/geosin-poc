@@ -147,6 +147,7 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One issue
 | 004 | [Map + satellite layer](docs/specs/004-map-satellite-layer/spec.md) | Verified in mock mode (01, 02) |
 | 005 | [Timeline view](docs/specs/005-timeline-view/spec.md) | Verified in mock mode (01) |
 | 006 | [Case files + audit view](docs/specs/006-case-files-audit-view/spec.md) | Out of scope for POC (`wontfix`) |
+| 007 | [Seven-layer tactical GEOSINT & removal of anonymous profiling](docs/specs/007-tactical-geosint-layers/spec.md) | Verified in mock mode (01) |
 
 ## 9. Related repos
 
@@ -160,8 +161,9 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One issue
 
 ## 10. Last update
 
-- **Date:** 2026-11-28
-- **Last change:** Delivered and verified all 7 satellite-led GEOSINT POC issues (`001/03`, `002/01`, `004/01`, `004/02`, `005/01`, `003/01`, `003/02`) in mock mode; `pnpm lint`, `pnpm typecheck`, `pnpm test` (223 tests), `pnpm build`, and `pnpm e2e:mock` (30 tests across Chromium + Firefox, zero external requests) all green.
+- **Date:** 2026-12-01
+- **Last change:** Delivered and verified Spec `007/01` — added all 7 GEOSINT tactical & strategic layers (`1a–7b`: Optical/SAR/UAV/SWIR-TIR imagery, DEM/Viewshed LOS/CCM terrain, borders/AOR/transport/hydrography/buildings, `Obvitnas`/logistics/Medevac/`Pos Pamtas`, BTS azimuth/GSM checkposts/AIS/ADS-B/BFT/Red Force, clan/conflict/smuggling/IDP/safe zones, and `METOC` weather/oceanography + 48h Timeline readiness matrix) in a combined coastal–hilly–border scenario, and removed anonymous social-media deep profiling (`personas.json`, `@handle` accounts, `HourOfWeekGrid`). `pnpm lint`, `pnpm typecheck`, `pnpm test` (225 tests), `pnpm build`, and `pnpm e2e:mock` (30 tests across Chromium + Firefox) all green.
+- **Earlier 2026-11-28:** Delivered and verified all 7 satellite-led GEOSINT POC issues (`001/03`, `002/01`, `004/01`, `004/02`, `005/01`, `003/01`, `003/02`) in mock mode; `pnpm lint`, `pnpm typecheck`, `pnpm test` (223 tests), `pnpm build`, and `pnpm e2e:mock` (30 tests across Chromium + Firefox, zero external requests) all green.
 - **Earlier 2026-11-28:** Triage aligned to satellite-led GEOSINT POC scope: `002/02`, `006/01`, `006/02` set to `wontfix` (`docs/out-of-scope/`).
 - **Earlier 2026-11-23:** 001/02 PR review follow-ups: protos re-vendored from the built contracts (contracts 002/02 verified; ADR-0010 time-range renames, no mock impact); AuditService made case-less (WQ-009); Testing Library async timeout raised to 3 s (flaky role-guard test); `@bufbuild/protobuf` licence corrected. Release-age excludes kept: removing them fails `pnpm install --frozen-lockfile` until 2026-11-27.
 - **Earlier 2026-11-23:** 001/02 built (not verified): Keycloak auth, case picker and guard, Connect interceptors, typed mock API for nine services, app layout with Ctrl+K palette; preferences cleanup (option lists, shared Select, density, favicon).

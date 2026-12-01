@@ -42,7 +42,6 @@ import {
   TimelineEventKind,
   TimelineEventSchema,
 } from "@/gen/geosint/timeline/v1/timeline_pb";
-import type { PersonaManifest } from "./personas";
 
 export interface FixtureDb {
   cases: Case[];
@@ -56,14 +55,14 @@ export interface FixtureDb {
   sourceModes: SourceModeEntry[];
 }
 
-// Fixed base time so two builds are identical (no Date.now, no Math.random).
+// Fixed base time so two builds are byte-for-byte identical (no Date.now, no Math.random).
 export const FIXTURE_BASE_MS = Date.UTC(2026, 10, 1);
 const HOUR_MS = 3_600_000;
 const at = (hours: number) => timestampFromDate(new Date(FIXTURE_BASE_MS + hours * HOUR_MS));
 
-const SCORES = [0.74, 0.82, 0.88, 0.91, 0.79, 0.85, 0.68, 0.93];
+const SCORES = [0.84, 0.91, 0.88, 0.94, 0.79, 0.86, 0.82, 0.93];
 
-export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
+export function buildFixtureDb(): FixtureDb {
   const entities: Entity[] = [];
   const relationships: Relationship[] = [];
   let index = 0;
@@ -85,13 +84,13 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
     method: ConfidenceMethod = ConfidenceMethod.RULE,
     explicitScore?: number,
     signalKind: SignalKind = SignalKind.NETWORK,
-    detail = "Korelasi atribut dan jejak aktivitas lintas sumber",
+    detail = "Fusi multi-sensor geospasial dan pelaporan taktis",
   ) => {
-    const score = explicitScore ?? SCORES[index++ % SCORES.length];
+    const score = explicitScore ?? SCORES[index++ % SCORES.length] ?? 0.85;
     return create(ConfidenceSchema, {
       score,
       method,
-      modelVersion: method === ConfidenceMethod.ML_MODEL ? "geosint-correlator-v1.4" : "",
+      modelVersion: method === ConfidenceMethod.ML_MODEL ? "geosint-fusion-v2.0" : "",
       signals: [
         create(SignalSchema, {
           kind: signalKind,
@@ -101,6 +100,7 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
       ],
     });
   };
+
   const source = (connector: string, id: string) =>
     create(SourceRefSchema, {
       sourceId: id,
@@ -109,19 +109,21 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
         bucket: "geosint-raw-dummy",
         key: `${connector}/${id}.json`,
         sha256: deterministicHex64(`${connector}:${id}`),
-        sizeBytes: 2048n,
+        sizeBytes: 4096n,
         contentType: "application/json",
       }),
       collectedAt: at(index),
       isDummy: true,
     });
+
   const link = (
     id: string,
     from: string,
     to: string,
     type: RelationshipType,
-    connector = "intel.graph",
+    connector = "intel.fusion",
     score?: number,
+    signalKind: SignalKind = SignalKind.NETWORK,
   ) =>
     relationships.push(
       create(RelationshipSchema, {
@@ -129,30 +131,31 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
         fromId: from,
         toId: to,
         type,
-        confidence: confidence(ConfidenceMethod.RULE, score),
+        confidence: confidence(ConfidenceMethod.RULE, score, signalKind),
         sources: [source(connector, id)],
         firstSeen: at(6),
         lastSeen: at(46),
       }),
     );
 
-  // Unified GEOSINT scenario: Northern Coastal Corridor (Subang–Patimban).
+  // Operational Sector Corridors (mapped to NARRATIVE slot to keep vendored contracts unchanged).
   entities.push(
     create(EntitySchema, {
       id: "ent-nar-001",
       type: EntityType.NARRATIVE,
-      displayName: "Isu Gangguan Logistik Koridor Pesisir Utara (dummy)",
+      displayName: "Sektor Pesisir & Alur Pendaratan Timur (dummy)",
       confidence: confidence(
         ConfidenceMethod.ML_MODEL,
-        0.89,
+        0.92,
         SignalKind.NARRATIVE_OVERLAP,
-        "Kemiripan klaster semantik dan simhash unggahan pada 6 akun aktif",
+        "Fusi anomali AIS muara, citra VHR pantai, dan sabotase jaringan pipa pesisir",
       ),
-      sources: [source("intel.narrative", "ent-nar-001"), source("telegram", "ent-nar-001-tg")],
+      sources: [source("intel.cop", "ent-nar-001"), source("sat.optical", "ent-nar-001-vhr")],
       attrs: {
-        lang: "id",
+        layer_code: "L1-L7",
+        aor_code: "AOR-TIMUR-01",
+        topic_cluster: "coastal_landing_and_obvitnas",
         simhash64: "a4f19c02e81b77d0",
-        topic_cluster: "coastal_corridor_logistics",
       },
       createdAt: at(2),
       updatedAt: at(36),
@@ -160,71 +163,194 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
     create(EntitySchema, {
       id: "ent-nar-002",
       type: EntityType.NARRATIVE,
-      displayName: "Isu Pembukaan Lahan Dermaga Timur (dummy)",
-      confidence: confidence(ConfidenceMethod.STATISTICAL, 0.78),
-      sources: [source("intel.narrative", "ent-nar-002")],
+      displayName: "Sektor Perbukitan & Tapal Batas Utara (dummy)",
+      confidence: confidence(
+        ConfidenceMethod.STATISTICAL,
+        0.88,
+        SignalKind.TEMPORAL_SYNC,
+        "Korelasi deteksi SAR kanopi, anomali termal SWIR/TIR, dan checkpost GSM lintas batas",
+      ),
+      sources: [source("intel.cop", "ent-nar-002"), source("sat.sar", "ent-nar-002-sar")],
       attrs: {
-        lang: "id",
+        layer_code: "L1-L6",
+        aor_code: "AOR-UTARA-02",
+        topic_cluster: "border_ridge_infiltration",
         simhash64: "b7d20e44c91a33f1",
-        topic_cluster: "east_berth_clearing",
       },
       createdAt: at(4),
-      updatedAt: at(30),
-    }),
-    create(EntitySchema, {
-      id: "ent-media-001",
-      type: EntityType.MEDIA,
-      displayName: "Unggahan Seruan Blokade Koridor Pesisir (dummy)",
-      confidence: confidence(ConfidenceMethod.RULE, 0.91),
-      sources: [source("telegram", "ent-media-001")],
-      attrs: {
-        kind: "post",
-        lang: "id",
-        content_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        simhash64: "a4f19c02e81b77d0",
-      },
-      createdAt: at(30),
-      updatedAt: at(30),
+      updatedAt: at(34),
     }),
   );
 
-  // Corridor locations (including one low-confidence < 0.5 location for Spec 004 FR-009).
-  const corridorLocations = [
+  // Layer 1: Remote Sensing & Imagery Products (Optical, SAR, UAV, Thermal SWIR/TIR).
+  const imageryProducts = [
     {
-      id: "ent-loc-dermaga",
-      name: "Zona Dermaga Koridor Pesisir Utara",
-      lat: -6.245,
-      lon: 107.905,
-      score: 0.92,
-      method: ConfidenceMethod.RULE,
+      id: "ent-img-opt-01",
+      name: "Citra Satelit Optik VHR Sektor Pantai Timur (dummy)",
+      connector: "sat.optical",
+      lat: 4.112,
+      lon: 117.888,
+      attrs: {
+        kind: "scene",
+        layer_group: "1a Citra Satelit Optik",
+        resolution_gsd: "0.5 m VHR Multispektral",
+        content_sha256: deterministicHex64("opt-scene-01"),
+      },
     },
     {
-      id: "ent-loc-simpang",
-      name: "Persilangan Distribusi Jalur Pantura",
-      lat: -6.288,
-      lon: 107.862,
-      score: 0.86,
-      method: ConfidenceMethod.RULE,
+      id: "ent-img-sar-01",
+      name: "Citra X-Band SAR Penetrasi Kanopi Bukit 412 (dummy)",
+      connector: "sat.sar",
+      lat: 4.178,
+      lon: 117.762,
+      attrs: {
+        kind: "scene",
+        layer_group: "1b Synthetic Aperture Radar",
+        polarization: "VV/VH All-Weather InSAR",
+        anomaly_note: "3 pantulan sudut kendaraan di bawah kanopi",
+      },
     },
     {
-      id: "ent-loc-tambak",
-      name: "Sektor Tambak Timur Pesisir",
-      lat: -6.256,
-      lon: 107.934,
-      score: 0.84,
-      method: ConfidenceMethod.STATISTICAL,
+      id: "ent-img-uav-01",
+      name: "Ortofoto UAV Taktis Sortie-04 Jembatan & Muara (dummy)",
+      connector: "uav.recon",
+      lat: 4.142,
+      lon: 117.838,
+      attrs: {
+        kind: "scene",
+        layer_group: "1c Foto Udara & UAV",
+        resolution_gsd: "4.5 cm/px Ortofoto",
+        route_corridor: "Airstrip -> Bukit 412 -> Muara Timur",
+      },
     },
     {
-      id: "ent-loc-relai-est",
-      name: "Titik Relai Sinyal Barat (estimasi)",
-      lat: -6.221,
-      lon: 107.815,
-      score: 0.38,
-      method: ConfidenceMethod.STATISTICAL,
+      id: "ent-img-tir-01",
+      name: "Citra SWIR/TIR Anomali Panas Kamp Hutan (dummy)",
+      connector: "sat.thermal",
+      lat: 4.178,
+      lon: 117.762,
+      attrs: {
+        kind: "scene",
+        layer_group: "1d Thermal & Inframerah",
+        temp_delta: "+14.2 C malam hari",
+        simhash64: "a4f19c02e81b77d0",
+      },
     },
   ] as const;
 
-  for (const loc of corridorLocations) {
+  for (const img of imageryProducts) {
+    entities.push(
+      create(EntitySchema, {
+        id: img.id,
+        type: EntityType.MEDIA,
+        displayName: img.name,
+        confidence: confidence(ConfidenceMethod.ML_MODEL, 0.91),
+        sources: [source(img.connector, img.id)],
+        attrs: img.attrs,
+        location: create(GeoPointSchema, { lat: img.lat, lon: img.lon }),
+        createdAt: at(18),
+        updatedAt: at(34),
+      }),
+    );
+  }
+
+  // Layers 2, 3, 4: Terrain Posts, Transport Nodes, Obvitnas, Logistics/Medevac & Command Posts
+  // (includes one < 0.5 low-confidence estimated cache site for Spec 004 FR-009).
+  const tacticalLocations = [
+    {
+      id: "ent-loc-obvit-bbm",
+      name: "OBV Terminal BBM & Stasiun Pipa Pantai Timur",
+      lat: 4.112,
+      lon: 117.888,
+      score: 0.95,
+      method: ConfidenceMethod.RULE,
+      attrs: {
+        layer_group: "4a Objek Vital",
+        facility_class: "Kilang / Terminal BBM & Pipa Migas",
+        capacity: "18,000 KL · Tekanan 48 bar",
+      },
+    },
+    {
+      id: "ent-loc-obvit-gardu",
+      name: "OBV Gardu Induk 150 kV & Bendungan Air Sebatik",
+      lat: 4.134,
+      lon: 117.812,
+      score: 0.93,
+      method: ConfidenceMethod.RULE,
+      attrs: {
+        layer_group: "4a Objek Vital",
+        facility_class: "Transmisi Listrik & Bendungan",
+        capacity: "45 MW · Waduk 3.2 Juta m3",
+      },
+    },
+    {
+      id: "ent-loc-medevac",
+      name: "Depot Perbekalan & Fasilitas Medevac HLZ-1",
+      lat: 4.095,
+      lon: 117.845,
+      score: 0.94,
+      method: ConfidenceMethod.RULE,
+      attrs: {
+        layer_group: "4b Logistik & Medis",
+        facility_class: "Gudang Logistik, Depot BBM & RS Role-2",
+        helipad_spec: "Siang/Malam Bell-412 / H225M",
+      },
+    },
+    {
+      id: "ent-loc-pamtas",
+      name: "Pos Pamtas Bukit Keramat & Komando Taktis",
+      lat: 4.182,
+      lon: 117.778,
+      score: 0.96,
+      method: ConfidenceMethod.RULE,
+      attrs: {
+        layer_group: "4c Pemerintahan & Komando",
+        facility_class: "Pos Pengamanan Perbatasan",
+        elevation_mdpl: "318 m mdpl · Menara Tinjau 18 m",
+      },
+    },
+    {
+      id: "ent-loc-bridge",
+      name: "Jembatan Sungai Nyamuk (Kapasitas MLC 25 Ton)",
+      lat: 4.142,
+      lon: 117.838,
+      score: 0.91,
+      method: ConfidenceMethod.RULE,
+      attrs: {
+        layer_group: "3b Jaringan Transportasi",
+        bridge_mlc: "25 Ton · Bentang 36 m baja",
+        river_fording_alt: "Fording hulu 0.75 m saat surut",
+      },
+    },
+    {
+      id: "ent-loc-airstrip",
+      name: "Airstrip Perintis Nunukan-U & Drop Zone Bravo",
+      lat: 4.084,
+      lon: 117.792,
+      score: 0.92,
+      method: ConfidenceMethod.RULE,
+      attrs: {
+        layer_group: "3b Jaringan Transportasi",
+        runway_spec: "RWY 07/25 · 1,150 m aspal keras",
+        dz_status: "DZ Bravo 600x450 m siap terjun",
+      },
+    },
+    {
+      id: "ent-loc-cache-est",
+      name: "Titik Timbunan Logistik Hutan Barat (estimasi)",
+      lat: 4.174,
+      lon: 117.724,
+      score: 0.38,
+      method: ConfidenceMethod.STATISTICAL,
+      attrs: {
+        layer_group: "2c Mobilitas & Penetrasi Medan",
+        ccm_rating: "SLOW-GO kanopi rapat",
+        verification: "Indikasi awal pantulan SAR lemah",
+      },
+    },
+  ] as const;
+
+  for (const loc of tacticalLocations) {
     entities.push(
       create(EntitySchema, {
         id: loc.id,
@@ -232,161 +358,243 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
         displayName: loc.name,
         confidence: confidence(loc.method, loc.score),
         sources: [source("intel.geo", loc.id)],
+        attrs: loc.attrs,
         location: create(GeoPointSchema, { lat: loc.lat, lon: loc.lon }),
         createdAt: at(1),
-        updatedAt: at(24),
+        updatedAt: at(28),
       }),
     );
   }
 
-  // Shared relay device linking two personas for multi-hop actor network analysis.
-  entities.push(
-    create(EntitySchema, {
-      id: "ent-device-shared-01",
-      type: EntityType.DEVICE,
-      displayName: "Dummyphone Relay-X1",
-      confidence: confidence(ConfidenceMethod.RULE, 0.87),
-      sources: [source("telegram", "ent-device-shared-01")],
+  // Layer 5a & 5b: Telecom SIGINT (BTS Tower, GSM Checkpost) & Automated Tracking (AIS, ADS-B).
+  const sigintAndTrackingNodes = [
+    {
+      id: "ent-sig-bts-01",
+      name: "BTS Tower 510-10 LAC 402 CID 881 (Azimuth 65°)",
+      connector: "sigint.cell",
+      lat: 4.118,
+      lon: 117.866,
       attrs: {
-        device_make: "Dummyphone",
-        device_model: "Relay-X1",
-        device_serial: "DUMMY-SN-0099",
+        layer_group: "5a Sinyal Telekomunikasi",
+        mcc_mnc: "510-10",
+        lac_cid: "LAC 402 / Cell ID 881",
+        sector_azimuth: "65 deg · Radius 4.8 km",
       },
-      createdAt: at(2),
-      updatedAt: at(34),
-    }),
-  );
+    },
+    {
+      id: "ent-sig-gsm-cp1",
+      name: "Checkpost GSM Pos Pantau Lintas Utara CP-01",
+      connector: "sigint.checkpost",
+      lat: 4.176,
+      lon: 117.792,
+      attrs: {
+        layer_group: "5a Sinyal Telekomunikasi",
+        checkpost_code: "GSM-CP-01",
+        burst_hits: "14 transmisi sinkron (20:00-22:00 WITA)",
+        band_mhz: "GSM 900 / LTE 1800",
+      },
+    },
+    {
+      id: "ent-trk-ais-01",
+      name: "AIS MMSI 525019440 — MV Karang Jaya",
+      connector: "track.ais",
+      lat: 4.132,
+      lon: 117.905,
+      attrs: {
+        layer_group: "5b Pelacakan AIS & ADS-B",
+        mmsi: "525019440",
+        kinematics: "11.4 knot · Haluan 318 deg",
+        vessel_note: "Melambat di luar alur resmi dekat muara",
+      },
+    },
+    {
+      id: "ent-trk-adsb-01",
+      name: "ADS-B ICAO 8A04F2 — Patroli Udara Maritim",
+      connector: "track.adsb",
+      lat: 4.175,
+      lon: 117.922,
+      attrs: {
+        layer_group: "5b Pelacakan AIS & ADS-B",
+        icao_hex: "8A04F2",
+        kinematics: "6,500 ft · 165 knot · Haluan 022 deg",
+        squawk: "4421",
+      },
+    },
+  ] as const;
 
-  for (const persona of manifest.personas) {
-    const personId = `ent-${persona.persona_id}-person`;
-    const deviceId = `ent-${persona.persona_id}-device`;
-    const locationId = `ent-${persona.persona_id}-location`;
-    const gps = persona.photo_gps[0];
-
+  for (const node of sigintAndTrackingNodes) {
     entities.push(
       create(EntitySchema, {
-        id: personId,
-        type: EntityType.PERSON,
-        displayName: persona.display_names[0],
-        confidence: confidence(),
-        sources: [source("records.person", personId)],
-        createdAt: at(0),
-        updatedAt: at(0),
-      }),
-    );
-
-    for (const [platform, handle] of Object.entries(persona.handles)) {
-      const accountId = `ent-${persona.persona_id}-acct-${platform}`;
-      entities.push(
-        create(EntitySchema, {
-          id: accountId,
-          type: EntityType.ACCOUNT,
-          displayName: handle,
-          confidence: confidence(),
-          sources: [source(platform, accountId)],
-          attrs: { platform, handle },
-          location: gps ? create(GeoPointSchema, { lat: gps.lat, lon: gps.lon }) : undefined,
-          createdAt: at(0),
-          updatedAt: at(35),
-        }),
-      );
-      link(`rel-${personId}-${accountId}`, personId, accountId, RelationshipType.OWNS, platform);
-      link(
-        `rel-${accountId}-${deviceId}`,
-        accountId,
-        deviceId,
-        RelationshipType.USES_DEVICE,
-        platform,
-      );
-      link(
-        `rel-${accountId}-nar-001`,
-        accountId,
-        "ent-nar-001",
-        RelationshipType.SHARES_CONTENT,
-        platform,
-        0.88,
-      );
-      link(
-        `rel-${accountId}-media-001`,
-        accountId,
-        "ent-media-001",
-        RelationshipType.SHARES_CONTENT,
-        platform,
-        0.85,
-      );
-    }
-
-    entities.push(
-      create(EntitySchema, {
-        id: deviceId,
+        id: node.id,
         type: EntityType.DEVICE,
-        displayName: `${persona.device.make} ${persona.device.model}`,
-        confidence: confidence(),
-        sources: [source("telegram", deviceId)],
-        attrs: {
-          device_make: persona.device.make,
-          device_model: persona.device.model,
-          device_serial: persona.device.serial,
-        },
-        createdAt: at(0),
-        updatedAt: at(0),
+        displayName: node.name,
+        confidence: confidence(ConfidenceMethod.RULE, 0.89),
+        sources: [source(node.connector, node.id)],
+        attrs: node.attrs,
+        location: create(GeoPointSchema, { lat: node.lat, lon: node.lon }),
+        createdAt: at(3),
+        updatedAt: at(36),
       }),
     );
-
-    if (gps) {
-      entities.push(
-        create(EntitySchema, {
-          id: locationId,
-          type: EntityType.LOCATION,
-          displayName: `Titik Observasi ${persona.persona_id.toUpperCase()}`,
-          confidence: confidence(),
-          sources: [source("x", locationId)],
-          location: create(GeoPointSchema, { lat: gps.lat, lon: gps.lon }),
-          createdAt: at(0),
-          updatedAt: at(0),
-        }),
-      );
-      link(`rel-${personId}-${locationId}`, personId, locationId, RelationshipType.LOCATED_AT, "x");
-    }
   }
 
-  // Ground events correlated with narrative surge and satellite land-cover changes.
+  // Layer 5c: Blue Force Tracking (BFT) & Red Force Plotting.
+  const tacticalUnits = [
+    {
+      id: "ent-force-bft-1",
+      name: "Satgas Patroli BFT Alpha-1 (Pasukan Kawan)",
+      connector: "bft.command",
+      lat: 4.156,
+      lon: 117.824,
+      score: 0.98,
+      attrs: {
+        layer_group: "5c Plotting BFT & Red Force",
+        force_side: "Blue Force (Kawan)",
+        echelon: "1 Peleton Mekanis 4x4",
+        task_status: "Pengamanan Jembatan Nyamuk & Koridor Tengah",
+      },
+    },
+    {
+      id: "ent-force-bft-2",
+      name: "Unsur Pendarat Amfibi BFT Marinir-2 (Pasukan Kawan)",
+      connector: "bft.command",
+      lat: 4.104,
+      lon: 117.916,
+      score: 0.98,
+      attrs: {
+        layer_group: "5c Plotting BFT & Red Force",
+        force_side: "Blue Force (Kawan)",
+        echelon: "1 Kompi Pendarat Amfibi",
+        task_status: "Siaga pendaratan Pantai Hijau-1 saat pasang >= 1.8 m",
+      },
+    },
+    {
+      id: "ent-force-red-1",
+      name: "Kelompok Infiltrasi Red-Cell Bukit Utara (Lawan)",
+      connector: "intel.fusion",
+      lat: 4.174,
+      lon: 117.758,
+      score: 0.82,
+      attrs: {
+        layer_group: "5c Plotting BFT & Red Force",
+        force_side: "Red Force (Indikasi Lawan)",
+        strength_est: "12-18 personel bersenjata ringan",
+        escape_route: "Punggungan Bukit 412 menuju Patok Utara",
+      },
+    },
+  ] as const;
+
+  for (const unit of tacticalUnits) {
+    entities.push(
+      create(EntitySchema, {
+        id: unit.id,
+        type: EntityType.PERSON,
+        displayName: unit.name,
+        confidence: confidence(ConfidenceMethod.STATISTICAL, unit.score),
+        sources: [source(unit.connector, unit.id)],
+        attrs: unit.attrs,
+        location: create(GeoPointSchema, { lat: unit.lat, lon: unit.lon }),
+        createdAt: at(4),
+        updatedAt: at(36),
+      }),
+    );
+  }
+
+  // Layer 6: Human Geography, Clan Ties, Sympathizer Pockets & IDP Safe Zones.
+  const humanGeoGroups = [
+    {
+      id: "ent-hum-clan-01",
+      name: "Komunitas Adat Pesisir Tidung–Suluk (Relasi Klan)",
+      lat: 4.106,
+      lon: 117.852,
+      score: 0.89,
+      attrs: {
+        layer_group: "6a Demografi & Sosiokultural",
+        ethno_linguistic: "Suku Tidung & Suluk · Bahasa Tidung Pesisir",
+        clan_tie: "Kekerabatan lintas selat & nelayan muara",
+        social_stance: "Kooperatif terbuka",
+      },
+    },
+    {
+      id: "ent-hum-idp-01",
+      name: "Titik Konsentrasi Pengungsi (IDP) Balai Sei Pancang",
+      lat: 4.092,
+      lon: 117.818,
+      score: 0.94,
+      attrs: {
+        layer_group: "6c Persepsi & Dinamika Sosial",
+        displaced_volume: "145 KK / 530 jiwa",
+        zone_classification: "Zona Netral & Evakuasi Kemanusiaan S-1",
+        relief_status: "Logistik air & medis mencukupi 72 jam",
+      },
+    },
+    {
+      id: "ent-hum-symp-01",
+      name: "Kantong Simpatisan Logistik Hutan Barat",
+      lat: 4.16,
+      lon: 117.73,
+      score: 0.74,
+      attrs: {
+        layer_group: "6c Persepsi & Dinamika Sosial",
+        clan_tie: "Jejaring pelintas jalur setapak barat",
+        social_stance: "Waspada dukungan perbekalan",
+      },
+    },
+  ] as const;
+
+  for (const grp of humanGeoGroups) {
+    entities.push(
+      create(EntitySchema, {
+        id: grp.id,
+        type: EntityType.ACCOUNT,
+        displayName: grp.name,
+        confidence: confidence(ConfidenceMethod.STATISTICAL, grp.score),
+        sources: [source("humgeo.survey", grp.id)],
+        attrs: grp.attrs,
+        location: create(GeoPointSchema, { lat: grp.lat, lon: grp.lon }),
+        createdAt: at(2),
+        updatedAt: at(30),
+      }),
+    );
+  }
+
+  // Layer 6b & Layer 1d: Historical & Active Tactical Incidents (mirrored in db.geoEvents).
   const eventSpecs = [
     {
       id: "ent-event-1",
-      eventType: "protest",
-      title: "Blokade Akses Logistik Dermaga Utara (dummy)",
-      lat: -6.2465,
-      lon: 107.9035,
+      eventType: "sabotage",
+      title: "Kontak Taktis & Sabotase Pipa BBM Pantai Timur (dummy)",
+      lat: 4.115,
+      lon: 117.882,
       hour: 36,
-      connector: "gdelt",
+      connector: "intel.incident",
     },
     {
       id: "ent-event-2",
-      eventType: "land_clearing",
-      title: "Pembukaan Lahan Sektor Tambak Timur (dummy)",
-      lat: -6.256,
-      lon: 107.934,
-      hour: 28,
-      connector: "sentinel2",
+      eventType: "thermal_anomaly",
+      title: "Deteksi Panas SWIR/TIR Kamp Kanopi Bukit 412 (dummy)",
+      lat: 4.178,
+      lon: 117.762,
+      hour: 32,
+      connector: "sat.thermal",
     },
     {
       id: "ent-event-3",
-      eventType: "disruption",
-      title: "Hambatan Distribusi Koridor Pantura (dummy)",
-      lat: -6.288,
-      lon: 107.862,
-      hour: 40,
-      connector: "gdelt",
+      eventType: "smuggling",
+      title: "Transshipment Ilegal AIS & Penyelundupan Muara (dummy)",
+      lat: 4.132,
+      lon: 117.905,
+      hour: 34,
+      connector: "track.ais",
     },
     {
       id: "ent-event-4",
-      eventType: "gathering",
-      title: "Konsolidasi Lapangan Koridor Barat (dummy)",
-      lat: -6.269,
-      lon: 107.881,
-      hour: 44,
-      connector: "gdelt",
+      eventType: "protest",
+      title: "Konsentrasi Massa Akses Dermaga Selatan (dummy)",
+      lat: 4.088,
+      lon: 117.852,
+      hour: 40,
+      connector: "humgeo.incident",
     },
   ] as const;
 
@@ -399,9 +607,9 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
         id: ev.id,
         type: EntityType.EVENT,
         displayName: ev.title,
-        confidence: confidence(ConfidenceMethod.RULE, 0.9),
+        confidence: confidence(ConfidenceMethod.RULE, 0.91),
         sources: [src],
-        attrs: { event_type: ev.eventType },
+        attrs: { event_type: ev.eventType, layer_group: "6b Konflik & Insiden" },
         location: point,
         createdAt: at(ev.hour),
         updatedAt: at(ev.hour),
@@ -419,78 +627,139 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
     );
   }
 
-  // Cross-actor coordination, shared relay device, and event/location links.
+  // Multi-INT Tactical, SIGINT, Supply & Clan Relationships (for GraphView & ShortestPath).
   link(
-    "rel-shared-dev-a",
-    "ent-persona-a-acct-telegram",
-    "ent-device-shared-01",
+    "rel-red-gsm",
+    "ent-force-red-1",
+    "ent-sig-gsm-cp1",
     RelationshipType.USES_DEVICE,
-    "telegram",
-    0.87,
+    "sigint.checkpost",
+    0.88,
+    SignalKind.TEMPORAL_SYNC,
   );
   link(
-    "rel-shared-dev-b",
-    "ent-persona-b-acct-telegram",
-    "ent-device-shared-01",
-    RelationshipType.USES_DEVICE,
-    "telegram",
-    0.86,
-  );
-  link(
-    "rel-coactive-ab",
-    "ent-persona-a-acct-telegram",
-    "ent-persona-b-acct-telegram",
+    "rel-gsm-ais-sync",
+    "ent-sig-gsm-cp1",
+    "ent-trk-ais-01",
     RelationshipType.CO_ACTIVE_WITH,
-    "intel.coactivity",
+    "intel.fusion",
     0.91,
+    SignalKind.CO_ACTIVITY,
   );
   link(
-    "rel-coactive-bc",
-    "ent-persona-b-acct-telegram",
-    "ent-persona-c-acct-telegram",
+    "rel-bts-ais-sync",
+    "ent-sig-bts-01",
+    "ent-trk-ais-01",
     RelationshipType.CO_ACTIVE_WITH,
-    "intel.coactivity",
-    0.84,
+    "sigint.cell",
+    0.85,
+    SignalKind.CO_ACTIVITY,
   );
   link(
-    "rel-b-nar-002",
-    "ent-persona-b-acct-telegram",
-    "ent-nar-002",
-    RelationshipType.SHARES_CONTENT,
-    "telegram",
-    0.81,
-  );
-  link(
-    "rel-nar1-loc",
-    "ent-nar-001",
-    "ent-loc-dermaga",
-    RelationshipType.MENTIONS,
-    "intel.narrative",
-    0.89,
-  );
-  link(
-    "rel-nar1-ev1",
-    "ent-nar-001",
-    "ent-event-1",
-    RelationshipType.MENTIONS,
-    "intel.narrative",
+    "rel-ais-smug",
+    "ent-trk-ais-01",
+    "ent-event-3",
+    RelationshipType.PARTICIPATED_IN,
+    "track.ais",
     0.9,
   );
   link(
-    "rel-nar2-ev2",
-    "ent-nar-002",
-    "ent-event-2",
-    RelationshipType.MENTIONS,
-    "intel.narrative",
-    0.82,
-  );
-  link(
-    "rel-c-ev1",
-    "ent-persona-c-person",
+    "rel-red-sabotage",
+    "ent-force-red-1",
     "ent-event-1",
     RelationshipType.PARTICIPATED_IN,
-    "gdelt",
+    "intel.incident",
+    0.84,
+  );
+  link(
+    "rel-red-camp",
+    "ent-force-red-1",
+    "ent-event-2",
+    RelationshipType.LOCATED_AT,
+    "sat.thermal",
+    0.89,
+  );
+  link(
+    "rel-symp-red",
+    "ent-hum-symp-01",
+    "ent-force-red-1",
+    RelationshipType.SHARES_CONTENT,
+    "humgeo.survey",
     0.76,
+  );
+  link(
+    "rel-symp-nar1",
+    "ent-hum-symp-01",
+    "ent-nar-001",
+    RelationshipType.SHARES_CONTENT,
+    "intel.cop",
+    0.81,
+  );
+  link(
+    "rel-clan-nar1",
+    "ent-hum-clan-01",
+    "ent-nar-001",
+    RelationshipType.SHARES_CONTENT,
+    "intel.cop",
+    0.86,
+  );
+  link(
+    "rel-clan-idp",
+    "ent-hum-clan-01",
+    "ent-hum-idp-01",
+    RelationshipType.FOLLOWS,
+    "humgeo.survey",
+    0.92,
+  );
+  link(
+    "rel-idp-medevac",
+    "ent-hum-idp-01",
+    "ent-loc-medevac",
+    RelationshipType.LOCATED_AT,
+    "intel.geo",
+    0.95,
+  );
+  link(
+    "rel-bft1-bridge",
+    "ent-force-bft-1",
+    "ent-loc-bridge",
+    RelationshipType.LOCATED_AT,
+    "bft.command",
+    0.97,
+  );
+  link(
+    "rel-bft2-obvit",
+    "ent-force-bft-2",
+    "ent-loc-obvit-bbm",
+    RelationshipType.LOCATED_AT,
+    "bft.command",
+    0.96,
+  );
+  link("rel-nar1-ev1", "ent-nar-001", "ent-event-1", RelationshipType.MENTIONS, "intel.cop", 0.93);
+  link(
+    "rel-nar1-img1",
+    "ent-nar-001",
+    "ent-img-opt-01",
+    RelationshipType.SHARES_CONTENT,
+    "sat.optical",
+    0.91,
+  );
+  link("rel-nar2-ev2", "ent-nar-002", "ent-event-2", RelationshipType.MENTIONS, "intel.cop", 0.9);
+  link(
+    "rel-nar2-sar",
+    "ent-nar-002",
+    "ent-img-sar-01",
+    RelationshipType.SHARES_CONTENT,
+    "sat.sar",
+    0.89,
+  );
+  link(
+    "rel-ev1-obvit",
+    "ent-event-1",
+    "ent-loc-obvit-bbm",
+    RelationshipType.LOCATED_AT,
+    "intel.incident",
+    0.94,
   );
 
   const member = (userId: string, role: CaseRole) =>
@@ -498,9 +767,9 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
   const cases: Case[] = [
     create(CaseSchema, {
       id: "case-001",
-      title: "Operasi Koridor Pesisir Utara (dummy)",
+      title: "Operasi Gabungan Pesisir & Perbatasan Sebatik (dummy)",
       description:
-        "Korelasi konsentrasi akun narasi, kejadian lapangan, dan perubahan citra satelit koridor pesisir utara.",
+        "Fusi 7 lapis geospasial: citra optik/SAR/UAV/termal, analisis medan LOS/CCM, obvitnas, SIGINT/AIS/BFT, sosio-geografi, dan METOC.",
       state: CaseState.OPEN,
       ownerId: "mock-user",
       members: [member("mock-user", CaseRole.OWNER)],
@@ -509,8 +778,8 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
     }),
     create(CaseSchema, {
       id: "case-002",
-      title: "Pemantauan Alur Logistik Kepulauan Timur (dummy)",
-      description: "Pemantauan pola pergerakan dan klaster narasi lintasan timur.",
+      title: "Pemantauan Alur Maritim Selat Makassar (dummy)",
+      description: "Pemantauan AIS maritim, oseanografi pantai, dan objek vital pesisir.",
       state: CaseState.OPEN,
       ownerId: "mock-user",
       members: [member("mock-user", CaseRole.OWNER)],
@@ -520,8 +789,8 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
     // Not visible to analysts: only a supervisor sees it (ASSUMPTION CQ-001).
     create(CaseSchema, {
       id: "case-003",
-      title: "Arsip Pemantauan 2025 (dummy)",
-      description: "Arsip pemantauan selesai.",
+      title: "Arsip Latihan Gabungan 2025 (dummy)",
+      description: "Arsip operasi selesai.",
       state: CaseState.CLOSED,
       ownerId: "other-user",
       members: [member("other-user", CaseRole.OWNER)],
@@ -530,12 +799,7 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
     }),
   ];
 
-  const pinnedIds = [
-    "ent-nar-001",
-    "ent-persona-a-acct-telegram",
-    "ent-persona-b-acct-telegram",
-    "ent-persona-c-acct-telegram",
-  ];
+  const pinnedIds = ["ent-nar-001", "ent-force-red-1", "ent-sig-gsm-cp1", "ent-trk-ais-01"];
   const pins = new Map<string, PinnedEntity[]>([
     [
       "case-001",
@@ -552,14 +816,16 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
         create(NoteSchema, {
           id: "note-001",
           version: 1,
-          markdown: "Lonjakan akun penyebar narasi koridor pesisir terjadi 4 jam sebelum blokade.",
+          markdown:
+            "Deteksi panas SWIR/TIR di Bukit 412 muncul 4 jam sebelum kontak sabotase pipa pesisir.",
           authorId: "mock-user",
           createdAt: at(4),
         }),
         create(NoteSchema, {
           id: "note-002",
           version: 1,
-          markdown: "Perangkat Relay-X1 menghubungkan kanal amplifikasi A dan B.",
+          markdown:
+            "Lonjakan sinyal Checkpost GSM CP-01 sinkron dengan perlambatan AIS MV Karang Jaya di muara.",
           authorId: "mock-user",
           createdAt: at(5),
         }),
@@ -583,15 +849,21 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
       userId: "mock-user",
       action,
       targetRefs: [],
-      purpose: "Pemantauan korelasi narasi, kejadian lapangan, dan citra satelit (dummy)",
+      purpose: "Analisis operasi geospasial multi-lapis dan kesiapan taktis (dummy)",
       resultCount: i + 1,
       occurredAt: at(10 + i),
       zone: Zone.ANALYSIS,
     }),
   );
 
-  // Coordinated activity bursts across pinned entities (13:00–15:00 UTC / 20:00–22:00 WIB).
-  const burstHours = [13, 14, 32, 33, 34, 35];
+  // Synchronized multi-sensor & tactical event bursts across pinned operational entities.
+  const burstHours = [12, 13, 32, 33, 34, 35];
+  const summaryByEntity: Record<string, string> = {
+    "ent-nar-001": "Peringatan fusi multi-sensor Sektor Pesisir Timur",
+    "ent-force-red-1": "Indikasi pergerakan kelompok infiltrasi di punggungan hutan",
+    "ent-sig-gsm-cp1": "Deteksi pancaran sinyal Checkpost GSM lintas perbatasan",
+    "ent-trk-ais-01": "Anomali manuver lambat AIS kapal di luar alur muara",
+  };
   const timelineEvents = pinnedIds.flatMap((entityId, entityIdx) =>
     burstHours.map((hour, n) =>
       create(TimelineEventSchema, {
@@ -600,8 +872,8 @@ export function buildFixtureDb(manifest: PersonaManifest): FixtureDb {
         kind: n % 2 === 0 ? TimelineEventKind.POST : TimelineEventKind.SHARE,
         occurredAt: at(hour + (n === 5 ? entityIdx : 0)),
         relatedEntityId: "ent-nar-001",
-        summary: `Aktivitas penyebaran narasi koridor pesisir #${n + 1} (dummy)`,
-        sources: [source("telegram", `tl-${entityId}-${n}`)],
+        summary: `${summaryByEntity[entityId] ?? "Deteksi sensor taktis"} #${n + 1} (dummy)`,
+        sources: [source("intel.fusion", `tl-${entityId}-${n}`)],
       }),
     ),
   );

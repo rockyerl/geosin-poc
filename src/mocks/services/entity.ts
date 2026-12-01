@@ -15,15 +15,7 @@ export function registerEntity(router: ConnectRouter, db: FixtureDb, gw: MockGat
         if (sent >= limit) return;
         if (allowedTypes && !allowedTypes.has(entity.type)) continue;
         if (query !== "") {
-          const haystacks = [
-            entity.displayName,
-            entity.id,
-            entity.attrs.analyst_label ?? "",
-            entity.attrs.handle ?? "",
-            entity.attrs.platform ?? "",
-            entity.attrs.topic_cluster ?? "",
-            entity.attrs.simhash64 ?? "",
-          ];
+          const haystacks = [entity.displayName, entity.id, ...Object.values(entity.attrs)];
           if (!haystacks.some((h) => h.toLowerCase().includes(query))) continue;
         }
         sent++;

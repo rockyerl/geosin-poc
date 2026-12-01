@@ -31,11 +31,11 @@ import {
 import { FIXTURE_BASE_MS, type FixtureDb } from "../fixtures/build";
 import type { MockGateway } from "../gateway";
 
-const CORRIDOR_BOUNDS = {
-  minLon: 107.78,
-  minLat: -6.34,
-  maxLon: 107.98,
-  maxLat: -6.18,
+export const THEATER_BOUNDS = {
+  minLon: 117.68,
+  minLat: 4.04,
+  maxLon: 117.94,
+  maxLat: 4.22,
 };
 
 const HOUR_MS = 3_600_000;
@@ -69,68 +69,68 @@ function inTimeWindow(
 export function buildCorridorChangeResponse(): DetectChangeResponse {
   return create(DetectChangeResponseSchema, {
     result: create(ChangeResultSchema, {
-      changeScore: 0.88,
+      changeScore: 0.91,
       confidence: create(ConfidenceSchema, {
-        score: 0.88,
+        score: 0.91,
         method: ConfidenceMethod.ML_MODEL,
-        modelVersion: "sat-change-unet-v2.1",
+        modelVersion: "geosint-multisensor-change-v2.4",
         signals: [
           create(SignalSchema, {
             kind: SignalKind.PLACE_MENTION,
-            weight: 0.88,
+            weight: 0.91,
             detail:
-              "Penurunan indeks vegetasi NDVI (-0.42) dan kenaikan NDBI (+0.37) pada sektor timur",
+              "Bukaan kanopi baru Bukit 412 (-0.46 NDVI), perluasan apron pantai timur (+0.39 NDBI), dan perubahan alur muara",
           }),
         ],
       }),
       polygons: [
         create(ChangePolygonSchema, {
           type: ChangeType.VEGETATION_LOSS,
-          areaM2: 148_500,
-          score: 0.91,
+          areaM2: 164_200,
+          score: 0.93,
           geometryGeojson: JSON.stringify({
             type: "Polygon",
             coordinates: [
               [
-                [107.924, -6.248],
-                [107.946, -6.251],
-                [107.944, -6.266],
-                [107.921, -6.263],
-                [107.924, -6.248],
+                [117.752, 4.184],
+                [117.773, 4.182],
+                [117.771, 4.169],
+                [117.75, 4.171],
+                [117.752, 4.184],
               ],
             ],
           }),
         }),
         create(ChangePolygonSchema, {
           type: ChangeType.BUILT_UP_GAIN,
-          areaM2: 92_300,
-          score: 0.87,
+          areaM2: 96_800,
+          score: 0.89,
           geometryGeojson: JSON.stringify({
             type: "Polygon",
             coordinates: [
               [
-                [107.896, -6.238],
-                [107.915, -6.239],
-                [107.914, -6.252],
-                [107.895, -6.251],
-                [107.896, -6.238],
+                [117.874, 4.122],
+                [117.893, 4.12],
+                [117.891, 4.106],
+                [117.872, 4.108],
+                [117.874, 4.122],
               ],
             ],
           }),
         }),
         create(ChangePolygonSchema, {
           type: ChangeType.WATER_CHANGE,
-          areaM2: 31_400,
-          score: 0.79,
+          areaM2: 38_500,
+          score: 0.82,
           geometryGeojson: JSON.stringify({
             type: "Polygon",
             coordinates: [
               [
-                [107.908, -6.229],
-                [107.925, -6.231],
-                [107.923, -6.239],
-                [107.906, -6.237],
-                [107.908, -6.229],
+                [117.884, 4.149],
+                [117.904, 4.147],
+                [117.902, 4.138],
+                [117.882, 4.14],
+                [117.884, 4.149],
               ],
             ],
           }),
@@ -143,36 +143,42 @@ export function buildCorridorChangeResponse(): DetectChangeResponse {
 const SCENES = [
   {
     id: "scene-2026-09-12",
-    sensor: "Sentinel-2B MSI",
-    iso: "2026-09-12T03:15:00Z",
-    cloudPct: 8.4,
+    sensor: "WorldView-3 / Sentinel-2 VHR Optik",
+    iso: "2026-09-12T02:45:00Z",
+    cloudPct: 7.2,
     isBefore: true,
+    tile: "/assets/satellite/before-true-color.svg",
   },
   {
-    id: "scene-2026-10-04",
-    sensor: "Landsat-9 OLI-2",
-    iso: "2026-10-04T03:02:00Z",
-    cloudPct: 11.2,
-    isBefore: true,
-  },
-  {
-    id: "scene-2026-10-22",
-    sensor: "Sentinel-2A MSI",
-    iso: "2026-10-22T03:15:00Z",
-    cloudPct: 6.1,
+    id: "scene-2026-10-08",
+    sensor: "Capella X-Band / Sentinel-1 SAR",
+    iso: "2026-10-08T14:20:00Z",
+    cloudPct: 0.0,
     isBefore: false,
+    tile: "/assets/satellite/sar-all-weather.svg",
+  },
+  {
+    id: "scene-2026-10-24",
+    sensor: "UAV Taktis EO/Ortofoto 4.5cm",
+    iso: "2026-10-24T01:30:00Z",
+    cloudPct: 3.5,
+    isBefore: false,
+    tile: "/assets/satellite/uav-orthophoto.svg",
   },
   {
     id: "scene-2026-11-02",
-    sensor: "Sentinel-2B MSI",
-    iso: "2026-11-02T03:15:00Z",
-    cloudPct: 4.3,
+    sensor: "Sentinel-2B MSI + SWIR/TIR",
+    iso: "2026-11-02T02:50:00Z",
+    cloudPct: 4.1,
     isBefore: false,
+    tile: "/assets/satellite/after-true-color.svg",
   },
 ] as const;
 
 function tilePathFor(sceneId: string, preset: BandPreset): string {
   const scene = SCENES.find((s) => s.id === sceneId) ?? SCENES[3];
+  if (scene.id === "scene-2026-10-08") return scene.tile;
+  if (scene.id === "scene-2026-10-24") return scene.tile;
   if (preset === BandPreset.NDVI) return "/assets/satellite/after-ndvi.svg";
   if (preset === BandPreset.NDBI) return "/assets/satellite/after-ndbi.svg";
   return scene.isBefore
@@ -210,11 +216,11 @@ export function registerGeo(router: ConnectRouter, db: FixtureDb, gw: MockGatewa
             type: "Polygon",
             coordinates: [
               [
-                [CORRIDOR_BOUNDS.minLon, CORRIDOR_BOUNDS.minLat],
-                [CORRIDOR_BOUNDS.maxLon, CORRIDOR_BOUNDS.minLat],
-                [CORRIDOR_BOUNDS.maxLon, CORRIDOR_BOUNDS.maxLat],
-                [CORRIDOR_BOUNDS.minLon, CORRIDOR_BOUNDS.maxLat],
-                [CORRIDOR_BOUNDS.minLon, CORRIDOR_BOUNDS.minLat],
+                [THEATER_BOUNDS.minLon, THEATER_BOUNDS.minLat],
+                [THEATER_BOUNDS.maxLon, THEATER_BOUNDS.minLat],
+                [THEATER_BOUNDS.maxLon, THEATER_BOUNDS.maxLat],
+                [THEATER_BOUNDS.minLon, THEATER_BOUNDS.maxLat],
+                [THEATER_BOUNDS.minLon, THEATER_BOUNDS.minLat],
               ],
             ],
           }),
@@ -223,7 +229,7 @@ export function registerGeo(router: ConnectRouter, db: FixtureDb, gw: MockGatewa
               bucket: "geosint-imagery-dummy",
               key: `${s.id}.tif`,
               sha256: "0".repeat(64),
-              sizeBytes: 52_428_800n,
+              sizeBytes: 67_108_864n,
               contentType: "image/tiff",
             }),
           ],
@@ -243,11 +249,11 @@ export function registerGeo(router: ConnectRouter, db: FixtureDb, gw: MockGatewa
       return {
         layer: create(RasterLayerSchema, {
           tileUrlTemplate: `${tilePathFor(req.sceneId, preset)}?scene=${req.sceneId}&preset=${preset}`,
-          bounds: create(BoundingBoxSchema, CORRIDOR_BOUNDS),
+          bounds: create(BoundingBoxSchema, THEATER_BOUNDS),
           minZoom: 6,
-          maxZoom: 14,
+          maxZoom: 16,
           attribution:
-            "Citra satelit sintetis © GEOSINT POC (dummy) · Basemap © OpenStreetMap contributors",
+            "Citra multi-sensor sintetis © GEOSINT COP (dummy) · Basemap © OpenStreetMap contributors",
         }),
       };
     },
@@ -268,21 +274,23 @@ export function registerGeo(router: ConnectRouter, db: FixtureDb, gw: MockGatewa
     getHeatmap(req) {
       gw.check(req.ctx, {}, db);
       const resolution = req.resolution >= 5 && req.resolution <= 8 ? req.resolution : 7;
-      // Scale counts when a time window narrows the active burst or when switching narratives.
-      const windowFactor = req.occurredAfter || req.occurredBefore ? 0.65 : 1;
-      const isSecondary = req.narrativeId === "ent-nar-002";
+      const windowFactor = req.occurredAfter || req.occurredBefore ? 0.62 : 1;
+      const isNorthernRidge = req.narrativeId === "ent-nar-002";
 
-      const hotspots = isSecondary
+      const hotspots = isNorthernRidge
         ? [
-            { lat: -6.256, lon: 107.934, baseCount: 38, confidence: 0.87 },
-            { lat: -6.245, lon: 107.905, baseCount: 19, confidence: 0.81 },
+            { lat: 4.178, lon: 117.762, baseCount: 52, confidence: 0.9 },
+            { lat: 4.176, lon: 117.792, baseCount: 34, confidence: 0.87 },
+            ...(req.includeLowConfidence
+              ? [{ lat: 4.174, lon: 117.724, baseCount: 14, confidence: 0.38 }]
+              : []),
           ]
         : [
-            { lat: -6.245, lon: 107.905, baseCount: 64, confidence: 0.91 },
-            { lat: -6.256, lon: 107.934, baseCount: 42, confidence: 0.86 },
-            { lat: -6.288, lon: 107.862, baseCount: 29, confidence: 0.83 },
+            { lat: 4.115, lon: 117.882, baseCount: 68, confidence: 0.93 },
+            { lat: 4.132, lon: 117.905, baseCount: 46, confidence: 0.88 },
+            { lat: 4.178, lon: 117.762, baseCount: 31, confidence: 0.85 },
             ...(req.includeLowConfidence
-              ? [{ lat: -6.221, lon: 107.815, baseCount: 11, confidence: 0.38 }]
+              ? [{ lat: 4.174, lon: 117.724, baseCount: 12, confidence: 0.38 }]
               : []),
           ];
 
@@ -314,9 +322,9 @@ export function registerGeo(router: ConnectRouter, db: FixtureDb, gw: MockGatewa
       return {
         cells,
         confidence: create(ConfidenceSchema, {
-          score: isSecondary ? 0.82 : 0.89,
+          score: isNorthernRidge ? 0.88 : 0.92,
           method: ConfidenceMethod.STATISTICAL,
-          modelVersion: "h3-aggregator-v1.2",
+          modelVersion: "h3-tactical-density-v2.0",
         }),
       };
     },
@@ -325,46 +333,41 @@ export function registerGeo(router: ConnectRouter, db: FixtureDb, gw: MockGatewa
       gw.check(req.ctx, {}, db);
       const rawClusters = [
         {
-          id: "cluster-dermaga-utara",
-          lat: -6.2455,
-          lon: 107.9045,
-          radiusKm: 2.1,
+          id: "cluster-pantai-timur",
+          lat: 4.12,
+          lon: 117.886,
+          radiusKm: 2.2,
           firstHour: 28,
           lastHour: 38,
-          members: [
-            "ent-persona-a-acct-telegram",
-            "ent-persona-a-acct-x",
-            "ent-persona-b-acct-telegram",
-            "ent-nar-001",
-          ],
-          score: 0.91,
+          members: ["ent-trk-ais-01", "ent-sig-bts-01", "ent-loc-obvit-bbm", "ent-event-1"],
+          score: 0.92,
         },
         {
-          id: "cluster-tambak-timur",
-          lat: -6.2565,
-          lon: 107.9335,
-          radiusKm: 1.6,
-          firstHour: 24,
-          lastHour: 35,
-          members: ["ent-persona-b-acct-telegram", "ent-persona-b-acct-x", "ent-nar-002"],
-          score: 0.84,
+          id: "cluster-bukit-utara",
+          lat: 4.176,
+          lon: 117.772,
+          radiusKm: 1.9,
+          firstHour: 26,
+          lastHour: 36,
+          members: ["ent-force-red-1", "ent-sig-gsm-cp1", "ent-img-sar-01", "ent-event-2"],
+          score: 0.89,
         },
         {
-          id: "cluster-simpang-pantura",
-          lat: -6.2875,
-          lon: 107.8625,
-          radiusKm: 1.8,
-          firstHour: 32,
+          id: "cluster-koridor-selatan",
+          lat: 4.092,
+          lon: 117.836,
+          radiusKm: 1.7,
+          firstHour: 30,
           lastHour: 42,
-          members: ["ent-persona-c-acct-telegram", "ent-persona-c-acct-x", "ent-persona-c-person"],
-          score: 0.82,
+          members: ["ent-loc-medevac", "ent-hum-idp-01", "ent-hum-clan-01"],
+          score: 0.86,
         },
       ];
 
       const clusters = rawClusters
         .filter((c) => {
           if (!inBounds(c.lat, c.lon, req.bbox)) return false;
-          if (req.narrativeId === "ent-nar-002" && c.id === "cluster-simpang-pantura") return false;
+          if (req.narrativeId === "ent-nar-002" && c.id === "cluster-koridor-selatan") return false;
           const startMs = FIXTURE_BASE_MS + c.firstHour * HOUR_MS;
           const endMs = FIXTURE_BASE_MS + c.lastHour * HOUR_MS;
           if (req.occurredAfter && endMs < timestampDate(req.occurredAfter).getTime()) return false;
@@ -388,7 +391,8 @@ export function registerGeo(router: ConnectRouter, db: FixtureDb, gw: MockGatewa
                 create(SignalSchema, {
                   kind: SignalKind.CO_ACTIVITY,
                   weight: c.score,
-                  detail: "Konsentrasi akun penyebar narasi dalam radius spasial-temporal rapat",
+                  detail:
+                    "Konsentrasi sinyal SIGINT, trek AIS, dan anomali sensor dalam radius taktis",
                 }),
               ],
             }),
@@ -401,19 +405,19 @@ export function registerGeo(router: ConnectRouter, db: FixtureDb, gw: MockGatewa
     correlateWithEvents(req) {
       gw.check(req.ctx, {}, db);
       const anchorId = req.anchor.value ?? "ent-nar-001";
-      const isEastNarrative = anchorId === "ent-nar-002";
+      const isNorthernRidge = anchorId === "ent-nar-002";
 
-      const ranked = isEastNarrative
+      const ranked = isNorthernRidge
         ? [
-            { eventId: "ent-event-2", lagSeconds: 7_200n, strength: 0.89, score: 0.88 },
-            { eventId: "ent-event-1", lagSeconds: 21_600n, strength: 0.72, score: 0.76 },
-            { eventId: "ent-event-4", lagSeconds: 28_800n, strength: 0.58, score: 0.65 },
+            { eventId: "ent-event-2", lagSeconds: 7_200n, strength: 0.94, score: 0.92 },
+            { eventId: "ent-event-3", lagSeconds: 14_400n, strength: 0.82, score: 0.85 },
+            { eventId: "ent-event-1", lagSeconds: 21_600n, strength: 0.78, score: 0.8 },
           ]
         : [
-            { eventId: "ent-event-1", lagSeconds: 14_400n, strength: 0.93, score: 0.91 },
-            { eventId: "ent-event-3", lagSeconds: 25_200n, strength: 0.81, score: 0.83 },
-            { eventId: "ent-event-2", lagSeconds: -10_800n, strength: 0.77, score: 0.79 },
-            { eventId: "ent-event-4", lagSeconds: 36_000n, strength: 0.64, score: 0.69 },
+            { eventId: "ent-event-1", lagSeconds: 14_400n, strength: 0.94, score: 0.92 },
+            { eventId: "ent-event-3", lagSeconds: 7_200n, strength: 0.87, score: 0.88 },
+            { eventId: "ent-event-2", lagSeconds: -14_400n, strength: 0.81, score: 0.84 },
+            { eventId: "ent-event-4", lagSeconds: 28_800n, strength: 0.66, score: 0.72 },
           ];
 
       const eventEntities = new Map(
@@ -436,12 +440,12 @@ export function registerGeo(router: ConnectRouter, db: FixtureDb, gw: MockGatewa
             confidence: create(ConfidenceSchema, {
               score: r.score,
               method: ConfidenceMethod.STATISTICAL,
-              modelVersion: "spatiotemporal-lag-v1.1",
+              modelVersion: "multisensor-spatiotemporal-v2.0",
               signals: [
                 create(SignalSchema, {
                   kind: SignalKind.TEMPORAL_SYNC,
                   weight: r.strength,
-                  detail: `Korelasi lonjakan narasi terhadap ${ent?.displayName ?? ev.title}`,
+                  detail: `Korelasi sensor taktis terhadap ${ent?.displayName ?? ev.title}`,
                 }),
               ],
             }),

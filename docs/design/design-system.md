@@ -54,7 +54,7 @@ Scale (px / weight): page title 20/600 · panel title 15/600 · body 14/400 · d
 | Platform | `dummy` / `dummy-foreground` / `dummy-border` · `indicator` / `indicator-foreground` |
 | Structure | `border` (decorative) · `input` (form borders, ≥ 3:1) |
 | Sidebar | `sidebar`, `sidebar-foreground`, `sidebar-primary`, `sidebar-accent`, `sidebar-border`, `sidebar-ring` |
-| Data | `entity-{person,account,device,location,event,media,narrative}` · `confidence-{low,medium,high}` · `heat-1…6` · `change-{vegetation-loss,built-up-gain,water}` · `chart-1…5` |
+| Data | `entity-{person,account,device,location,event,media,narrative}` · `confidence-{low,medium,high}` · `heat-1…6` · `change-{vegetation-loss,built-up-gain,water}` · `force-{blue,red}` · `terrain-{go,slow,nogo}` · `chart-1…5` |
 | Elevation | `shadow-elevation-1` (resting) · `-2` (hover, sticky) · `-3` (floating) |
 | Radius | `rounded-xs` · `-sm` (badges, inputs) · `-md` (buttons) · `-lg` (panels) · `-xl` (dialogs) |
 | Motion | `--duration-fast/base/slow`, `--ease-out-quart`, `--ease-in-out-cubic`; reduced motion respected globally |

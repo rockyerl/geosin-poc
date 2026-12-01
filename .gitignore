@@ -26,3 +26,5 @@ blob-report/
 *.tsbuildinfo
 # playwright-cli session output (page snapshots, console logs, screenshots)
 .playwright-cli/
+
+.vercel

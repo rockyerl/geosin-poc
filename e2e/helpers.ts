@@ -24,7 +24,7 @@ export function loadFlat(language: "id" | "en"): Record<string, string> {
 export const id = loadFlat("id");
 export const en = loadFlat("en");
 
-export const CASE_ONE_TITLE = "Operasi Koridor Pesisir Utara (dummy)";
+export const CASE_ONE_TITLE = "Operasi Gabungan Pesisir & Perbatasan Sebatik (dummy)";
 export const DEFAULT_PURPOSE = id["cases.purpose.default"] as string;
 
 // The four analytical GEOSINT views fed by RPCs.

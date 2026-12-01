@@ -1,13 +1,21 @@
-# Civil identity profiler and restricted records lookup
+# Civil identity & anonymous deep profiler
 
-Entity resolution merge/unmerge workflows driven by stylometry or face indicators, phone/vehicle civil record lookups (`RecordsService/LookupPhone`, `/LookupVehicle`), and manual entity label overrides are excluded from the satellite-led GEOSINT proof of concept.
+Entity resolution merge/unmerge workflows, civil subscriber/vehicle record lookups (`RecordsService/LookupPhone`, `/LookupVehicle`), and **anonymous deep profiling** (social-media `@handle` tracking, cross-platform account correlation, stylometry writing fingerprints, face biometrics, personal phone/EXIF device stalking, and 7×24 account posting-hour behavioral profiling) are excluded from this repository and separated into a dedicated profiling project.
 
 ## Why this is out of scope
 
-The proof-of-concept brief focuses strictly on satellite-backed geospatial intelligence and open-data big-data/AI correlation: mapping concentrations of accounts spreading a shared narrative in a geographic area, correlating those clusters with ground events, time windows, satellite imagery changes, and actor networks (benchmarked against Palantir Gotham, Maltego, IBM i2 Analyst's Notebook, QGIS + AI modules, and Google Earth Engine).
+This platform is a **tactical & strategic GEOSINT (Geospatial Intelligence) Common Operational Picture** built around seven core geospatial intelligence layers:
+1. Multi-sensor imagery & remote sensing (Optical VHR/multispectral, SAR, UAV orthophoto, SWIR/TIR thermal)
+2. Elevation & terrain analysis (DEM/DTM/DSM, contour/slope/aspect/hillshade, Viewshed/LOS, Cross-Country Mobility)
+3. Foundation geospatial vectors (admin/maritime/AOR/AOI boundaries, transport/bridges/airstrips/DZ, hydrography/fording sites, building footprints)
+4. National vital objects (`Obvitnas`), logistics/medevac, and government/border defense installations
+5. Tactical SIGINT & automated tracking feeds (BTS cell sectors & GSM checkposts, maritime AIS, aviation ADS-B, Blue Force & Red Force plotting)
+6. Human geography (ethno-linguistic/clan dynamics, historical conflict/incidents & smuggling routes, IDP camps & neutral/safe zones)
+7. Meteorology & oceanography (`METOC`: tactical wind/cloud/visibility/rain & tides/waves/currents/landing beach morphology)
 
-Civil identity de-anonymization and restricted subscriber/vehicle record lookups belong to a separate profiler workflow that is not part of this proof scope. Dropping them keeps the analyst interface focused on the four core analytical surfaces: Map + Satellite, Entity Search + Detail, Link Chart, and Timeline.
+De-anonymizing individual social-media personas belongs to a separate OSINT/HUMINT deep-profiling product. Keeping it out of `geosint-web` ensures clean operational focus across Map, Search, Link Chart, and Timeline.
 
 ## Prior requests
 
 - 002/02: "Resolve candidates, merge and unmerge, records lookups, rename"
+- 007/01: Remove anonymous account deep profiling (`personas`, `@handle` accounts, personal device EXIF, stylometry/face signals, 7×24 account posting-hour grid) in favor of the 7-layer GEOSINT tactical workstation.

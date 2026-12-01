@@ -7,7 +7,7 @@ import { FIXTURE_BASE_MS } from "@/mocks/fixtures/build";
 import { renderApp } from "@/test/render-app";
 import { MapView } from "./map-view";
 
-const CASE = { id: "case-001", title: "Operasi Koridor Pesisir Utara (dummy)" };
+const CASE = { id: "case-001", title: "Operasi Gabungan Pesisir & Perbatasan Sebatik (dummy)" };
 
 async function renderMap() {
   const user = userEvent.setup();
@@ -16,6 +16,10 @@ async function renderMap() {
       { path: "/cases/:caseId/map", element: <MapView /> },
       { path: "/cases/:caseId/graph", element: <p data-testid="route-graph">graph</p> },
       { path: "/cases/:caseId/timeline", element: <p data-testid="route-timeline">timeline</p> },
+      {
+        path: "/cases/:caseId/entity/:entityId",
+        element: <p data-testid="route-entity">entity</p>,
+      },
     ],
     path: "/cases/case-001/map",
     activeCase: CASE,
@@ -24,7 +28,7 @@ async function renderMap() {
   return { user, ...view };
 }
 
-describe("MapView (Specs 004/01 and 004/02)", () => {
+describe("MapView (Specs 004 & 007 — 7-Layer Tactical COP)", () => {
   beforeEach(() => {
     useSelectionBus.getState().reset();
   });
@@ -42,11 +46,18 @@ describe("MapView (Specs 004/01 and 004/02)", () => {
     expect(await screen.findByTestId("low-confidence-location")).toBeInTheDocument();
   });
 
-  it("TC-002 switches satellite scene dates, spectral presets (NDVI/NDBI), and Before/After swipe compare", async () => {
+  it("TC-702 switches Layer 1 sensor modes (Optical, SAR, UAV, SWIR/TIR), spectral presets, and Before/After swipe", async () => {
     const { user } = await renderMap();
 
     const satLayer = await screen.findByTestId("satellite-layer");
+    expect(satLayer).toHaveAttribute("data-sensor", "optical");
     expect(satLayer).toHaveAttribute("data-preset", "1");
+
+    await user.click(screen.getByRole("button", { name: id.map.sensors.sar }));
+    expect(await screen.findByTestId("satellite-layer")).toHaveAttribute("data-sensor", "sar");
+
+    await user.click(screen.getByRole("button", { name: id.map.sensors.thermal }));
+    expect(await screen.findByTestId("satellite-layer")).toHaveAttribute("data-sensor", "thermal");
 
     await user.click(screen.getByRole("button", { name: "NDVI" }));
     expect(await screen.findByTestId("satellite-layer")).toHaveAttribute("data-preset", "2");
@@ -59,7 +70,7 @@ describe("MapView (Specs 004/01 and 004/02)", () => {
     expect(await screen.findByTestId("swipe-divider")).toBeInTheDocument();
   });
 
-  it("TC-003 runs DetectChange via JobService and renders satellite land-change polygons", async () => {
+  it("TC-003 runs DetectChange via JobService and renders change & anomaly polygons", async () => {
     const { user } = await renderMap();
 
     expect(screen.queryAllByTestId("change-polygon")).toHaveLength(0);
@@ -70,7 +81,28 @@ describe("MapView (Specs 004/01 and 004/02)", () => {
     );
   });
 
-  it("TC-004 updates the H3 narrative concentration heatmap and legend when switching narratives", async () => {
+  it("TC-704 & TC-705 activates all 22 sub-layers across L1..L7, inspects BTS/BFT/Obvitnas features, and opens Terrain & METOC readiness", async () => {
+    const { user } = await renderMap();
+
+    await user.click(screen.getByRole("button", { name: id.map.presetAllLayers }));
+    expect(screen.getByTestId("active-sublayer-count")).toHaveTextContent("22/22");
+    expect(screen.getByTestId("dem-elevation-layer")).toBeInTheDocument();
+    expect(screen.getByTestId("viewshed-cone")).toBeInTheDocument();
+    expect(screen.getAllByTestId("bts-azimuth-cone").length).toBeGreaterThan(0);
+
+    // Click BTS-881 marker to open tactical attribute inspector.
+    await user.click(screen.getByTestId("tactical-pt-pt-bts-east"));
+    const inspector = await screen.findByTestId("tactical-feature-inspector");
+    expect(within(inspector).getByText(/LAC 402/)).toBeInTheDocument();
+
+    // Switch right dock to Terrain (LOS/CCM) & METOC panel.
+    await user.click(screen.getByRole("tab", { name: id.map.tabTerrainMetoc }));
+    const metocPanel = await screen.findByTestId("terrain-metoc-panel");
+    expect(within(metocPanel).getByText(/% LOS/)).toBeInTheDocument();
+    expect(within(metocPanel).getByText(id.map.metoc.panelTitle)).toBeInTheDocument();
+  });
+
+  it("TC-004 updates the H3 tactical threat heatmap when switching operational sectors", async () => {
     const { user } = await renderMap();
 
     await waitFor(() => expect(screen.getAllByTestId("h3-cell").length).toBeGreaterThan(0));
@@ -100,13 +132,13 @@ describe("MapView (Specs 004/01 and 004/02)", () => {
     );
   });
 
-  it("TC-006 ranks the planted corridor logistics blockade event in the top 3 correlations", async () => {
+  it("TC-006 ranks the planted coastal pipeline sabotage incident in the top 3 correlations", async () => {
     await renderMap();
 
     const panel = await screen.findByRole("complementary", { name: id.map.correlationAria });
     await waitFor(() =>
       expect(
-        within(panel).getByText(/#1 · Blokade Akses Logistik Dermaga Utara \(dummy\)/),
+        within(panel).getByText(/#1 · Kontak Taktis & Sabotase Pipa BBM Pantai Timur \(dummy\)/),
       ).toBeInTheDocument(),
     );
   });

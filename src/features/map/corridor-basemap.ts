@@ -1,5 +1,5 @@
-// Self-hosted geographic bounds and vector features for the Northern Coastal Corridor
-// (Subang–Patimban, West Java, Indonesia — WGS84 decimal degrees).
+// Self-hosted geographic bounds and vector landmass for the Combined Coastal–Hilly–Border Sector
+// (Sebatik Bay – Northern Border Theater, WGS84 decimal degrees).
 export interface CorridorBounds {
   minLon: number;
   maxLon: number;
@@ -8,14 +8,14 @@ export interface CorridorBounds {
 }
 
 export const DEFAULT_VIEW_BOUNDS: CorridorBounds = {
-  minLon: 107.79,
-  maxLon: 107.97,
-  minLat: -6.32,
-  maxLat: -6.2,
+  minLon: 117.68,
+  maxLon: 117.94,
+  minLat: 4.04,
+  maxLat: 4.22,
 };
 
-export const VIEWBOX_WIDTH = 780;
-export const VIEWBOX_HEIGHT = 700;
+export const VIEWBOX_WIDTH = 820;
+export const VIEWBOX_HEIGHT = 680;
 
 export function projectPoint(
   lat: number,
@@ -49,38 +49,33 @@ export function polygonToSvgPoints(
     .join(" ");
 }
 
-// Simplified self-hosted OSM-derived coastline, river estuary, and arterial roads for the corridor.
+// Western & central landmass bounded on the east by Sebatik Bay / Celebes Sea coastal waters.
 export const COASTLINE_LAND_RING: readonly (readonly [number, number])[] = [
-  [107.79, -6.238],
-  [107.835, -6.234],
-  [107.878, -6.241],
-  [107.896, -6.237],
-  [107.916, -6.239],
-  [107.942, -6.249],
-  [107.97, -6.254],
-  [107.97, -6.32],
-  [107.79, -6.32],
+  [117.68, 4.22],
+  [117.872, 4.22],
+  [117.868, 4.198],
+  [117.882, 4.165],
+  [117.896, 4.138],
+  [117.892, 4.108],
+  [117.878, 4.075],
+  [117.855, 4.04],
+  [117.68, 4.04],
 ];
 
-export const PANTURA_HIGHWAY: readonly (readonly [number, number])[] = [
-  [107.79, -6.298],
-  [107.835, -6.292],
-  [107.862, -6.288],
-  [107.905, -6.289],
-  [107.948, -6.295],
-  [107.97, -6.299],
+// Hypsometric DEM elevation tint bands (Layer 2a: highland > 200 m & peak > 350 m).
+export const DEM_HIGHLAND_RING: readonly (readonly [number, number])[] = [
+  [117.68, 4.22],
+  [117.822, 4.22],
+  [117.812, 4.172],
+  [117.785, 4.135],
+  [117.732, 4.118],
+  [117.68, 4.115],
 ];
 
-export const PORT_ACCESS_CORRIDOR: readonly (readonly [number, number])[] = [
-  [107.862, -6.288],
-  [107.882, -6.271],
-  [107.898, -6.256],
-  [107.905, -6.245],
-];
-
-export const CIPUNAGARA_ESTUARY: readonly (readonly [number, number])[] = [
-  [107.952, -6.32],
-  [107.946, -6.292],
-  [107.949, -6.27],
-  [107.944, -6.25],
+export const DEM_PEAK_RING: readonly (readonly [number, number])[] = [
+  [117.702, 4.162],
+  [117.768, 4.16],
+  [117.778, 4.192],
+  [117.756, 4.212],
+  [117.705, 4.208],
 ];

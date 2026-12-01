@@ -58,9 +58,9 @@ export function GraphView() {
   const [highlightedRelIds, setHighlightedRelIds] = useState<Set<string>>(new Set());
   const [coActivityBanner, setCoActivityBanner] = useState(false);
 
-  const [pathFromId, setPathFromId] = useState("ent-persona-a-acct-telegram");
+  const [pathFromId, setPathFromId] = useState("ent-force-red-1");
   const [pathToId, setPathToId] = useState("ent-event-1");
-  const [layoutName, setLayoutName] = useState("Formasi Koridor Utama");
+  const [layoutName, setLayoutName] = useState("Formasi Jejaring Sebatik");
   const [perfFps, setPerfFps] = useState<number | null>(null);
 
   const caseQuery = useQuery(CaseService.method.getCase, {});

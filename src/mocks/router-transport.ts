@@ -1,8 +1,6 @@
 import { createRouterTransport, type Interceptor, type Transport } from "@connectrpc/connect";
 import type { AuthSession } from "@/lib/auth/types";
 import { buildFixtureDb } from "./fixtures/build";
-import { parsePersonaManifest } from "./fixtures/personas";
-import manifestJson from "./fixtures/personas.json";
 import { createMockGateway } from "./gateway";
 import { registerAudit } from "./services/audit";
 import { registerCase } from "./services/case";
@@ -19,7 +17,7 @@ export function createMockTransport(
   interceptors: Interceptor[],
   getSession: () => AuthSession | null,
 ): Transport {
-  const db = buildFixtureDb(parsePersonaManifest(manifestJson));
+  const db = buildFixtureDb();
   const gw = createMockGateway(getSession);
 
   return createRouterTransport(

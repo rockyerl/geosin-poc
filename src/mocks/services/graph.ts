@@ -1,5 +1,5 @@
 import { Code, type ConnectRouter } from "@connectrpc/connect";
-import { EntityType, type Relationship, RelationshipType } from "@/gen/geosint/entity/v1/entity_pb";
+import { type Relationship, RelationshipType } from "@/gen/geosint/entity/v1/entity_pb";
 import { GraphService } from "@/gen/geosint/graph/v1/graph_pb";
 import type { FixtureDb } from "../fixtures/build";
 import type { MockGateway } from "../gateway";
@@ -71,37 +71,26 @@ export function registerGraph(router: ConnectRouter, db: FixtureDb, gw: MockGate
         );
       }
 
-      const sharers = new Set<string>();
+      const correlatedIds = new Set<string>(anchorEntityIds);
       const relationships: Relationship[] = [];
       for (const rel of db.relationships) {
+        const isMultiSensorRel =
+          rel.type === RelationshipType.CO_ACTIVE_WITH ||
+          rel.type === RelationshipType.SHARES_CONTENT ||
+          rel.type === RelationshipType.USES_DEVICE;
         if (
-          rel.type === RelationshipType.SHARES_CONTENT &&
-          (anchorEntityIds.has(rel.toId) || anchorEntityIds.has(rel.fromId))
+          isMultiSensorRel &&
+          (anchorEntityIds.has(rel.toId) ||
+            anchorEntityIds.has(rel.fromId) ||
+            rel.type === RelationshipType.CO_ACTIVE_WITH)
         ) {
-          sharers.add(rel.fromId);
-          sharers.add(rel.toId);
+          correlatedIds.add(rel.fromId);
+          correlatedIds.add(rel.toId);
           relationships.push(rel);
         }
       }
 
-      for (const rel of db.relationships) {
-        if (
-          rel.type === RelationshipType.CO_ACTIVE_WITH &&
-          sharers.has(rel.fromId) &&
-          sharers.has(rel.toId)
-        ) {
-          relationships.push(rel);
-        }
-      }
-
-      const entities = db.entities.filter(
-        (e) =>
-          sharers.has(e.id) &&
-          (e.type === EntityType.ACCOUNT ||
-            e.type === EntityType.NARRATIVE ||
-            e.type === EntityType.MEDIA),
-      );
-
+      const entities = db.entities.filter((e) => correlatedIds.has(e.id));
       return { network: { entities, relationships, truncated: false } };
     },
 

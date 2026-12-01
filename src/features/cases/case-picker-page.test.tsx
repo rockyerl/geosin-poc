@@ -9,9 +9,9 @@ import id from "@/locales/id/common.json";
 import { renderApp } from "@/test/render-app";
 import { CasePickerPage } from "./case-picker-page";
 
-const CASE_ONE = "Operasi Koridor Pesisir Utara (dummy)";
-const CASE_TWO = "Pemantauan Alur Logistik Kepulauan Timur (dummy)";
-const CLOSED_CASE = "Arsip Pemantauan 2025 (dummy)";
+const CASE_ONE = "Operasi Gabungan Pesisir & Perbatasan Sebatik (dummy)";
+const CASE_TWO = "Pemantauan Alur Maritim Selat Makassar (dummy)";
+const CLOSED_CASE = "Arsip Latihan Gabungan 2025 (dummy)";
 
 const ROUTES = [
   { path: "/cases", element: <CasePickerPage /> },

@@ -5,7 +5,7 @@ import { usePreferences } from "@/lib/preferences";
 import id from "@/locales/id/common.json";
 import { renderApp, shellRoutes } from "@/test/render-app";
 
-const CASE = { id: "case-001", title: "Operasi Koridor Pesisir Utara (dummy)" };
+const CASE = { id: "case-001", title: "Operasi Gabungan Pesisir & Perbatasan Sebatik (dummy)" };
 const OPEN_KEYS = "{Control>}k{/Control}";
 
 async function renderShell(roles: Parameters<typeof renderApp>[0]["roles"] = ["analyst"]) {

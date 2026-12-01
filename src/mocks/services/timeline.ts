@@ -41,7 +41,7 @@ export function registerTimeline(router: ConnectRouter, db: FixtureDb, gw: MockG
 
       const activeEntitiesByBucket = new Map<number, Set<string>>();
 
-      const activities = req.entityIds.map((entityId, entityOffset) => {
+      const activities = req.entityIds.map((entityId) => {
         const entityEvents = events.filter((ev) => ev.entityId === entityId);
         const countsByStart = new Map<number, number>();
         const histogram = Array.from({ length: 168 }, () => 0);
@@ -56,19 +56,10 @@ export function registerTimeline(router: ConnectRouter, db: FixtureDb, gw: MockG
           activeEntitiesByBucket.set(bucketStart, activeSet);
 
           const dt = new Date(ms);
-          // Monday = 0 .. Sunday = 6 in UTC (timeline.proto EntityActivity.hour_of_week_histogram).
           const dow = (dt.getUTCDay() + 6) % 7;
           const hour = dt.getUTCHours();
           const slot = dow * 24 + hour;
-          histogram[slot] = (histogram[slot] ?? 0) + 2;
-        }
-
-        // Seed deterministic weekly rhythm slots in UTC (13:00–14:00 UTC = 20:00–21:00 WIB)
-        // even for entities without explicit TimelineEvent rows so every entity shows a clear pattern.
-        for (let dow = 0; dow < 7; dow++) {
-          const baseHour = (13 + (entityOffset % 2)) % 24;
-          const slot = dow * 24 + baseHour;
-          histogram[slot] = (histogram[slot] ?? 0) + 3;
+          histogram[slot] = (histogram[slot] ?? 0) + 1;
         }
 
         const buckets = [...countsByStart.entries()]

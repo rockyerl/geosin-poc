@@ -8,7 +8,7 @@ import id from "@/locales/id/common.json";
 import { renderApp } from "@/test/render-app";
 import { GraphView } from "./graph-view";
 
-const CASE = { id: "case-001", title: "Operasi Koridor Pesisir Utara (dummy)" };
+const CASE = { id: "case-001", title: "Operasi Gabungan Pesisir & Perbatasan Sebatik (dummy)" };
 
 async function renderGraph() {
   const user = userEvent.setup();
@@ -21,23 +21,23 @@ async function renderGraph() {
   return { user, ...view };
 }
 
-describe("GraphView (Specs 003/01 and 003/02)", () => {
+describe("GraphView (Tactical & Multi-Sensor Link Chart)", () => {
   beforeEach(() => {
     useSelectionBus.getState().reset();
   });
 
-  it("TC-001 expands a node on double-click incrementally without resetting existing node positions", async () => {
+  it("TC-001 expands a tactical node on double-click incrementally without resetting existing node positions", async () => {
     await renderGraph();
 
     const narNode = await screen.findByTestId("graph-node-ent-nar-001");
     const initialX = narNode.getAttribute("data-x");
     const initialY = narNode.getAttribute("data-y");
 
-    const acctNode = await screen.findByTestId("graph-node-ent-persona-c-acct-telegram");
-    fireEvent.doubleClick(acctNode);
+    const clanNode = await screen.findByTestId("graph-node-ent-hum-clan-01");
+    fireEvent.doubleClick(clanNode);
 
     await waitFor(() =>
-      expect(screen.getByTestId("graph-node-ent-persona-c-person")).toBeInTheDocument(),
+      expect(screen.getByTestId("graph-node-ent-hum-idp-01")).toBeInTheDocument(),
     );
     expect(screen.getByTestId("graph-node-ent-nar-001")).toHaveAttribute("data-x", initialX!);
     expect(screen.getByTestId("graph-node-ent-nar-001")).toHaveAttribute("data-y", initialY!);
@@ -62,7 +62,7 @@ describe("GraphView (Specs 003/01 and 003/02)", () => {
     expect(await screen.findByTestId("graph-truncated-banner")).toBeInTheDocument();
   });
 
-  it("TC-003 highlights the shortest path between an account and the correlated corridor event", async () => {
+  it("TC-003 highlights the shortest path between the Red Force cell and the coastal sabotage incident", async () => {
     const { user } = await renderGraph();
     await screen.findByTestId("graph-node-ent-nar-001");
 
@@ -78,7 +78,7 @@ describe("GraphView (Specs 003/01 and 003/02)", () => {
     await screen.findByTestId("graph-node-ent-nar-001");
 
     await user.click(screen.getByRole("button", { name: id.graph.saveLayout }));
-    const savedBtn = await screen.findByRole("button", { name: "Formasi Koridor Utama" });
+    const savedBtn = await screen.findByRole("button", { name: "Formasi Jejaring Sebatik" });
     expect(savedBtn).toBeInTheDocument();
 
     await user.click(savedBtn);
@@ -97,9 +97,9 @@ describe("GraphView (Specs 003/01 and 003/02)", () => {
   it("TC-006 syncs node selection to the cross-view selection bus", async () => {
     const { user } = await renderGraph();
 
-    const node = await screen.findByTestId("graph-node-ent-persona-a-acct-telegram");
+    const node = await screen.findByTestId("graph-node-ent-force-red-1");
     await user.click(node);
 
-    expect(useSelectionBus.getState().selectedEntityIds).toEqual(["ent-persona-a-acct-telegram"]);
+    expect(useSelectionBus.getState().selectedEntityIds).toEqual(["ent-force-red-1"]);
   });
 });

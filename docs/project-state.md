@@ -1,16 +1,16 @@
 # Project State: geosint-web
 
-> Last updated: 2026-11-28 · Phase: **Satellite-led GEOSINT POC build** · Status: **All 7 POC issues verified in mock mode (lint, typecheck, 223 unit tests, 30 E2E tests green)**
+> Last updated: 2026-12-01 · Phase: **7-Layer Tactical GEOSINT COP** · Status: **Spec 007/01 verified in mock mode (lint, typecheck, 225 unit tests, 30 E2E tests green; anonymous deep profiling removed)**
 
 ## 1. Product context
-The **GEOSINT** analyst platform (on-prem, air-gapped analysis zone) focused on big-data and AI geospatial correlation over satellite imagery. Benchmarked against **Palantir Gotham, Maltego, IBM i2 Analyst's Notebook, QGIS + AI modules, and Google Earth Engine**, **this UI is what the client judges**. It maps concentrations of accounts spreading shared narratives in specific regions and correlates them with ground events, time windows, satellite change detection, and actor networks.
+The **GEOSINT** analyst platform (on-prem, air-gapped analysis zone) focused on multi-layer tactical and strategic geospatial intelligence (`COP`) over a combined coastal–hilly–border operational theater. Benchmarked against **Palantir Gotham, Maltego, IBM i2 Analyst's Notebook, QGIS + AI modules, and Google Earth Engine**, **this UI is what the client judges**. Anonymous social-media deep profiling belongs to a separate project ([out-of-scope](out-of-scope/civil-identity-profiler.md)).
 
 ## 2. This repo's role
-`geosint-web` is the **analyst interface** in the analysis zone:
-- Map with offline Indonesia basemap, satellite layer + spectral presets, swipe compare, AI change detection, H3 narrative heatmaps, activity clusters, event correlation, and AOI filtering
-- Entity search and detail (`Narrative`, `Event`, `Location`, `Account`, `Person`, `Media`, `Device`), with confidence, provenance and dummy badges
-- Timeline linked to the map and graph (activity lanes, 7×24 WIB/WITA/WIT grid, multi-account overlap, time brushing)
-- Link chart (i2/Maltego/Gotham-style) for actor/narrative networks, co-activity, and shortest paths
+`geosint-web` is the **analyst interface** in the analysis zone covering **7 GEOSINT Layer Groups (`1a–7b`)**:
+- **7-Layer Map COP:** (1) Optical VHR/Multispectral, All-Weather SAR, Tactical UAV Orthophoto & SWIR/TIR Thermal + AI change detection; (2) DEM elevation, contours/slope, interactive **Viewshed/LOS** & **Cross-Country Mobility (CCM)**; (3) Borders/AOR/AOI, roads/trails/load-rated bridges/airstrip/DZ, rivers/fording sites, settlements; (4) `Obvitnas`, logistics/Medevac HLZ, `Pos Pamtas`/command; (5) BTS azimuth cones & GSM checkposts, AIS/ADS-B tracks, BFT & Red Force plotting; (6) Clan/demographics, conflict incidents, smuggling routes, IDP & safe zones; (7) Tactical meteorology & oceanography/landing beach (`METOC`)
+- **Tactical Object Search & Detail:** streaming search across sectors, imagery products, vital infrastructure, SIGINT/AIS/ADS-B sensors, tactical units, socio-geography, and incidents with confidence, SHA-256 provenance, and DUMMY badges
+- **Timeline & 48h METOC Matrix:** multi-sensor detection lanes, simultaneous overlap highlights, `< 300 ms` time brushing, and a 48-hour METOC weather/tidal readiness matrix (`UTC/WIB/WITA/WIT`)
+- **Tactical Link Chart:** multi-hop network analysis across field units, SIGINT/AIS detections, smuggling corridors, clan ties, and vital assets
 
 It talks **only to the core gateway** (Connect) and runs fully offline against a **typed mock API generated from the contracts**. Civil profiler records lookups (`002/02`) and administrative case governance/audit/export screens (`006/01`, `006/02`) are `wontfix` for this POC ([out-of-scope](out-of-scope/)).
 

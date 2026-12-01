@@ -26,7 +26,10 @@ function Actions() {
 }
 
 const ROUTES = [{ path: "*", element: <Actions /> }];
-const OPEN_CASE = { id: "case-001", title: "Operasi Koridor Pesisir Utara (dummy)" };
+const OPEN_CASE = {
+  id: "case-001",
+  title: "Operasi Gabungan Pesisir & Perbatasan Sebatik (dummy)",
+};
 const CACHE_KEY = ["entity", "search-probe"];
 
 async function setup() {

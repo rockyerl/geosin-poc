@@ -4,10 +4,9 @@ import { type Confidence, SignalKind } from "@/gen/geosint/common/v1/common_pb";
 import { cn } from "@/lib/utils";
 
 const INDICATOR_KINDS = new Set<SignalKind>([
-  SignalKind.STYLOMETRY,
-  SignalKind.FACE,
   SignalKind.CO_ACTIVITY,
   SignalKind.TEMPORAL_SYNC,
+  SignalKind.NARRATIVE_OVERLAP,
 ]);
 
 export function hasIndicatorSignal(confidence?: Confidence): boolean {
@@ -15,7 +14,7 @@ export function hasIndicatorSignal(confidence?: Confidence): boolean {
   return confidence.signals.some((s) => INDICATOR_KINDS.has(s.kind));
 }
 
-// Labels non-proof algorithmic inferences such as stylometry, face or co-activity (CLAUDE.md §3 rule 5).
+// Labels non-proof algorithmic multi-sensor & temporal inferences.
 export function IndicatorLabel({ className }: { className?: string }) {
   const { t } = useTranslation();
 

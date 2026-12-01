@@ -22,10 +22,21 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { useCaseSession } from "@/lib/case-session";
 import { useSelectionBus } from "@/lib/selection-bus";
 import {
+  buildMetocWindowSeries,
+  computeMobilitySummaries,
+  computeViewshed,
+  DEFAULT_ACTIVE_SUB_LAYERS,
+  type ImagerySensorMode,
+  OBSERVER_POSTS,
+  type SubLayerId,
+  type VehicleMobilityMode,
+} from "@/lib/tactical-layers";
+import {
   createTileTransformRequest,
   ensurePmtilesProtocol,
   fetchAuthenticatedTile,
 } from "@/lib/tiles";
+import type { TacticalPointFeature } from "@/mocks/fixtures/tactical-data";
 import { type AoiBox, MapCanvas } from "./map-canvas";
 import { MapControlsDock } from "./map-controls-dock";
 import { MapCorrelationPanel } from "./map-correlation-panel";
@@ -43,6 +54,10 @@ export function MapView() {
   const setTimeRange = useSelectionBus((s) => s.setTimeRange);
   const selectEntities = useSelectionBus((s) => s.selectEntities);
 
+  const [activeSubLayers, setActiveSubLayers] = useState<Set<SubLayerId>>(
+    () => new Set(DEFAULT_ACTIVE_SUB_LAYERS),
+  );
+  const [sensorMode, setSensorMode] = useState<ImagerySensorMode>("optical");
   const [showSatellite, setShowSatellite] = useState(true);
   const [selectedSceneIndex, setSelectedSceneIndex] = useState(3);
   const [bandPreset, setBandPreset] = useState<BandPreset>(BandPreset.TRUE_COLOR);
@@ -50,14 +65,17 @@ export function MapView() {
   const [compareMode, setCompareMode] = useState(false);
   const [swipePercent, setSwipePercent] = useState(50);
 
+  const [observerId, setObserverId] = useState<string>(OBSERVER_POSTS[0]?.id ?? "op-bukit-412");
+  const [viewshedRangeKm, setViewshedRangeKm] = useState<number>(8);
+  const [mobilityMode, setMobilityMode] = useState<VehicleMobilityMode>("wheeled4x4");
+  const [selectedFeature, setSelectedFeature] = useState<TacticalPointFeature | null>(null);
+
   const [showHeatmap, setShowHeatmap] = useState(true);
   const [showClusters, setShowClusters] = useState(true);
   const [showEvents, setShowEvents] = useState(true);
   const [includeLowConfidence, setIncludeLowConfidence] = useState(false);
 
-  const [selectedClusterId, setSelectedClusterId] = useState<string | null>(
-    "cluster-dermaga-utara",
-  );
+  const [selectedClusterId, setSelectedClusterId] = useState<string | null>("cluster-pantai-timur");
   const [highlightedEventId, setHighlightedEventId] = useState<string | null>("ent-event-1");
 
   const [detectingChange, setDetectingChange] = useState(false);
@@ -69,12 +87,10 @@ export function MapView() {
   const [aoi, setAoi] = useState<AoiBox | null>(null);
   const [allEntities, setAllEntities] = useState<Entity[]>([]);
 
-  // Register self-hosted PMTiles protocol once on mount.
   useEffect(() => {
     ensurePmtilesProtocol();
   }, []);
 
-  // Load scenario entities (narratives + locations + names for cluster inspector).
   useEffect(() => {
     let cancelled = false;
     const abort = new AbortController();
@@ -91,7 +107,7 @@ export function MapView() {
         }
         if (!cancelled) setAllEntities(items);
       } catch {
-        // Handled by primary RPC queries below.
+        // Primary RPC queries handle transport errors.
       }
     };
     void load();
@@ -100,6 +116,37 @@ export function MapView() {
       abort.abort();
     };
   }, [transport]);
+
+  const handleSensorModeChange = (mode: ImagerySensorMode) => {
+    setSensorMode(mode);
+    setShowSatellite(true);
+    const mapSub: Record<ImagerySensorMode, SubLayerId> = {
+      optical: "1a",
+      sar: "1b",
+      uav: "1c",
+      thermal: "1d",
+    };
+    setActiveSubLayers((prev) => {
+      const next = new Set(prev);
+      next.add(mapSub[mode]);
+      return next;
+    });
+  };
+
+  const toggleSubLayer = (id: SubLayerId, checked: boolean) => {
+    setActiveSubLayers((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+    if (checked) {
+      if (id === "1b") setSensorMode("sar");
+      else if (id === "1c") setSensorMode("uav");
+      else if (id === "1d") setSensorMode("thermal");
+      else if (id === "1a") setSensorMode("optical");
+    }
+  };
 
   const narratives = useMemo(
     () => allEntities.filter((e) => e.type === EntityType.NARRATIVE),
@@ -132,7 +179,6 @@ export function MapView() {
     preset: BandPreset.TRUE_COLOR,
   });
 
-  // Authenticated tile fetch check (attaches JWT + X-Geosint-Case via transformRequest, FR-010).
   const afterTileUrl =
     afterLayerQuery.data?.layer?.tileUrlTemplate ?? "/assets/satellite/after-true-color.svg";
   const beforeTileUrl =
@@ -179,6 +225,29 @@ export function MapView() {
     topK: 5,
   });
 
+  const activeObserver = useMemo(
+    () =>
+      OBSERVER_POSTS.find((o) => o.id === observerId) ?? {
+        id: "op-bukit-412",
+        code: "OP-412",
+        nameKey: "map.terrain.opBukit412" as const,
+        lat: 4.186,
+        lon: 117.752,
+        groundElevM: 412,
+        defaultTowerM: 12,
+      },
+    [observerId],
+  );
+  const viewshed = useMemo(
+    () => computeViewshed(activeObserver, activeObserver.defaultTowerM, viewshedRangeKm),
+    [activeObserver, viewshedRangeKm],
+  );
+  const mobilitySummaries = useMemo(() => computeMobilitySummaries(mobilityMode), [mobilityMode]);
+  const currentMetoc = useMemo(() => {
+    const series = buildMetocWindowSeries("WITA");
+    return series[11] ?? series[0];
+  }, []);
+
   const runDetectChange = async () => {
     setActionError(null);
     setDetectingChange(true);
@@ -220,7 +289,7 @@ export function MapView() {
     const geojson = JSON.stringify(
       {
         type: "Feature",
-        properties: { narrativeId: activeNarrativeId, caseId },
+        properties: { sectorId: activeNarrativeId, caseId },
         geometry: {
           type: "Polygon",
           coordinates: [
@@ -336,6 +405,11 @@ export function MapView() {
             narratives={narratives}
             selectedNarrativeId={activeNarrativeId}
             onNarrativeChange={(id) => setBusNarrative(id)}
+            activeSubLayers={activeSubLayers}
+            onToggleSubLayer={toggleSubLayer}
+            onSetAllSubLayers={(ids) => setActiveSubLayers(new Set(ids))}
+            sensorMode={sensorMode}
+            onSensorModeChange={handleSensorModeChange}
             scenes={scenes}
             selectedSceneIndex={safeSceneIdx}
             onSceneIndexChange={setSelectedSceneIndex}
@@ -351,6 +425,12 @@ export function MapView() {
             changeProgress={changeProgress}
             changeCount={changePolygons.length}
             onRunDetectChange={() => void runDetectChange()}
+            observerId={observerId}
+            onObserverChange={setObserverId}
+            viewshedRangeKm={viewshedRangeKm}
+            onViewshedRangeChange={setViewshedRangeKm}
+            mobilityMode={mobilityMode}
+            onMobilityModeChange={setMobilityMode}
             showHeatmap={showHeatmap}
             onToggleHeatmap={setShowHeatmap}
             heatmapTotal={heatmapTotal}
@@ -365,10 +445,10 @@ export function MapView() {
             onToggleDrawAoi={() => setDrawingAoi((d) => !d)}
             onApplyCorridorAoiPreset={() => {
               setAoi({
-                minLon: 107.885,
-                maxLon: 107.95,
-                minLat: -6.27,
-                maxLat: -6.23,
+                minLon: 117.865,
+                maxLon: 117.92,
+                minLat: 4.09,
+                maxLat: 4.145,
               });
               setDrawingAoi(false);
             }}
@@ -382,6 +462,8 @@ export function MapView() {
 
         <div className="min-h-96 lg:col-span-6">
           <MapCanvas
+            activeSubLayers={activeSubLayers}
+            sensorMode={sensorMode}
             showSatellite={showSatellite}
             afterTileUrl={afterTileUrl}
             beforeTileUrl={beforeTileUrl}
@@ -390,6 +472,7 @@ export function MapView() {
             compareMode={compareMode}
             swipePercent={swipePercent}
             onSwipeChange={setSwipePercent}
+            viewshed={viewshed}
             showHeatmap={showHeatmap}
             heatmapCells={heatmapCells}
             showClusters={showClusters}
@@ -408,6 +491,11 @@ export function MapView() {
               selectEntities([entityId]);
               if (caseId) void navigate(`/cases/${caseId}/entity/${entityId}`);
             }}
+            selectedFeatureId={selectedFeature?.id ?? null}
+            onSelectTacticalPoint={(feat) => {
+              setSelectedFeature(feat);
+              if (feat.entityId) selectEntities([feat.entityId]);
+            }}
             changePolygons={changePolygons}
             drawingAoi={drawingAoi}
             aoi={aoi}
@@ -419,14 +507,20 @@ export function MapView() {
         </div>
 
         <div className="min-h-0 lg:col-span-3">
-          <MapCorrelationPanel
-            correlations={correlationQuery.data?.correlations ?? []}
-            eventsById={eventsById}
-            highlightedEventId={highlightedEventId}
-            onHighlightEvent={setHighlightedEventId}
-            selectedCluster={selectedCluster}
-            entityNamesById={entityNamesById}
-          />
+          {currentMetoc ? (
+            <MapCorrelationPanel
+              correlations={correlationQuery.data?.correlations ?? []}
+              eventsById={eventsById}
+              highlightedEventId={highlightedEventId}
+              onHighlightEvent={setHighlightedEventId}
+              selectedCluster={selectedCluster}
+              entityNamesById={entityNamesById}
+              selectedFeature={selectedFeature}
+              viewshed={viewshed}
+              mobilitySummaries={mobilitySummaries}
+              currentMetoc={currentMetoc}
+            />
+          ) : null}
         </div>
       </div>
     </div>

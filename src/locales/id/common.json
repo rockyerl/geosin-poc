@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "GEOSINT",
-    "tagline": "Workstation analisis geospasial dan korelasi sumber terbuka"
+    "tagline": "Workstation intelijen geospasial dan gambaran operasi gabungan"
   },
   "preferences": {
     "title": "Preferensi tampilan",
@@ -44,7 +44,7 @@
     "changePurpose": "Ubah tujuan",
     "switchCase": "Ganti kasus",
     "logout": "Keluar",
-    "userMenu": "Akun dan preferensi"
+    "userMenu": "Preferensi sesi"
   },
   "palette": {
     "open": "Perintah",
@@ -81,7 +81,7 @@
     "empty": "Anda belum menjadi anggota kasus apa pun. Buat kasus untuk mulai.",
     "purpose": {
       "label": "Tujuan",
-      "default": "Pemantauan korelasi narasi, kejadian lapangan, dan citra satelit (dummy)",
+      "default": "Analisis operasi geospasial 7 lapis, medan taktis, dan kesiapan METOC (dummy)",
       "hint": "Alasan Anda membuka kasus ini. Disimpan di log audit.",
       "count": "{{count}}/{{max}}"
     },
@@ -103,47 +103,47 @@
     "empty": "Belum ada data untuk kasus ini.",
     "map": {
       "title": "Peta",
-      "description": "Korelasi citra satelit, konsentrasi akun penyebar narasi, dan kejadian lapangan.",
-      "probe": "{{count}} peristiwa tersedia"
+      "description": "Gambaran operasi gabungan 7 lapis: citra multi-sensor, medan LOS/CCM, obvitnas, SIGINT/AIS/BFT, sosio-geografi, dan METOC.",
+      "probe": "{{count}} insiden lapangan"
     },
     "search": {
       "title": "Pencarian",
-      "description": "Temukan narasi, akun, lokasi, kejadian, dan aktor.",
-      "probe": "{{count}} entitas tersedia dari API"
+      "description": "Temukan objek vital, produk citra, sensor SIGINT/AIS, satuan BFT/Red Force, dan insiden.",
+      "probe": "{{count}} objek intelijen tersedia"
     },
     "graph": {
       "title": "Bagan tautan",
-      "description": "Pemetaan jaringan aktor, akun penyebar narasi, perangkat, dan kejadian.",
-      "probe": "{{nodes}} simpul, {{links}} tautan di sekitar entitas yang disematkan"
+      "description": "Pemetaan relasi taktis antara satuan lapangan, sensor SIGINT/AIS, jalur penyelundupan, klan, dan obvitnas.",
+      "probe": "{{nodes}} simpul, {{links}} tautan di sekitar fokus aktif"
     },
     "timeline": {
       "title": "Linimasa",
-      "description": "Korelasi waktu aktivitas akun, jendela serentak, dan pola zona waktu.",
-      "probe": "{{count}} peristiwa untuk entitas yang disematkan"
+      "description": "Korelasi waktu deteksi multi-sensor, pergerakan taktis, dan matriks jendela kesiapan METOC.",
+      "probe": "{{count}} deteksi tersemat"
     },
     "notFound": "Halaman ini tidak ada.",
     "backToCases": "Kembali ke daftar kasus"
   },
   "search": {
-    "subtitle": "Pencarian streaming lintas narasi, akun, kejadian lapangan, lokasi, dan perangkat.",
+    "subtitle": "Pencarian streaming lintas produk citra, titik medan/obvitnas, sensor SIGINT/AIS/ADS-B, satuan taktis, dan konteks sosio-geografi.",
     "inputLabel": "Cari entitas",
-    "placeholder": "Cari narasi, @handle akun, lokasi, atau kejadian…",
-    "filterAria": "Saring tipe entitas",
-    "allTypes": "Semua tipe",
-    "resultsAria": "Hasil pencarian entitas",
+    "placeholder": "Cari obvitnas, MMSI/ICAO, Cell ID BTS, satuan BFT/Red, atau insiden…",
+    "filterAria": "Saring kategori geospasial",
+    "allTypes": "Semua kategori",
+    "resultsAria": "Hasil pencarian objek geospasial",
     "sourceCount": "{{count}} sumber",
-    "empty": "Tidak ada entitas yang cocok dengan kueri atau saringan tipe ini.",
-    "selectPrompt": "Pilih entitas dari daftar untuk memeriksa detail dan sumber bukti."
+    "empty": "Tidak ada objek yang cocok dengan kueri atau saringan ini.",
+    "selectPrompt": "Pilih objek dari daftar untuk memeriksa atribut geospasial dan sumber bukti."
   },
   "entity": {
     "types": {
-      "narrative": "Narasi",
-      "account": "Akun",
-      "person": "Aktor",
-      "location": "Lokasi",
-      "event": "Kejadian",
-      "media": "Konten media",
-      "device": "Perangkat",
+      "narrative": "Fokus Sektor",
+      "account": "Sosio-Geografi",
+      "person": "Unsur Taktis",
+      "location": "Titik Medan & Obvit",
+      "event": "Insiden Lapangan",
+      "media": "Produk Inderaja",
+      "device": "Sensor & Pemancar",
       "unspecified": "Tidak ditentukan"
     },
     "confidence": {
@@ -164,25 +164,25 @@
         "unspecified": "Belum ditentukan"
       },
       "signals": {
-        "exactIdentifier": "Kecocokan pengenal pasti",
-        "usernameReuse": "Penggunaan ulang nama akun",
-        "deviceExif": "Jejak perangkat EXIF",
-        "timezone": "Pola zona waktu",
-        "placeMention": "Penyebutan lokasi",
-        "exifGps": "Koordinat GPS media",
-        "network": "Keterhubungan jaringan",
-        "stylometry": "Kemiripan gaya bahasa",
-        "face": "Kemiripan biometrik wajah",
-        "recordMatch": "Kecocokan catatan",
-        "coActivity": "Aktivitas serentak",
-        "narrativeOverlap": "Tumpang tindih narasi",
-        "temporalSync": "Sinkronisasi waktu",
+        "exactIdentifier": "Kecocokan pengenal teknis",
+        "usernameReuse": "Kesamaan tanda panggil",
+        "deviceExif": "Metadata sensor",
+        "timezone": "Sinkronisasi zona waktu",
+        "placeMention": "Georeferensi sektor",
+        "exifGps": "Koordinat telemetri GPS",
+        "network": "Keterhubungan taktis",
+        "stylometry": "Pola struktur pesan",
+        "face": "Klasifikasi visual objek",
+        "recordMatch": "Kecocokan registri aset",
+        "coActivity": "Korelasi multi-sensor serentak",
+        "narrativeOverlap": "Tumpang tindih sektor operasi",
+        "temporalSync": "Sinkronisasi waktu taktis",
         "unspecified": "Sinyal umum"
       }
     },
     "indicator": {
       "label": "Indikator",
-      "hint": "Hasil inferensi algoritmik sebagai petunjuk awal, bukan bukti tunggal."
+      "hint": "Hasil fusi algoritmik multi-sensor sebagai petunjuk awal, bukan bukti tunggal."
     },
     "logged": {
       "label": "Tercatat audit",
@@ -206,39 +206,118 @@
       "notFound": "Entitas tidak ditemukan.",
       "backToSearch": "Kembali ke pencarian",
       "coordinates": "Koordinat geospasial (WGS84)",
-      "attributes": "Atribut entitas",
-      "noAttributes": "Tidak ada atribut tambahan pada entitas ini."
+      "attributes": "Atribut taktis & geospasial",
+      "noAttributes": "Tidak ada atribut tambahan pada objek ini."
     },
     "sources": {
       "empty": "Belum ada sumber tercatat.",
       "copyHash": "Salin hash SHA-256",
       "viewRaw": "Lihat mentah",
       "rawTitle": "Pratinjau objek sumber mentah",
-      "connectorLabel": "Konektor pengumpul"
+      "connectorLabel": "Konektor sensor"
     },
     "relationships": {
-      "empty": "Belum ada relasi tercatat untuk entitas ini.",
+      "empty": "Belum ada relasi tercatat untuk objek ini.",
       "types": {
-        "owns": "Memiliki akun",
-        "usesDevice": "Menggunakan perangkat",
-        "follows": "Mengikuti",
-        "mentions": "Menyebut lokasi atau kejadian",
-        "repliesTo": "Membalas",
-        "sharesContent": "Menyebarkan narasi atau konten",
+        "owns": "Mengendalikan aset",
+        "usesDevice": "Terdeteksi pada sensor/pemancar",
+        "follows": "Relasi kekerabatan/klan",
+        "mentions": "Mencakup titik atau insiden",
+        "repliesTo": "Merespons",
+        "sharesContent": "Terkait dukungan logistik/citra",
         "coActiveWith": "Aktif serentak dengan",
-        "locatedAt": "Berlokasi di",
-        "participatedIn": "Terlibat dalam kejadian",
-        "sameAsCandidate": "Kandidat entitas serupa",
+        "locatedAt": "Berposisi di",
+        "participatedIn": "Terlibat dalam insiden",
+        "sameAsCandidate": "Kandidat objek serupa",
         "unspecified": "Relasi lainnya"
       }
     }
   },
   "map": {
-    "canvasAria": "Kanvas peta geospasial koridor Indonesia",
-    "controlsAria": "Kontrol lapisan peta dan citra satelit",
-    "correlationAria": "Panel korelasi kejadian lapangan dan klaster aktivitas",
-    "narrativeLabel": "Narasi yang dipantau",
-    "satelliteSection": "Lapisan citra satelit",
+    "canvasAria": "Kanvas peta operasi gabungan geospasial 7 lapis",
+    "controlsAria": "Kontrol 7 lapisan geospasial dan penginderaan jauh",
+    "correlationAria": "Panel inspektor taktis, korelasi insiden, medan, dan METOC",
+    "inspectorTabsAria": "Mode panel inspektor kanan",
+    "tabIntel": "Inspektor & Korelasi",
+    "tabTerrainMetoc": "Medan & METOC",
+    "narrativeLabel": "Sektor operasi aktif",
+    "layersCatalogTitle": "Katalog 7 Lapisan GEOSINT",
+    "presetAllLayers": "Semua 7 lapis",
+    "presetTacticalSigint": "Taktis & SIGINT",
+    "presetTerrainMetoc": "Medan & METOC",
+    "groups": {
+      "L1": "1. Citra & Inderaja",
+      "L2": "2. Elevasi & Medan",
+      "L3": "3. Vektor Dasar & Batas",
+      "L4": "4. Obvitnas & Infrastruktur",
+      "L5": "5. Taktis, SIGINT & Tracking",
+      "L6": "6. Sosio-Geografi & Konflik",
+      "L7": "7. Lingkungan & METOC"
+    },
+    "sublayers": {
+      "1a": "1a. Satelit Optik (VHR/Multispektral)",
+      "1b": "1b. Radar SAR (Segala Cuaca/Kanopi)",
+      "1c": "1c. Foto Udara & Ortofoto UAV",
+      "1d": "1d. Termal & Inframerah (SWIR/TIR)",
+      "2a": "2a. Elevasi DEM / DTM / DSM",
+      "2b": "2b. Kontur, Slope & Viewshed (LOS)",
+      "2c": "2c. Mobilitas Medan (CCM)",
+      "3a": "3a. Batas Negara, Maritim & AOR",
+      "3b": "3b. Jalan, Jembatan, Airstrip & DZ",
+      "3c": "3c. Hidrografi & Fording Sites",
+      "3d": "3d. Footprint Bangunan & Pemukiman",
+      "4a": "4a. Objek Vital Nasional (Obvitnas)",
+      "4b": "4b. Logistik, Depot BBM & Medevac",
+      "4c": "4c. Pemerintahan, Pos Pamtas & Komando",
+      "5a": "5a. BTS Azimuth & Checkpost GSM",
+      "5b": "5b. Pelacakan AIS Kapal & ADS-B",
+      "5c": "5c. Plotting Pasukan BFT & Red Force",
+      "6a": "6a. Demografi, Bahasa & Relasi Klan",
+      "6b": "6b. Insiden Konflik & Penyelundupan",
+      "6c": "6c. Area Simpatisan, IDP & Zona Aman",
+      "7a": "7a. Meteorologi & Cuaca Taktis",
+      "7b": "7b. Oseanografi & Pantai Pendaratan"
+    },
+    "sensorModeAria": "Mode sensor penginderaan jauh",
+    "sensors": {
+      "optical": "1a Citra Optik",
+      "sar": "1b Radar SAR",
+      "uav": "1c Drone UAV",
+      "thermal": "1d Termal IR"
+    },
+    "terrain": {
+      "observerLabel": "Pos tinjau Viewshed (LOS)",
+      "viewshedRange": "Radius garis pandang",
+      "losTitle": "Analisis Garis Pandang (LOS)",
+      "opBukit412": "Pos Tinjau Puncak 412",
+      "opPunggungan": "Menara Punggungan Tengah",
+      "opMenaraPantai": "Menara Pantau Pesisir"
+    },
+    "ccm": {
+      "modeLabel": "Mode manuver lintasan medan",
+      "tracked": "Roda Rantai",
+      "wheeled4x4": "Taktis 4x4",
+      "foot": "Jalan Kaki",
+      "panelTitle": "Mobilitas Lintasan Medan (CCM)",
+      "zoneCoastalFirm": "Sabuk Aluvial Pesisir",
+      "zoneValley": "Lembah Kebun Campuran",
+      "zoneMangrove": "Rawa Bakau Pasang Surut",
+      "zoneSteepRidge": "Lereng Curam Kanopi Rapat",
+      "soilAlluvialFirm": "Tanah keras CI 165",
+      "soilLaterite": "Laterit sedang CI 92",
+      "soilPeatSoft": "Lumpur lunak CI 28",
+      "soilKarstSteep": "Batuan curam >32°"
+    },
+    "metoc": {
+      "panelTitle": "Cuaca Taktis & Oseanografi (METOC)",
+      "wind": "Angin permukaan",
+      "visibility": "Jarak pandang & awan",
+      "tideWave": "Pasang surut & gelombang",
+      "tempRain": "Suhu & curah hujan",
+      "uavStatus": "Kesiapan terbang UAV / Medevac",
+      "landingStatus": "Kelayakan pendaratan pantai"
+    },
+    "satelliteSection": "Tampilkan raster inderaja",
     "sceneDate": "Tanggal akuisisi",
     "cloudCover": "awan {{pct}}%",
     "bandPresetLabel": "Komposit spektral satelit",
@@ -247,92 +326,93 @@
     "swipeLabel": "Geser pembanding citra",
     "beforeShort": "Sebelum",
     "afterShort": "Sesudah",
-    "detectChange": "Deteksi perubahan lahan (AI)",
+    "detectChange": "Deteksi perubahan & anomali (AI)",
     "detectingProgress": "Mendeteksi perubahan ({{pct}}%)…",
-    "changeSummary": "{{count}} zona perubahan lahan terdeteksi",
+    "changeSummary": "{{count}} poligon perubahan & anomali terdeteksi",
     "changeTypes": {
-      "vegetationLoss": "Kehilangan vegetasi",
-      "builtUpGain": "Lahan terbangun baru",
+      "vegetationLoss": "Bukaan kanopi",
+      "builtUpGain": "Konstruksi baru",
       "water": "Perubahan garis air"
     },
-    "analyticLayers": "Lapisan analitik sumber terbuka",
-    "heatmapToggle": "Peta panas konsentrasi narasi (H3)",
-    "clustersToggle": "Klaster pergerakan akun",
-    "eventsToggle": "Titik kejadian lapangan",
-    "lowConfidenceToggle": "Tampilkan lokasi keyakinan rendah",
-    "legendTitle": "Intensitas aktivitas narasi (H3)",
-    "legendTotal": "{{count}} sinyal",
-    "legendLow": "Rendah",
-    "legendHigh": "Padat",
-    "aoiSection": "Area pantauan khusus (AOI)",
+    "analyticLayers": "Analitik kepadatan & saringan keyakinan",
+    "heatmapToggle": "Peta panas kerawanan taktis (H3)",
+    "clustersToggle": "Zona konsentrasi multi-sensor",
+    "eventsToggle": "Penanda insiden & kontak taktis",
+    "lowConfidenceToggle": "Tampilkan titik estimasi (< 50%)",
+    "legendTitle": "Intensitas aktivitas taktis (H3)",
+    "legendTotal": "{{count}} deteksi",
+    "legendLow": "Jarang",
+    "legendHigh": "Tinggi",
+    "aoiSection": "Area fokus operasi (AOI)",
     "aoiDraw": "Gambar kotak AOI",
     "aoiDrawing": "Seret di kanvas…",
-    "aoiFocusBerth": "Fokus sektor dermaga",
+    "aoiFocusBerth": "Fokus pantai pendaratan",
     "aoiExport": "Unduh GeoJSON",
     "aoiClear": "Hapus batas area",
-    "clusterLabel": "Klaster aktivitas akun",
-    "membersShort": "entitas",
-    "correlationTitle": "Korelasi kejadian lapangan",
-    "correlationSubtitle": "Peringkat korelasi ruang-waktu terhadap lonjakan narasi aktif.",
-    "correlationEmpty": "Belum ada kejadian berkorelasi.",
+    "clusterLabel": "Zona konsentrasi multi-sensor",
+    "membersShort": "unsur",
+    "correlationTitle": "Korelasi insiden ruang-waktu",
+    "correlationSubtitle": "Peringkat korelasi deteksi sensor terhadap insiden lapangan pada sektor aktif.",
+    "correlationEmpty": "Belum ada insiden berkorelasi.",
     "lagLabel": "Jeda waktu",
     "strengthLabel": "Kekuatan",
-    "selectedClusterTitle": "Anggota klaster terpilih",
+    "selectedClusterTitle": "Unsur dalam klaster terpilih",
     "timeFilterActive": "Saringan rentang waktu aktif",
     "clearTimeFilter": "Hapus saringan waktu"
   },
   "timeline": {
-    "lanesAria": "Jalur linimasa aktivitas entitas",
+    "lanesAria": "Jalur linimasa deteksi multi-sensor",
     "bucketLabel": "Ukuran interval waktu",
     "modeLabel": "Mode tampilan jalur",
     "modes": {
       "lanes": "Jalur terpisah",
-      "stacked": "Tumpukan padat"
+      "stacked": "Tumpukan terpadu"
     },
-    "timezoneLabel": "Zona waktu tampilan",
-    "overlayEvents": "Sertakan penanda kejadian lapangan",
-    "overlapSummary": "{{count}} jendela aktivitas serentak terdeteksi",
-    "overlapLegend": "Sorotan kuning menandai ≥ 2 entitas aktif bersamaan",
-    "eventsRowLabel": "Kejadian lapangan terkorelasi",
+    "timezoneLabel": "Zona waktu operasi",
+    "overlayEvents": "Sertakan penanda insiden lapangan",
+    "overlapSummary": "{{count}} jendela korelasi multi-sensor serentak",
+    "overlapLegend": "Sorotan kuning menandai ≥ 2 sensor/unsur aktif bersamaan",
+    "eventsRowLabel": "Insiden taktis terkorelasi",
     "brushLabel": "Rentang waktu saringan lintas tampilan",
     "brushStart": "Batas awal",
     "brushEnd": "Batas akhir",
-    "focusSurge": "Fokus lonjakan pra-kejadian",
+    "focusSurge": "Fokus jendela pra-insiden",
     "resetBrush": "Reset rentang",
-    "bucketEventsAria": "Daftar aktivitas pada interval terpilih",
-    "bucketEventsTitle": "Rincian aktivitas pada interval waktu ini",
-    "bucketEventsEmpty": "Tidak ada aktivitas tercatat pada interval ini.",
-    "openEntity": "Buka detail entitas",
-    "rhythmTitle": "Pola jam mingguan (7 × 24)",
-    "days": {
-      "mon": "Senin",
-      "tue": "Selasa",
-      "wed": "Rabu",
-      "thu": "Kamis",
-      "fri": "Jumat",
-      "sat": "Sabtu",
-      "sun": "Minggu"
+    "bucketEventsAria": "Daftar deteksi pada interval terpilih",
+    "bucketEventsTitle": "Rincian deteksi sensor pada interval ini",
+    "bucketEventsEmpty": "Tidak ada deteksi tercatat pada interval ini.",
+    "openEntity": "Buka detail objek",
+    "metocAria": "Matriks cuaca taktis dan pasang surut 48 jam",
+    "metocTitle": "Matriks Jendela Cuaca & Oseanografi Taktis",
+    "metocSubtitle": "Prakiraan angin, jarak pandang, curah hujan, pasang surut, dan kelayakan operasi UAV serta pendaratan pantai.",
+    "metocCols": {
+      "window": "Jendela waktu",
+      "wind": "Angin",
+      "visRain": "Visibilitas & Hujan",
+      "tideSea": "Pasut, Gelombang & Arus",
+      "uav": "UAV / Udara",
+      "landing": "Pendaratan Pantai"
     }
   },
   "graph": {
-    "canvasAria": "Kanvas bagan tautan jaringan aktor dan narasi",
+    "canvasAria": "Kanvas bagan tautan jejaring taktis dan sensor",
     "depthLabel": "Kedalaman ekspansi jaringan",
     "layoutLabel": "Tata letak jaringan",
     "layouts": {
       "fcose": "Gaya pegas (fcose)",
       "concentric": "Konsentris derajat",
-      "hierarchical": "Hirarki narasi ke aktor"
+      "hierarchical": "Hirarki sektor ke unsur"
     },
     "minConfidence": "Keyakinan minimum",
     "pinNode": "Kunci posisi simpul",
-    "findCoActivity": "Temukan ko-aktivitas",
+    "findCoActivity": "Korelasi multi-sensor",
     "pathFrom": "Simpul asal",
     "pathTo": "Simpul tujuan",
     "shortestPath": "Lacak jalur terpendek",
     "layoutName": "Nama formasi tata letak",
     "saveLayout": "Simpan tata letak",
     "truncatedBanner": "Sebagian hasil jaringan dipangkas oleh batas maksimum server. Persempit saringan untuk melihat seluruh tautan.",
-    "coActivityActive": "Menyorot klaster akun yang menyebarkan narasi secara serentak dalam jendela 1 jam.",
+    "coActivityActive": "Menyorot unsur taktis, checkpost GSM, dan trek AIS yang terdeteksi sinkron dalam jendela 1 jam.",
     "legendHint": "Klik dua kali simpul untuk memperluas tetangga · Seret untuk mengunci posisi",
     "legendDashed": "Garis putus-putus = keyakinan rendah (< 50%), simpul redup = di luar fokus aktif"
   },

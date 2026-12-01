@@ -1,12 +1,12 @@
 import {
-  AtSign,
   CalendarClock,
+  Compass,
   HelpCircle,
-  Image as ImageIcon,
   MapPin,
-  MessagesSquare,
-  Smartphone,
-  User,
+  RadioTower,
+  Satellite,
+  Shield,
+  Users,
 } from "lucide-react";
 import type { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
@@ -32,18 +32,13 @@ interface EntityTypeVisual {
 const VISUALS: Record<EntityType, EntityTypeVisual> = {
   [EntityType.NARRATIVE]: {
     key: "narrative",
-    icon: MessagesSquare,
+    icon: Compass,
     colorClass: "text-entity-narrative",
   },
-  [EntityType.ACCOUNT]: {
-    key: "account",
-    icon: AtSign,
-    colorClass: "text-entity-account",
-  },
-  [EntityType.PERSON]: {
-    key: "person",
-    icon: User,
-    colorClass: "text-entity-person",
+  [EntityType.MEDIA]: {
+    key: "media",
+    icon: Satellite,
+    colorClass: "text-entity-media",
   },
   [EntityType.LOCATION]: {
     key: "location",
@@ -55,15 +50,20 @@ const VISUALS: Record<EntityType, EntityTypeVisual> = {
     icon: CalendarClock,
     colorClass: "text-entity-event",
   },
-  [EntityType.MEDIA]: {
-    key: "media",
-    icon: ImageIcon,
-    colorClass: "text-entity-media",
-  },
   [EntityType.DEVICE]: {
     key: "device",
-    icon: Smartphone,
+    icon: RadioTower,
     colorClass: "text-entity-device",
+  },
+  [EntityType.PERSON]: {
+    key: "person",
+    icon: Shield,
+    colorClass: "text-entity-person",
+  },
+  [EntityType.ACCOUNT]: {
+    key: "account",
+    icon: Users,
+    colorClass: "text-entity-account",
   },
   [EntityType.UNSPECIFIED]: {
     key: "unspecified",
@@ -74,12 +74,12 @@ const VISUALS: Record<EntityType, EntityTypeVisual> = {
 
 export const ENTITY_FILTER_TYPES: readonly EntityType[] = [
   EntityType.NARRATIVE,
-  EntityType.ACCOUNT,
-  EntityType.PERSON,
-  EntityType.LOCATION,
-  EntityType.EVENT,
   EntityType.MEDIA,
+  EntityType.LOCATION,
   EntityType.DEVICE,
+  EntityType.PERSON,
+  EntityType.ACCOUNT,
+  EntityType.EVENT,
 ];
 
 export function getEntityTypeVisual(type: EntityType): EntityTypeVisual {

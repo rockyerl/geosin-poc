@@ -11,12 +11,24 @@ import {
   type HeatmapCell,
 } from "@/gen/geosint/geo/v1/geo_pb";
 import {
-  CIPUNAGARA_ESTUARY,
+  computeSpotElevationMeters,
+  type ImagerySensorMode,
+  type SubLayerId,
+  type ViewshedAnalysis,
+} from "@/lib/tactical-layers";
+import {
+  CONTOUR_LINES,
+  TACTICAL_LINES,
+  TACTICAL_POINTS,
+  TACTICAL_POLYGONS,
+  type TacticalPointFeature,
+} from "@/mocks/fixtures/tactical-data";
+import {
   COASTLINE_LAND_RING,
   type CorridorBounds,
   DEFAULT_VIEW_BOUNDS,
-  PANTURA_HIGHWAY,
-  PORT_ACCESS_CORRIDOR,
+  DEM_HIGHLAND_RING,
+  DEM_PEAK_RING,
   polygonToSvgPoints,
   projectPoint,
   unprojectPoint,
@@ -33,6 +45,8 @@ export interface AoiBox {
 
 export interface MapCanvasProps {
   bounds?: CorridorBounds;
+  activeSubLayers: ReadonlySet<SubLayerId>;
+  sensorMode: ImagerySensorMode;
   showSatellite: boolean;
   afterTileUrl: string;
   beforeTileUrl: string;
@@ -41,6 +55,7 @@ export interface MapCanvasProps {
   compareMode: boolean;
   swipePercent: number;
   onSwipeChange: (pct: number) => void;
+  viewshed: ViewshedAnalysis;
   showHeatmap: boolean;
   heatmapCells: readonly HeatmapCell[];
   showClusters: boolean;
@@ -53,6 +68,8 @@ export interface MapCanvasProps {
   onSelectEvent: (eventId: string) => void;
   locations: readonly Entity[];
   onSelectLocation: (entityId: string) => void;
+  selectedFeatureId: string | null;
+  onSelectTacticalPoint: (feature: TacticalPointFeature) => void;
   changePolygons: readonly ChangePolygon[];
   drawingAoi: boolean;
   aoi: AoiBox | null;
@@ -78,8 +95,130 @@ function parsePolygonRings(geojson: string): (readonly [number, number])[] {
   }
 }
 
+function buildSectorConePoints(
+  lat: number,
+  lon: number,
+  azimuthDeg: number,
+  spreadDeg: number,
+  rangeKm: number,
+  bounds: CorridorBounds,
+): string {
+  const origin = projectPoint(lat, lon, bounds);
+  const pts: string[] = [`${origin.x.toFixed(1)},${origin.y.toFixed(1)}`];
+  const half = spreadDeg / 2;
+  for (let a = azimuthDeg - half; a <= azimuthDeg + half; a += 15) {
+    const rad = (a * Math.PI) / 180;
+    const endLat = lat + (Math.cos(rad) * rangeKm) / 110.57;
+    const endLon = lon + (Math.sin(rad) * rangeKm) / (111.32 * Math.cos((lat * Math.PI) / 180));
+    const p = projectPoint(endLat, endLon, bounds);
+    pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+  }
+  return pts.join(" ");
+}
+
+function polygonStrokeAndFill(kind: (typeof TACTICAL_POLYGONS)[number]["kind"]) {
+  switch (kind) {
+    case "ccm_go":
+      return {
+        fill: "var(--terrain-go)",
+        fillOpacity: 0.16,
+        stroke: "var(--terrain-go)",
+        dash: undefined,
+      };
+    case "ccm_slow":
+      return {
+        fill: "var(--terrain-slow)",
+        fillOpacity: 0.16,
+        stroke: "var(--terrain-slow)",
+        dash: "5 3",
+      };
+    case "ccm_nogo":
+      return {
+        fill: "var(--terrain-nogo)",
+        fillOpacity: 0.18,
+        stroke: "var(--terrain-nogo)",
+        dash: "3 3",
+      };
+    case "steep_slope":
+      return { fill: "var(--warning)", fillOpacity: 0.15, stroke: "var(--warning)", dash: "2 3" };
+    case "aor":
+      return { fill: "none", fillOpacity: 0, stroke: "var(--primary)", dash: "8 4" };
+    case "swamp":
+      return { fill: "var(--info)", fillOpacity: 0.16, stroke: "var(--info)", dash: "3 3" };
+    case "settlement":
+      return {
+        fill: "var(--muted-foreground)",
+        fillOpacity: 0.2,
+        stroke: "var(--muted-foreground)",
+        dash: undefined,
+      };
+    case "clan_zone":
+      return {
+        fill: "var(--entity-narrative)",
+        fillOpacity: 0.12,
+        stroke: "var(--entity-narrative)",
+        dash: "6 4",
+      };
+    case "sympathizer_zone":
+      return { fill: "var(--warning)", fillOpacity: 0.16, stroke: "var(--warning)", dash: "4 3" };
+    case "safe_zone":
+      return {
+        fill: "var(--success)",
+        fillOpacity: 0.18,
+        stroke: "var(--success)",
+        dash: undefined,
+      };
+    case "rain_cell":
+      return { fill: "var(--info)", fillOpacity: 0.22, stroke: "var(--info)", dash: "4 4" };
+    case "landing_beach":
+      return {
+        fill: "var(--terrain-go)",
+        fillOpacity: 0.3,
+        stroke: "var(--highlight)",
+        dash: undefined,
+      };
+  }
+}
+
+function lineStyleProps(style: (typeof TACTICAL_LINES)[number]["style"]) {
+  switch (style) {
+    case "intl_border":
+      return { stroke: "var(--destructive)", width: 2.8, dash: "9 4 2 4" };
+    case "maritime_border":
+      return { stroke: "var(--info)", width: 2, dash: "6 4" };
+    case "admin_border":
+      return { stroke: "var(--muted-foreground)", width: 1.4, dash: "4 4" };
+    case "road_arterial":
+      return { stroke: "var(--foreground)", width: 2.6, dash: undefined };
+    case "trail":
+      return { stroke: "var(--terrain-slow)", width: 1.8, dash: "4 3" };
+    case "rail":
+      return { stroke: "var(--muted-foreground)", width: 2, dash: "2 3" };
+    case "river":
+      return { stroke: "var(--info)", width: 3, dash: undefined };
+    case "pipeline":
+      return { stroke: "var(--warning)", width: 2.2, dash: "7 3" };
+    case "powerline":
+      return { stroke: "var(--chart-3)", width: 1.8, dash: "3 3" };
+    case "ais_track":
+      return { stroke: "var(--info)", width: 2.2, dash: "5 3" };
+    case "adsb_track":
+      return { stroke: "var(--chart-2)", width: 1.8, dash: "2 4" };
+    case "infiltration_route":
+      return { stroke: "var(--force-red)", width: 2.4, dash: "6 3" };
+    case "smuggling_route":
+      return { stroke: "var(--entity-event)", width: 2.2, dash: "4 3" };
+    case "ocean_current":
+      return { stroke: "var(--info)", width: 2.4, dash: "8 3" };
+    case "uav_route":
+      return { stroke: "var(--highlight)", width: 2, dash: "5 4" };
+  }
+}
+
 export function MapCanvas({
   bounds = DEFAULT_VIEW_BOUNDS,
+  activeSubLayers,
+  sensorMode,
   showSatellite,
   afterTileUrl,
   beforeTileUrl,
@@ -88,6 +227,7 @@ export function MapCanvas({
   compareMode,
   swipePercent,
   onSwipeChange,
+  viewshed,
   showHeatmap,
   heatmapCells,
   showClusters,
@@ -100,6 +240,8 @@ export function MapCanvas({
   onSelectEvent,
   locations,
   onSelectLocation,
+  selectedFeatureId,
+  onSelectTacticalPoint,
   changePolygons,
   drawingAoi,
   aoi,
@@ -113,6 +255,11 @@ export function MapCanvas({
   const svgRef = useRef<SVGSVGElement>(null);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
   const [dragCurrent, setDragCurrent] = useState<{ x: number; y: number } | null>(null);
+  const [cursorReadout, setCursorReadout] = useState<{
+    lat: number;
+    lon: number;
+    elevM: number;
+  }>({ lat: 4.142, lon: 117.838, elevM: computeSpotElevationMeters(4.142, 117.838) });
 
   const maxHeatCount = Math.max(1, ...heatmapCells.map((c) => Number(c.count)));
   const swipeX = (swipePercent / 100) * VIEWBOX_WIDTH;
@@ -129,7 +276,25 @@ export function MapCanvas({
     };
   };
 
-  const presetHref = (basePath: string) => basePath.split("?")[0] ?? basePath;
+  const effectiveRasterHref = () => {
+    if (sensorMode === "sar") return "/assets/satellite/sar-all-weather.svg";
+    if (sensorMode === "uav") return "/assets/satellite/uav-orthophoto.svg";
+    if (sensorMode === "thermal") return "/assets/satellite/thermal-swir-tir.svg";
+    return afterTileUrl.split("?")[0] ?? afterTileUrl;
+  };
+  const beforeHref = beforeTileUrl.split("?")[0] ?? beforeTileUrl;
+
+  const visiblePolygons = TACTICAL_POLYGONS.filter((p) => activeSubLayers.has(p.subLayer));
+  const visibleLines = TACTICAL_LINES.filter((l) => activeSubLayers.has(l.subLayer));
+  const visiblePoints = TACTICAL_POINTS.filter((p) => activeSubLayers.has(p.subLayer));
+
+  const viewshedPolygonPoints = viewshed.rays
+    .map((r) => {
+      const p = projectPoint(r.endLat, r.endLon, bounds);
+      return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+    })
+    .join(" ");
+  const observerPt = projectPoint(viewshed.observer.lat, viewshed.observer.lon, bounds);
 
   return (
     <div className="relative size-full overflow-hidden rounded-lg border border-border bg-surface-inset select-none">
@@ -146,8 +311,16 @@ export function MapCanvas({
           setDragCurrent(pt);
         }}
         onPointerMove={(e) => {
-          if (!drawingAoi || !dragStart) return;
-          setDragCurrent(toViewBoxCoords(e.clientX, e.clientY));
+          const pt = toViewBoxCoords(e.clientX, e.clientY);
+          const geo = unprojectPoint(pt.x, pt.y, bounds);
+          setCursorReadout({
+            lat: geo.lat,
+            lon: geo.lon,
+            elevM: computeSpotElevationMeters(geo.lat, geo.lon),
+          });
+          if (drawingAoi && dragStart) {
+            setDragCurrent(pt);
+          }
         }}
         onPointerUp={() => {
           if (!drawingAoi || !dragStart || !dragCurrent) return;
@@ -168,7 +341,6 @@ export function MapCanvas({
           <clipPath id={clipId}>
             <rect x="0" y="0" width={swipeX} height={VIEWBOX_HEIGHT} />
           </clipPath>
-          {/* Colour-blind safe hatch patterns for satellite change polygons (data-viz.md). */}
           <pattern
             id={vegPatternId}
             width="8"
@@ -206,7 +378,7 @@ export function MapCanvas({
           </pattern>
         </defs>
 
-        {/* 1. Self-hosted offline Indonesia coastal corridor basemap */}
+        {/* 1. Self-hosted coastal-hilly-border theater basemap */}
         <rect
           x="0"
           y="0"
@@ -220,8 +392,55 @@ export function MapCanvas({
           stroke="var(--border)"
           strokeWidth="1.5"
         />
-        {/* Coordinate graticule */}
-        {[107.82, 107.86, 107.9, 107.94].map((lon) => {
+
+        {/* Layer 2a: DEM Hypsometric Elevation Bands */}
+        {activeSubLayers.has("2a") ? (
+          <g data-testid="dem-elevation-layer">
+            <polygon
+              points={polygonToSvgPoints(DEM_HIGHLAND_RING, bounds)}
+              fill="var(--primary)"
+              fillOpacity="0.12"
+            />
+            <polygon
+              points={polygonToSvgPoints(DEM_PEAK_RING, bounds)}
+              fill="var(--highlight)"
+              fillOpacity="0.16"
+            />
+          </g>
+        ) : null}
+
+        {/* Layer 1: Multi-Sensor Imagery (Optical VHR / SAR / UAV / SWIR-TIR) + Swipe Compare */}
+        {showSatellite ? (
+          <g
+            data-testid="satellite-layer"
+            data-preset={bandPreset}
+            data-sensor={sensorMode}
+            opacity={satelliteOpacity}
+          >
+            <image
+              href={effectiveRasterHref()}
+              x="0"
+              y="0"
+              width={VIEWBOX_WIDTH}
+              height={VIEWBOX_HEIGHT}
+              preserveAspectRatio="none"
+            />
+            {compareMode ? (
+              <image
+                href={beforeHref}
+                x="0"
+                y="0"
+                width={VIEWBOX_WIDTH}
+                height={VIEWBOX_HEIGHT}
+                preserveAspectRatio="none"
+                clipPath={`url(#${clipId})`}
+              />
+            ) : null}
+          </g>
+        ) : null}
+
+        {/* Coordinate Graticule */}
+        {[117.72, 117.78, 117.84, 117.9].map((lon) => {
           const { x } = projectPoint(bounds.maxLat, lon, bounds);
           return (
             <g key={lon}>
@@ -236,7 +455,7 @@ export function MapCanvas({
               />
               <text
                 x={x + 4}
-                y={16}
+                y={15}
                 fill="var(--subtle-foreground)"
                 fontSize="10"
                 fontFamily="var(--font-mono)"
@@ -246,7 +465,7 @@ export function MapCanvas({
             </g>
           );
         })}
-        {[-6.22, -6.25, -6.28, -6.31].map((lat) => {
+        {[4.07, 4.11, 4.15, 4.19].map((lat) => {
           const { y } = projectPoint(lat, bounds.minLon, bounds);
           return (
             <g key={lat}>
@@ -266,61 +485,98 @@ export function MapCanvas({
                 fontSize="10"
                 fontFamily="var(--font-mono)"
               >
-                {lat.toFixed(2)}°S
+                {lat.toFixed(2)}°N
               </text>
             </g>
           );
         })}
 
-        {/* 2. Satellite imagery layer + Before/After Swipe Compare */}
-        {showSatellite ? (
-          <g data-testid="satellite-layer" data-preset={bandPreset} opacity={satelliteOpacity}>
-            <image
-              href={presetHref(afterTileUrl)}
-              x="0"
-              y="0"
-              width={VIEWBOX_WIDTH}
-              height={VIEWBOX_HEIGHT}
-              preserveAspectRatio="none"
+        {/* Multi-Layer Tactical Polygons (CCM, Slope, AOR, Swamp, Settlements, Clan, Safe Zone, Rain, Landing Beach) */}
+        {visiblePolygons.map((poly) => {
+          const st = polygonStrokeAndFill(poly.kind);
+          return (
+            <polygon
+              key={poly.id}
+              data-testid={`tactical-poly-${poly.id}`}
+              points={polygonToSvgPoints(poly.ring, bounds)}
+              fill={st.fill}
+              fillOpacity={st.fillOpacity}
+              stroke={st.stroke}
+              strokeWidth="1.6"
+              strokeDasharray={st.dash}
             />
-            {compareMode ? (
-              <image
-                href={presetHref(beforeTileUrl)}
-                x="0"
-                y="0"
-                width={VIEWBOX_WIDTH}
-                height={VIEWBOX_HEIGHT}
-                preserveAspectRatio="none"
-                clipPath={`url(#${clipId})`}
-              />
-            ) : null}
+          );
+        })}
+
+        {/* Layer 2b: Topographic Contours & Live Radial Viewshed (Line-of-Sight) */}
+        {activeSubLayers.has("2b") ? (
+          <g data-testid="viewshed-cone">
+            {CONTOUR_LINES.map((c) => {
+              const first = c.points[0];
+              const labelPos = first ? projectPoint(first[1], first[0], bounds) : { x: 20, y: 20 };
+              return (
+                <g key={c.elevationM}>
+                  <polyline
+                    points={polygonToSvgPoints(c.points, bounds)}
+                    fill="none"
+                    stroke="var(--subtle-foreground)"
+                    strokeWidth="1.1"
+                    strokeDasharray="4 2"
+                    strokeOpacity="0.7"
+                  />
+                  <text
+                    x={labelPos.x + 6}
+                    y={labelPos.y - 3}
+                    fill="var(--subtle-foreground)"
+                    fontSize="9"
+                    fontFamily="var(--font-mono)"
+                  >
+                    {c.elevationM}m
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Unobstructed visible LOS polygon */}
+            <polygon
+              points={viewshedPolygonPoints}
+              fill="var(--terrain-go)"
+              fillOpacity="0.18"
+              stroke="var(--terrain-go)"
+              strokeWidth="1.5"
+            />
+            {/* Obstructed dead-ground shadow rays beyond ridges */}
+            {viewshed.rays
+              .filter((r) => r.obstructed)
+              .map((r) => {
+                const start = projectPoint(r.endLat, r.endLon, bounds);
+                const end = projectPoint(r.tipLat, r.tipLon, bounds);
+                return (
+                  <line
+                    key={r.azimuthDeg}
+                    x1={start.x}
+                    y1={start.y}
+                    x2={end.x}
+                    y2={end.y}
+                    stroke="var(--terrain-nogo)"
+                    strokeWidth="1.4"
+                    strokeDasharray="3 2"
+                    strokeOpacity="0.75"
+                  />
+                );
+              })}
+            <circle
+              cx={observerPt.x}
+              cy={observerPt.y}
+              r={5.5}
+              fill="var(--highlight)"
+              stroke="var(--background)"
+              strokeWidth="2"
+            />
           </g>
         ) : null}
 
-        {/* Vector roads & river estuary on top of basemap/imagery */}
-        <polyline
-          points={polygonToSvgPoints(CIPUNAGARA_ESTUARY, bounds)}
-          fill="none"
-          stroke="var(--info)"
-          strokeWidth="2.5"
-          strokeOpacity="0.7"
-        />
-        <polyline
-          points={polygonToSvgPoints(PANTURA_HIGHWAY, bounds)}
-          fill="none"
-          stroke="var(--muted-foreground)"
-          strokeWidth="3"
-          strokeOpacity="0.75"
-        />
-        <polyline
-          points={polygonToSvgPoints(PORT_ACCESS_CORRIDOR, bounds)}
-          fill="none"
-          stroke="var(--muted-foreground)"
-          strokeDasharray="6 3"
-          strokeWidth="2.5"
-        />
-
-        {/* 3. AI Satellite Change Detection Polygons */}
+        {/* AI Satellite Change Detection Polygons */}
         {changePolygons.map((poly) => {
           const ring = parsePolygonRings(poly.geometryGeojson);
           if (ring.length === 0) return null;
@@ -348,7 +604,24 @@ export function MapCanvas({
           );
         })}
 
-        {/* 4. H3 Narrative Concentration Heatmap */}
+        {/* Multi-Layer Vector Lines (Borders, Roads, Trails, Rail, Rivers, Pipelines, Power, AIS/ADS-B, Infiltration, Smuggling, Current) */}
+        {visibleLines.map((ln) => {
+          const st = lineStyleProps(ln.style);
+          return (
+            <polyline
+              key={ln.id}
+              data-testid={`tactical-line-${ln.id}`}
+              points={polygonToSvgPoints(ln.points, bounds)}
+              fill="none"
+              stroke={st.stroke}
+              strokeWidth={st.width}
+              strokeDasharray={st.dash}
+              strokeOpacity="0.88"
+            />
+          );
+        })}
+
+        {/* H3 Tactical Threat / Activity Density Heatmap */}
         {showHeatmap
           ? heatmapCells.map((cell) => {
               const boundary = cellToBoundary(cell.cellId);
@@ -358,7 +631,7 @@ export function MapCanvas({
                   return `${x.toFixed(1)},${y.toFixed(1)}`;
                 })
                 .join(" ");
-              const alpha = Math.max(0.28, Math.min(0.78, cell.meanConfidence * 0.8));
+              const alpha = Math.max(0.26, Math.min(0.72, cell.meanConfidence * 0.75));
               return (
                 <polygon
                   key={cell.cellId}
@@ -369,19 +642,17 @@ export function MapCanvas({
                   stroke="var(--foreground)"
                   strokeOpacity="0.22"
                   strokeWidth="1"
-                >
-                  <title>{`H3 ${cell.cellId}: ${String(cell.count)} (${Math.round(cell.meanConfidence * 100)}%)`}</title>
-                </polygon>
+                />
               );
             })
           : null}
 
-        {/* 5. Spatial-Temporal Activity Clusters */}
+        {/* Spatial-Temporal Tactical Concentration Clusters */}
         {showClusters
           ? clusters.map((cluster) => {
               if (!cluster.centroid) return null;
               const { x, y } = projectPoint(cluster.centroid.lat, cluster.centroid.lon, bounds);
-              const pxRadius = Math.max(22, cluster.radiusKm * 22);
+              const pxRadius = Math.max(22, cluster.radiusKm * 18);
               const isSelected = cluster.clusterId === selectedClusterId;
               return (
                 // biome-ignore lint/a11y/useSemanticElements: SVG <g> group cannot be replaced by HTML <button>
@@ -404,20 +675,20 @@ export function MapCanvas({
                     cy={y}
                     r={pxRadius}
                     fill="var(--primary)"
-                    fillOpacity="0.14"
+                    fillOpacity="0.13"
                     stroke={isSelected ? "var(--highlight)" : "var(--primary)"}
                     strokeWidth={isSelected ? 2.5 : 1.75}
                     strokeDasharray={isSelected ? undefined : "5 3"}
                   />
                   <text
                     x={x}
-                    y={y - pxRadius - 6}
+                    y={y - pxRadius - 5}
                     textAnchor="middle"
                     fill="var(--foreground)"
                     stroke="var(--background)"
                     strokeWidth="3"
                     paintOrder="stroke"
-                    fontSize="11"
+                    fontSize="10"
                     fontFamily="var(--font-condensed)"
                     fontWeight="600"
                   >
@@ -428,12 +699,138 @@ export function MapCanvas({
             })
           : null}
 
-        {/* 6. Corridor Entity Locations (high + optional low-confidence) */}
+        {/* Layer 5a: Directional BTS Azimuth Sector Cones */}
+        {visiblePoints
+          .filter((pt) => pt.symbol === "bts" && pt.sectorRangeKm && pt.headingDeg !== undefined)
+          .map((bts) => (
+            <polygon
+              key={`cone-${bts.id}`}
+              data-testid="bts-azimuth-cone"
+              points={buildSectorConePoints(
+                bts.lat,
+                bts.lon,
+                bts.headingDeg ?? 0,
+                bts.sectorSpreadDeg ?? 100,
+                bts.sectorRangeKm ?? 4,
+                bounds,
+              )}
+              fill="var(--chart-3)"
+              fillOpacity="0.18"
+              stroke="var(--chart-3)"
+              strokeWidth="1.25"
+              strokeDasharray="3 2"
+            />
+          ))}
+
+        {/* Tactical Point Symbols across Layers 1d, 3b, 3c, 4a-4c, 5a-5c, 6c, 7a-7b */}
+        {visiblePoints.map((pt) => {
+          const { x, y } = projectPoint(pt.lat, pt.lon, bounds);
+          const isSelected = pt.id === selectedFeatureId;
+          const isBlue = pt.symbol === "bft";
+          const isRed = pt.symbol === "red";
+          const isThermal = pt.symbol === "thermal";
+          const isObvit = pt.symbol === "obvitnas" || pt.symbol === "medevac";
+
+          return (
+            // biome-ignore lint/a11y/useSemanticElements: SVG <g> group cannot be replaced by HTML <button>
+            <g
+              key={pt.id}
+              data-testid={`tactical-pt-${pt.id}`}
+              role="button"
+              tabIndex={0}
+              aria-label={pt.code}
+              onClick={() => onSelectTacticalPoint(pt)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelectTacticalPoint(pt);
+                }
+              }}
+              className="cursor-pointer"
+            >
+              {isSelected ? (
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={14}
+                  fill="none"
+                  stroke="var(--highlight)"
+                  strokeWidth="2.5"
+                />
+              ) : null}
+
+              {/* Distinct NATO APP-6 / Tactical Symbology (shape + colour + text code) */}
+              {isBlue ? (
+                <rect
+                  x={x - 8}
+                  y={y - 6}
+                  width="16"
+                  height="12"
+                  rx="1.5"
+                  fill="var(--force-blue)"
+                  stroke="var(--background)"
+                  strokeWidth="1.8"
+                />
+              ) : isRed ? (
+                <polygon
+                  points={`${x},${y - 9} ${x + 9},${y} ${x},${y + 9} ${x - 9},${y}`}
+                  fill="var(--force-red)"
+                  stroke="var(--background)"
+                  strokeWidth="1.8"
+                />
+              ) : isThermal ? (
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={7}
+                  fill="var(--warning)"
+                  stroke="var(--destructive)"
+                  strokeWidth="2"
+                />
+              ) : isObvit ? (
+                <rect
+                  x={x - 6.5}
+                  y={y - 6.5}
+                  width="13"
+                  height="13"
+                  rx="2"
+                  fill="var(--chart-4)"
+                  stroke="var(--background)"
+                  strokeWidth="1.8"
+                />
+              ) : (
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={5.8}
+                  fill="var(--primary)"
+                  stroke="var(--background)"
+                  strokeWidth="1.6"
+                />
+              )}
+
+              <text
+                x={x + 10}
+                y={y + 3.5}
+                fill="var(--foreground)"
+                stroke="var(--background)"
+                strokeWidth="2.8"
+                paintOrder="stroke"
+                fontSize="9.5"
+                fontFamily="var(--font-mono)"
+                fontWeight="600"
+              >
+                {pt.code}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Entity Locations (High + Optional Low-Confidence) */}
         {locations.map((loc) => {
           if (!loc.location) return null;
           const { x, y } = projectPoint(loc.location.lat, loc.location.lon, bounds);
           const lowConf = (loc.confidence?.score ?? 1) < 0.5;
-          const alignEnd = x > VIEWBOX_WIDTH * 0.58;
           return (
             // biome-ignore lint/a11y/useSemanticElements: SVG <g> group cannot be replaced by HTML <button>
             <g
@@ -452,31 +849,17 @@ export function MapCanvas({
               className="cursor-pointer"
             >
               <polygon
-                points={`${x},${y - 8} ${x + 7},${y + 6} ${x - 7},${y + 6}`}
+                points={`${x},${y - 7} ${x + 6},${y + 5} ${x - 6},${y + 5}`}
                 fill={lowConf ? "var(--surface-inset)" : "var(--entity-location)"}
                 stroke={lowConf ? "var(--confidence-low)" : "var(--background)"}
                 strokeDasharray={lowConf ? "2 2" : undefined}
-                strokeWidth="1.75"
+                strokeWidth="1.6"
               />
-              <text
-                x={alignEnd ? x - 10 : x + 10}
-                y={y + 4}
-                textAnchor={alignEnd ? "end" : "start"}
-                fill={lowConf ? "var(--muted-foreground)" : "var(--foreground)"}
-                stroke="var(--background)"
-                strokeWidth="3"
-                paintOrder="stroke"
-                fontSize="11"
-                fontFamily="var(--font-condensed)"
-                fontWeight="600"
-              >
-                {loc.displayName}
-              </text>
             </g>
           );
         })}
 
-        {/* 7. Ground Events Layer */}
+        {/* Ground Conflict & Tactical Incident Markers */}
         {showEvents
           ? events.map((ev) => {
               if (!ev.location) return null;
@@ -503,7 +886,7 @@ export function MapCanvas({
                     <circle
                       cx={x}
                       cy={y}
-                      r={16}
+                      r={15}
                       fill="none"
                       stroke="var(--highlight)"
                       strokeWidth="2.5"
@@ -512,7 +895,7 @@ export function MapCanvas({
                   <circle
                     cx={x}
                     cy={y}
-                    r={7.5}
+                    r={7}
                     fill="var(--entity-event)"
                     stroke={isHighlighted ? "var(--highlight)" : "var(--background)"}
                     strokeWidth="2"
@@ -522,7 +905,7 @@ export function MapCanvas({
             })
           : null}
 
-        {/* 8. Active or In-Progress AOI Rectangle */}
+        {/* Active or In-Progress AOI Rectangle */}
         {aoi
           ? (() => {
               const nw = projectPoint(aoi.maxLat, aoi.minLon, bounds);
@@ -556,7 +939,7 @@ export function MapCanvas({
           />
         ) : null}
 
-        {/* Before/After Swipe Compare Divider (amber attention handle) */}
+        {/* Before/After Swipe Compare Divider */}
         {showSatellite && compareMode ? (
           <g data-testid="swipe-divider">
             <line
@@ -568,16 +951,16 @@ export function MapCanvas({
               strokeWidth="2.5"
             />
             <rect
-              x={swipeX - 56}
+              x={swipeX - 58}
               y={14}
-              width="50"
+              width="52"
               height="20"
               rx="3"
               fill="var(--popover)"
               stroke="var(--border)"
             />
             <text
-              x={swipeX - 31}
+              x={swipeX - 32}
               y={28}
               textAnchor="middle"
               fill="var(--foreground)"
@@ -589,14 +972,14 @@ export function MapCanvas({
             <rect
               x={swipeX + 6}
               y={14}
-              width="50"
+              width="52"
               height="20"
               rx="3"
               fill="var(--popover)"
               stroke="var(--border)"
             />
             <text
-              x={swipeX + 31}
+              x={swipeX + 32}
               y={28}
               textAnchor="middle"
               fill="var(--foreground)"
@@ -609,7 +992,16 @@ export function MapCanvas({
         ) : null}
       </svg>
 
-      {/* Accessible keyboard/pointer range slider for Before/After Swipe Compare */}
+      {/* Top-Left Tactical Telemetry HUD (Cursor WGS84 + DEM Spot Elevation) */}
+      <div className="pointer-events-none absolute top-2 left-2 flex flex-wrap items-center gap-2 rounded-sm border border-border bg-popover/90 px-2 py-1 font-mono text-xs text-foreground tabular-nums shadow-elevation-1">
+        <span>
+          {cursorReadout.lat.toFixed(4)}°N, {cursorReadout.lon.toFixed(4)}°E
+        </span>
+        <span className="text-muted-foreground">·</span>
+        <span>DEM {cursorReadout.elevM}m</span>
+      </div>
+
+      {/* Accessible Before/After Swipe Range Slider */}
       {showSatellite && compareMode ? (
         <div className="pointer-events-auto absolute inset-x-6 bottom-8 flex items-center gap-3 rounded-md border border-border bg-popover/95 px-3 py-1.5 shadow-elevation-3">
           <span className="text-xs font-medium text-muted-foreground">{t("map.swipeLabel")}</span>
@@ -626,10 +1018,9 @@ export function MapCanvas({
         </div>
       ) : null}
 
-      {/* Mandatory OpenStreetMap + local PMTiles attribution (ADR-0002, Spec 004 FR-001) */}
+      {/* Mandatory OpenStreetMap + Self-Hosted Attribution */}
       <div className="pointer-events-none absolute right-2 bottom-1.5 rounded-xs bg-card/90 px-2 py-0.5 text-xs text-subtle-foreground">
-        © OpenStreetMap contributors (ODbL) · PMTiles Indonesia Offline · Sentinel-2 / Landsat
-        (DUMMY)
+        © OpenStreetMap contributors (ODbL) · PMTiles Offline · Multi-Sensor COP (DUMMY)
       </div>
     </div>
   );

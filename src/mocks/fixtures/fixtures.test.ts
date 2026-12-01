@@ -12,16 +12,12 @@ import { GeoEventSchema } from "@/gen/geosint/geo/v1/geo_pb";
 import { SourceMode, SourceModeEntrySchema } from "@/gen/geosint/records/v1/records_pb";
 import { TimelineEventSchema } from "@/gen/geosint/timeline/v1/timeline_pb";
 import { buildFixtureDb, type FixtureDb } from "./build";
-import { EXPECTED_SCHEMA_VERSION, parsePersonaManifest } from "./personas";
-import manifestJson from "./personas.json";
-
-const manifest = () => parsePersonaManifest(manifestJson);
+import { TACTICAL_LINES, TACTICAL_POINTS, TACTICAL_POLYGONS } from "./tactical-data";
 
 function bytes<S extends DescMessage>(schema: S, items: MessageShape<S>[]): number[][] {
   return items.map((item) => Array.from(toBinary(schema, item)));
 }
 
-// Every message in the db, including the Map values, as bytes in a stable order.
 function serialize(db: FixtureDb) {
   const entries = <S extends DescMessage>(schema: S, map: Map<string, MessageShape<S>[]>) =>
     [...map.entries()]
@@ -40,54 +36,13 @@ function serialize(db: FixtureDb) {
   };
 }
 
-function keysOf(value: unknown, found: Set<string> = new Set()): Set<string> {
-  if (Array.isArray(value)) {
-    for (const item of value) keysOf(item, found);
-  } else if (typeof value === "object" && value !== null) {
-    for (const [key, child] of Object.entries(value)) {
-      found.add(key);
-      keysOf(child, found);
-    }
-  }
-  return found;
-}
-
-describe("parsePersonaManifest", () => {
-  it("accepts the shipped persona file", () => {
-    expect(manifest().personas.map((p) => p.persona_id)).toEqual([
-      "persona-a",
-      "persona-b",
-      "persona-c",
-    ]);
-  });
-
-  it("rejects a wrong schema_version with the documented message", () => {
-    expect(() => parsePersonaManifest({ ...manifestJson, schema_version: "9.9.9" })).toThrow(
-      `Persona manifest schema_version 9.9.9 is not supported (expected ${EXPECTED_SCHEMA_VERSION})`,
-    );
-  });
-
-  it("rejects a manifest with no schema_version", () => {
-    expect(() => parsePersonaManifest({ personas: [] })).toThrow(/schema_version/);
-  });
-
-  it("rejects a persona whose handles are not strings", () => {
-    const broken = {
-      ...manifestJson,
-      personas: [{ ...manifestJson.personas[0], handles: { x: 1 } }],
-    };
-
-    expect(() => parsePersonaManifest(broken)).toThrow(/malformed/);
-  });
-});
-
-describe("buildFixtureDb", () => {
+describe("buildFixtureDb (7-layer tactical GEOSINT without anonymous profiling)", () => {
   it("builds the same db twice, byte for byte", () => {
-    expect(serialize(buildFixtureDb(manifest()))).toEqual(serialize(buildFixtureDb(manifest())));
+    expect(serialize(buildFixtureDb())).toEqual(serialize(buildFixtureDb()));
   });
 
   it("gives every entity and relationship a confidence and at least one source", () => {
-    const db = buildFixtureDb(manifest());
+    const db = buildFixtureDb();
 
     expect(db.entities.length).toBeGreaterThan(0);
     for (const item of [...db.entities, ...db.relationships]) {
@@ -98,7 +53,7 @@ describe("buildFixtureDb", () => {
   });
 
   it("marks every source reference isDummy (CLAUDE.md rule 4)", () => {
-    const db = buildFixtureDb(manifest());
+    const db = buildFixtureDb();
 
     const sources = [
       ...db.entities.flatMap((e) => e.sources),
@@ -111,17 +66,20 @@ describe("buildFixtureDb", () => {
     expect(sources.filter((s) => !s.isDummy)).toEqual([]);
   });
 
-  it("configures PERSON and PHONE records as dummy so the DUMMY indicator shows", () => {
-    const db = buildFixtureDb(manifest());
+  it("configures sourceModes as dummy so the DUMMY indicator shows", () => {
+    const db = buildFixtureDb();
 
     expect(db.sourceModes.length).toBeGreaterThan(0);
     expect(db.sourceModes.every((m) => m.mode === SourceMode.DUMMY)).toBe(true);
   });
 
-  it("holds no identity, phone or plate-like keys in the persona file or the built entities", () => {
-    const db = buildFixtureDb(manifest());
-    const keys = keysOf(manifestJson);
+  it("TC-701 holds zero social-media @handles, personal device profiling, or forbidden PII keys", () => {
+    const db = buildFixtureDb();
+    const keys = new Set<string>();
     for (const entity of db.entities) {
+      expect(entity.displayName.startsWith("@")).toBe(false);
+      expect(entity.attrs.handle).toBeUndefined();
+      expect(entity.attrs.platform).toBeUndefined();
       for (const key of Object.keys(entity.attrs)) keys.add(key);
     }
 
@@ -130,14 +88,14 @@ describe("buildFixtureDb", () => {
   });
 
   it("builds the three documented cases, with case-003 closed and not owned by the mock user", () => {
-    const db = buildFixtureDb(manifest());
+    const db = buildFixtureDb();
 
     expect(db.cases.map((c) => c.id)).toEqual(["case-001", "case-002", "case-003"]);
     expect(db.cases[2]?.members.some((m) => m.userId === "mock-user")).toBe(false);
   });
 
-  it("TC-011 builds the unified GEOSINT scenario with narrative, event, media, location (high and low confidence), person, account and device entities", () => {
-    const db = buildFixtureDb(manifest());
+  it("TC-011 seeds tactical GEOSINT entities and 7-layer map spatial features", () => {
+    const db = buildFixtureDb();
     const types = new Set(db.entities.map((e) => e.type));
 
     expect(types).toEqual(
@@ -155,6 +113,8 @@ describe("buildFixtureDb", () => {
     expect(locations.some((l) => (l.confidence?.score ?? 0) >= 0.8)).toBe(true);
     expect(locations.some((l) => (l.confidence?.score ?? 1) < 0.5)).toBe(true);
     expect(db.relationships.some((r) => r.type === RelationshipType.CO_ACTIVE_WITH)).toBe(true);
-    expect(db.relationships.some((r) => r.type === RelationshipType.SHARES_CONTENT)).toBe(true);
+    expect(TACTICAL_POLYGONS.length).toBeGreaterThan(8);
+    expect(TACTICAL_LINES.length).toBeGreaterThan(10);
+    expect(TACTICAL_POINTS.length).toBeGreaterThan(15);
   });
 });

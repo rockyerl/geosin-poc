@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
-  <rect width="800" height="500" fill="#091522"/>
-  <path d="M0 190 Q210 175 410 150 T800 185 L800 500 L0 500 Z" fill="#1c2930"/>
-  <path d="M470 165 L690 180 L680 285 L455 265 Z" fill="#c98a2c"/>
-  <path d="M350 142 L448 138 L455 225 L342 220 Z" fill="#e0a93b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600">
+  <rect width="960" height="600" fill="#09131d"/>
+  <polygon points="0,0 820,0 790,150 745,280 710,420 650,530 560,600 0,600" fill="#23303d"/>
+  <polygon points="270,120 345,126 338,174 264,168" fill="#e09f3e" opacity="0.92"/>
+  <polygon points="695,335 748,340 738,392 686,386" fill="#f4b942" opacity="0.95"/>
+  <rect x="520" y="385" width="95" height="58" fill="#d98a2b" opacity="0.82"/>
 </svg>

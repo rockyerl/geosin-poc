@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "GEOSINT",
-    "tagline": "Geospatial and open-source correlation workstation"
+    "tagline": "Geospatial intelligence and common operational picture workstation"
   },
   "preferences": {
     "title": "Display preferences",
@@ -44,7 +44,7 @@
     "changePurpose": "Change purpose",
     "switchCase": "Switch case",
     "logout": "Log out",
-    "userMenu": "Account and preferences"
+    "userMenu": "Session preferences"
   },
   "palette": {
     "open": "Commands",
@@ -81,7 +81,7 @@
     "empty": "You are not a member of any case. Create a case to start.",
     "purpose": {
       "label": "Purpose",
-      "default": "Monitoring narrative, field event, and satellite imagery correlation (dummy)",
+      "default": "7-layer geospatial operational analysis, tactical terrain, and METOC readiness (dummy)",
       "hint": "Why you are opening this case. Stored in the audit log.",
       "count": "{{count}}/{{max}}"
     },
@@ -103,47 +103,47 @@
     "empty": "No data for this case yet.",
     "map": {
       "title": "Map",
-      "description": "Satellite imagery, narrative account concentration, and ground event correlation.",
-      "probe": "{{count}} events available"
+      "description": "7-layer common operational picture: multi-sensor imagery, LOS/CCM terrain, vital infrastructure, SIGINT/AIS/BFT, human geography, and METOC.",
+      "probe": "{{count}} field incidents"
     },
     "search": {
       "title": "Search",
-      "description": "Find narratives, accounts, locations, events, and actors.",
-      "probe": "{{count}} entities available from the API"
+      "description": "Find vital infrastructure, imagery products, SIGINT/AIS sensors, BFT/Red Force units, and incidents.",
+      "probe": "{{count}} intelligence objects available"
     },
     "graph": {
       "title": "Link chart",
-      "description": "Actor network, narrative spreader accounts, shared devices, and ground events.",
-      "probe": "{{nodes}} nodes, {{links}} links around pinned entities"
+      "description": "Tactical network mapping across field units, SIGINT/AIS sensors, smuggling corridors, clan ties, and vital assets.",
+      "probe": "{{nodes}} nodes, {{links}} links around active focus"
     },
     "timeline": {
       "title": "Timeline",
-      "description": "Temporal activity correlation, simultaneous windows, and timezone patterns.",
-      "probe": "{{count}} events for pinned entities"
+      "description": "Temporal multi-sensor correlation, tactical movements, and 48-hour METOC operational readiness windows.",
+      "probe": "{{count}} pinned detections"
     },
     "notFound": "This page does not exist.",
     "backToCases": "Back to cases"
   },
   "search": {
-    "subtitle": "Streaming search across narratives, accounts, field events, locations, and devices.",
+    "subtitle": "Streaming search across imagery products, terrain/vital nodes, SIGINT/AIS/ADS-B sensors, tactical units, and socio-geographic context.",
     "inputLabel": "Search entities",
-    "placeholder": "Search narratives, @handles, locations, or events…",
-    "filterAria": "Filter by entity type",
-    "allTypes": "All types",
-    "resultsAria": "Entity search results",
+    "placeholder": "Search vital assets, MMSI/ICAO, BTS Cell ID, BFT/Red units, or incidents…",
+    "filterAria": "Filter geospatial categories",
+    "allTypes": "All categories",
+    "resultsAria": "Geospatial object search results",
     "sourceCount": "{{count}} sources",
-    "empty": "No entities match this query or type filter.",
-    "selectPrompt": "Select an entity from the list to inspect its details and provenance."
+    "empty": "No objects match this query or category filter.",
+    "selectPrompt": "Select an object from the list to inspect its geospatial attributes and provenance."
   },
   "entity": {
     "types": {
-      "narrative": "Narrative",
-      "account": "Account",
-      "person": "Actor",
-      "location": "Location",
-      "event": "Event",
-      "media": "Media item",
-      "device": "Device",
+      "narrative": "Sector Focus",
+      "account": "Human Geography",
+      "person": "Tactical Unit",
+      "location": "Terrain & Vital Node",
+      "event": "Field Incident",
+      "media": "Imagery Product",
+      "device": "Sensor & Transmitter",
       "unspecified": "Unspecified"
     },
     "confidence": {
@@ -164,25 +164,25 @@
         "unspecified": "Unspecified"
       },
       "signals": {
-        "exactIdentifier": "Exact identifier match",
-        "usernameReuse": "Username reuse",
-        "deviceExif": "Device EXIF trace",
-        "timezone": "Timezone pattern",
-        "placeMention": "Place mention",
-        "exifGps": "Media GPS coordinates",
-        "network": "Network connectivity",
-        "stylometry": "Writing style similarity",
-        "face": "Face biometric similarity",
-        "recordMatch": "Record match",
-        "coActivity": "Simultaneous co-activity",
-        "narrativeOverlap": "Narrative overlap",
-        "temporalSync": "Temporal synchronization",
+        "exactIdentifier": "Technical identifier match",
+        "usernameReuse": "Callsign reuse",
+        "deviceExif": "Sensor metadata",
+        "timezone": "Timezone synchronization",
+        "placeMention": "Sector georeference",
+        "exifGps": "Telemetry GPS coordinates",
+        "network": "Tactical connectivity",
+        "stylometry": "Message structure pattern",
+        "face": "Visual object classification",
+        "recordMatch": "Asset registry match",
+        "coActivity": "Simultaneous multi-sensor correlation",
+        "narrativeOverlap": "Operational sector overlap",
+        "temporalSync": "Tactical temporal sync",
         "unspecified": "General signal"
       }
     },
     "indicator": {
       "label": "Indicator",
-      "hint": "Algorithmic inference shown as a lead indicator, never standalone proof."
+      "hint": "Algorithmic multi-sensor fusion shown as a lead indicator, never standalone proof."
     },
     "logged": {
       "label": "Audit logged",
@@ -206,39 +206,118 @@
       "notFound": "Entity not found.",
       "backToSearch": "Back to search",
       "coordinates": "Geospatial coordinates (WGS84)",
-      "attributes": "Entity attributes",
-      "noAttributes": "No extra attributes on this entity."
+      "attributes": "Tactical & geospatial attributes",
+      "noAttributes": "No extra attributes on this object."
     },
     "sources": {
       "empty": "No sources recorded.",
       "copyHash": "Copy SHA-256 hash",
       "viewRaw": "View raw",
       "rawTitle": "Raw source object preview",
-      "connectorLabel": "Collector connector"
+      "connectorLabel": "Sensor connector"
     },
     "relationships": {
-      "empty": "No relationships recorded for this entity.",
+      "empty": "No relationships recorded for this object.",
       "types": {
-        "owns": "Owns account",
-        "usesDevice": "Uses device",
-        "follows": "Follows",
-        "mentions": "Mentions place or event",
-        "repliesTo": "Replies to",
-        "sharesContent": "Spreads narrative or content",
-        "coActiveWith": "Co-active with",
-        "locatedAt": "Located at",
-        "participatedIn": "Participated in event",
-        "sameAsCandidate": "Same-entity candidate",
+        "owns": "Controls asset",
+        "usesDevice": "Detected on sensor/transmitter",
+        "follows": "Kinship / clan tie",
+        "mentions": "Covers node or incident",
+        "repliesTo": "Responds to",
+        "sharesContent": "Linked to logistics / imagery",
+        "coActiveWith": "Simultaneously active with",
+        "locatedAt": "Positioned at",
+        "participatedIn": "Involved in incident",
+        "sameAsCandidate": "Same-object candidate",
         "unspecified": "Other link"
       }
     }
   },
   "map": {
-    "canvasAria": "Indonesia corridor geospatial map canvas",
-    "controlsAria": "Map layer and satellite imagery controls",
-    "correlationAria": "Ground event correlation and activity cluster panel",
-    "narrativeLabel": "Monitored narrative",
-    "satelliteSection": "Satellite imagery layer",
+    "canvasAria": "7-layer combined operational geospatial map canvas",
+    "controlsAria": "7-layer geospatial and remote sensing controls",
+    "correlationAria": "Tactical inspector, incident correlation, terrain, and METOC panel",
+    "inspectorTabsAria": "Right inspector panel mode",
+    "tabIntel": "Inspector & Correlation",
+    "tabTerrainMetoc": "Terrain & METOC",
+    "narrativeLabel": "Active operational sector",
+    "layersCatalogTitle": "7-Layer GEOSINT Catalog",
+    "presetAllLayers": "All 7 layers",
+    "presetTacticalSigint": "Tactical & SIGINT",
+    "presetTerrainMetoc": "Terrain & METOC",
+    "groups": {
+      "L1": "1. Imagery & Remote Sensing",
+      "L2": "2. Elevation & Terrain",
+      "L3": "3. Foundation Vectors & Borders",
+      "L4": "4. Vital Assets & Infrastructure",
+      "L5": "5. Tactical, SIGINT & Tracking",
+      "L6": "6. Human Geography & Conflict",
+      "L7": "7. Environment & METOC"
+    },
+    "sublayers": {
+      "1a": "1a. Optical Satellite (VHR/Multispectral)",
+      "1b": "1b. SAR Radar (All-Weather/Canopy)",
+      "1c": "1c. Aerial & UAV Orthophoto",
+      "1d": "1d. Thermal & Infrared (SWIR/TIR)",
+      "2a": "2a. DEM / DTM / DSM Elevation",
+      "2b": "2b. Contours, Slope & Viewshed (LOS)",
+      "2c": "2c. Cross-Country Mobility (CCM)",
+      "3a": "3a. National, Maritime & AOR Borders",
+      "3b": "3b. Roads, Bridges, Airstrip & DZ",
+      "3c": "3c. Hydrography & Fording Sites",
+      "3d": "3d. Building & Settlement Footprints",
+      "4a": "4a. National Vital Objects (Obvitnas)",
+      "4b": "4b. Logistics, Fuel Depot & Medevac",
+      "4c": "4c. Gov, Border Posts & Command",
+      "5a": "5a. BTS Azimuth & GSM Checkposts",
+      "5b": "5b. Maritime AIS & Aviation ADS-B",
+      "5c": "5c. Blue Force (BFT) & Red Force",
+      "6a": "6a. Demographics, Language & Clans",
+      "6b": "6b. Conflict Incidents & Smuggling",
+      "6c": "6c. Sympathizer, IDP & Safe Zones",
+      "7a": "7a. Tactical Meteorology & Weather",
+      "7b": "7b. Oceanography & Landing Beach"
+    },
+    "sensorModeAria": "Remote sensing sensor mode",
+    "sensors": {
+      "optical": "1a Optical VHR",
+      "sar": "1b SAR Radar",
+      "uav": "1c UAV Ortho",
+      "thermal": "1d SWIR / TIR"
+    },
+    "terrain": {
+      "observerLabel": "Viewshed (LOS) observation post",
+      "viewshedRange": "Line-of-sight range",
+      "losTitle": "Line-of-Sight (LOS) Analysis",
+      "opBukit412": "Hill 412 Observation Post",
+      "opPunggungan": "Central Ridge Watchtower",
+      "opMenaraPantai": "Coastal Watchtower"
+    },
+    "ccm": {
+      "modeLabel": "Cross-country maneuver mode",
+      "tracked": "Tracked",
+      "wheeled4x4": "Tactical 4x4",
+      "foot": "Dismounted",
+      "panelTitle": "Cross-Country Mobility (CCM)",
+      "zoneCoastalFirm": "Coastal Alluvial Belt",
+      "zoneValley": "Mixed Plantation Valley",
+      "zoneMangrove": "Tidal Mangrove Swamp",
+      "zoneSteepRidge": "Steep Dense Canopy Ridge",
+      "soilAlluvialFirm": "Firm soil CI 165",
+      "soilLaterite": "Medium laterite CI 92",
+      "soilPeatSoft": "Soft mud CI 28",
+      "soilKarstSteep": "Steep rock >32°"
+    },
+    "metoc": {
+      "panelTitle": "Tactical Weather & Oceanography (METOC)",
+      "wind": "Surface wind",
+      "visibility": "Visibility & cloud",
+      "tideWave": "Tide & significant wave",
+      "tempRain": "Temp & precipitation",
+      "uavStatus": "UAV / Medevac flight readiness",
+      "landingStatus": "Amphibious beach landing"
+    },
+    "satelliteSection": "Show remote-sensing raster",
     "sceneDate": "Acquisition date",
     "cloudCover": "{{pct}}% cloud",
     "bandPresetLabel": "Satellite spectral composite",
@@ -247,92 +326,93 @@
     "swipeLabel": "Imagery compare slider",
     "beforeShort": "Before",
     "afterShort": "After",
-    "detectChange": "Detect land change (AI)",
+    "detectChange": "Detect change & anomalies (AI)",
     "detectingProgress": "Detecting change ({{pct}}%)…",
-    "changeSummary": "{{count}} land-change zones detected",
+    "changeSummary": "{{count}} change & anomaly polygons detected",
     "changeTypes": {
-      "vegetationLoss": "Vegetation loss",
-      "builtUpGain": "New built-up area",
+      "vegetationLoss": "Canopy clearing",
+      "builtUpGain": "New construction",
       "water": "Waterline shift"
     },
-    "analyticLayers": "Open-source analytic layers",
-    "heatmapToggle": "Narrative concentration heatmap (H3)",
-    "clustersToggle": "Account activity clusters",
-    "eventsToggle": "Ground event markers",
-    "lowConfidenceToggle": "Show low-confidence locations",
-    "legendTitle": "Narrative activity intensity (H3)",
-    "legendTotal": "{{count}} signals",
+    "analyticLayers": "Density analytics & confidence filter",
+    "heatmapToggle": "Tactical threat density heatmap (H3)",
+    "clustersToggle": "Multi-sensor concentration zones",
+    "eventsToggle": "Tactical contact & incident markers",
+    "lowConfidenceToggle": "Show estimated sites (< 50%)",
+    "legendTitle": "Tactical activity intensity (H3)",
+    "legendTotal": "{{count}} detections",
     "legendLow": "Sparse",
-    "legendHigh": "Dense",
+    "legendHigh": "Intense",
     "aoiSection": "Area of interest (AOI)",
     "aoiDraw": "Draw AOI box",
     "aoiDrawing": "Drag on canvas…",
-    "aoiFocusBerth": "Focus berth sector",
+    "aoiFocusBerth": "Focus landing beach",
     "aoiExport": "Download GeoJSON",
     "aoiClear": "Clear area bounds",
-    "clusterLabel": "Account activity cluster",
-    "membersShort": "entities",
-    "correlationTitle": "Ground event correlations",
-    "correlationSubtitle": "Spatio-temporal correlation ranking against the active narrative surge.",
-    "correlationEmpty": "No correlated events found.",
+    "clusterLabel": "Multi-sensor concentration zone",
+    "membersShort": "elements",
+    "correlationTitle": "Spatio-temporal incident correlations",
+    "correlationSubtitle": "Sensor detection correlation ranking against field incidents in the active sector.",
+    "correlationEmpty": "No correlated incidents found.",
     "lagLabel": "Time lag",
     "strengthLabel": "Strength",
-    "selectedClusterTitle": "Selected cluster members",
+    "selectedClusterTitle": "Elements in selected cluster",
     "timeFilterActive": "Time window filter active",
     "clearTimeFilter": "Clear time filter"
   },
   "timeline": {
-    "lanesAria": "Entity activity timeline lanes",
+    "lanesAria": "Multi-sensor detection timeline lanes",
     "bucketLabel": "Time bucket interval",
     "modeLabel": "Lane display mode",
     "modes": {
       "lanes": "Separate lanes",
       "stacked": "Stacked view"
     },
-    "timezoneLabel": "Display timezone",
-    "overlayEvents": "Overlay ground event markers",
-    "overlapSummary": "{{count}} simultaneous activity windows detected",
-    "overlapLegend": "Amber band marks ≥ 2 entities active together",
-    "eventsRowLabel": "Correlated ground events",
+    "timezoneLabel": "Operational timezone",
+    "overlayEvents": "Overlay field incident markers",
+    "overlapSummary": "{{count}} simultaneous multi-sensor windows",
+    "overlapLegend": "Amber band marks ≥ 2 sensors/units active together",
+    "eventsRowLabel": "Correlated tactical incidents",
     "brushLabel": "Cross-view time window filter",
     "brushStart": "Window start",
     "brushEnd": "Window end",
-    "focusSurge": "Focus pre-event surge",
+    "focusSurge": "Focus pre-incident window",
     "resetBrush": "Reset window",
-    "bucketEventsAria": "Activities inside the selected bucket",
-    "bucketEventsTitle": "Activity breakdown in this time bucket",
-    "bucketEventsEmpty": "No recorded activities in this bucket.",
-    "openEntity": "Open entity detail",
-    "rhythmTitle": "Weekly hour rhythm (7 × 24)",
-    "days": {
-      "mon": "Monday",
-      "tue": "Tuesday",
-      "wed": "Wednesday",
-      "thu": "Thursday",
-      "fri": "Friday",
-      "sat": "Saturday",
-      "sun": "Sunday"
+    "bucketEventsAria": "Detections inside the selected bucket",
+    "bucketEventsTitle": "Sensor detection breakdown in this bucket",
+    "bucketEventsEmpty": "No detections recorded in this bucket.",
+    "openEntity": "Open object detail",
+    "metocAria": "48-hour tactical weather and tidal readiness matrix",
+    "metocTitle": "Tactical Weather & Oceanography Window Matrix",
+    "metocSubtitle": "Forecast wind, visibility, rainfall, tide stage, and operational readiness for UAV sorties and beach landing.",
+    "metocCols": {
+      "window": "Time window",
+      "wind": "Wind",
+      "visRain": "Visibility & Rain",
+      "tideSea": "Tide, Wave & Current",
+      "uav": "UAV / Air",
+      "landing": "Beach Landing"
     }
   },
   "graph": {
-    "canvasAria": "Actor and narrative link chart canvas",
+    "canvasAria": "Tactical and sensor network link chart canvas",
     "depthLabel": "Network expansion depth",
     "layoutLabel": "Network layout",
     "layouts": {
       "fcose": "Force-directed (fcose)",
       "concentric": "Concentric by degree",
-      "hierarchical": "Hierarchy narrative to actor"
+      "hierarchical": "Hierarchy sector to unit"
     },
     "minConfidence": "Minimum confidence",
     "pinNode": "Pin node position",
-    "findCoActivity": "Find co-activity",
+    "findCoActivity": "Multi-sensor correlation",
     "pathFrom": "Start node",
     "pathTo": "Target node",
     "shortestPath": "Trace shortest path",
     "layoutName": "Saved layout name",
     "saveLayout": "Save layout",
     "truncatedBanner": "Network results were truncated by the server node limit. Tighten filters to inspect all links.",
-    "coActivityActive": "Highlighting accounts spreading the active narrative simultaneously within a 1-hour window.",
+    "coActivityActive": "Highlighting tactical elements, GSM checkposts, and AIS tracks detected synchronously within a 1-hour window.",
     "legendHint": "Double-click a node to expand neighbours · Drag to pin position",
     "legendDashed": "Dashed edge = low confidence (< 50%), dimmed node = outside active focus"
   },

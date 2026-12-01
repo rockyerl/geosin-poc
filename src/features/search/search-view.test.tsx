@@ -6,7 +6,7 @@ import id from "@/locales/id/common.json";
 import { renderApp } from "@/test/render-app";
 import { SearchView } from "./search-view";
 
-const CASE = { id: "case-001", title: "Operasi Koridor Pesisir Utara (dummy)" };
+const CASE = { id: "case-001", title: "Operasi Gabungan Pesisir & Perbatasan Sebatik (dummy)" };
 
 async function renderSearch() {
   useSelectionBus.getState().reset();
@@ -25,26 +25,24 @@ async function renderSearch() {
   return { user, ...view };
 }
 
-describe("SearchView and EntityDetailPanel", () => {
+describe("SearchView and EntityDetailPanel (Tactical GEOSINT)", () => {
   beforeEach(() => {
     useSelectionBus.getState().reset();
   });
 
-  it("TC-001 streams search results for the scenario handle, filters by entity type, and opens its detail panel", async () => {
+  it("TC-001 streams search results for tactical AIS/SIGINT identifiers and opens the detail panel", async () => {
     const { user } = await renderSearch();
 
     const input = screen.getByRole("textbox", { name: id.search.inputLabel });
-    await user.type(input, "@bayu_pesisir_dummy");
+    await user.type(input, "525019440");
 
     const list = await screen.findByRole("listbox", { name: id.search.resultsAria });
-    const option = await within(list).findByRole("option", { name: /@bayu_pesisir_dummy/ });
+    const option = await within(list).findByRole("option", { name: /MV Karang Jaya/ });
     expect(option).toBeInTheDocument();
 
     const detail = await screen.findByRole("region", { name: id.entity.detail.ariaLabel });
-    expect(
-      within(detail).getByRole("heading", { name: "@bayu_pesisir_dummy" }),
-    ).toBeInTheDocument();
-    expect(within(detail).getAllByText("telegram").length).toBeGreaterThan(0);
+    expect(within(detail).getByRole("heading", { name: /AIS MMSI 525019440/ })).toBeInTheDocument();
+    expect(within(detail).getAllByText(/525019440/).length).toBeGreaterThan(0);
   });
 
   it("TC-002 shows visible confidence, provenance sources (SHA-256) and DUMMY badges on entities", async () => {
@@ -54,17 +52,15 @@ describe("SearchView and EntityDetailPanel", () => {
     expect(within(detail).getAllByText(id.shell.dummy.label).length).toBeGreaterThan(0);
     expect(within(detail).getAllByText(/SHA-256:/).length).toBeGreaterThan(0);
 
-    // View raw opens the audited preview dialog.
     const rawButtons = within(detail).getAllByRole("button", { name: id.entity.sources.viewRaw });
     await user.click(rawButtons[0]!);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(id.entity.sources.rawTitle)).toBeInTheDocument();
   });
 
-  it("syncs narrative selection to the selection bus and navigates to Map on 'Show on map'", async () => {
+  it("syncs sector selection to the selection bus and navigates to Map on 'Show on map'", async () => {
     const { user } = await renderSearch();
 
-    // First entity in the unified scenario is ent-nar-001 (NARRATIVE).
     const detail = await screen.findByRole("region", { name: id.entity.detail.ariaLabel });
     await user.click(within(detail).getByRole("button", { name: id.entity.actions.showOnMap }));
 

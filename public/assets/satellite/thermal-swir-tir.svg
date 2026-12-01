@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600">
+  <defs>
+    <radialGradient id="heatBloom" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff7bc"/>
+      <stop offset="35%" stop-color="#f97316"/>
+      <stop offset="70%" stop-color="#991b1b" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="600" fill="#090717"/>
+  <polygon points="0,0 820,0 790,150 745,280 710,420 650,530 560,600 0,600" fill="#15112c"/>
+  <!-- SWIR/TIR thermal signatures: hidden camp, active convoy engines, coastal fuel terminal -->
+  <circle cx="305" cy="148" r="46" fill="url(#heatBloom)"/>
+  <circle cx="485" cy="242" r="34" fill="url(#heatBloom)"/>
+  <circle cx="718" cy="362" r="52" fill="url(#heatBloom)"/>
+</svg>

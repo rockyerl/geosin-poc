@@ -16,7 +16,7 @@ import { useSelectionBus } from "@/lib/selection-bus";
 import { usePinnedEntityIds } from "@/lib/use-pinned-entities";
 import { cn } from "@/lib/utils";
 import { FIXTURE_BASE_MS } from "@/mocks/fixtures/build";
-import { HourOfWeekGrid } from "./hour-of-week-grid";
+import { MetocWindowMatrix } from "./metoc-window-matrix";
 import type { IndonesiaTimezone } from "./timezone-grid";
 
 type BucketChoice = 300 | 3600 | 86400;
@@ -47,7 +47,6 @@ export function TimelineView() {
   const [timezone, setTimezone] = useState<IndonesiaTimezone>("WIB");
   const [showGeoEvents, setShowGeoEvents] = useState(true);
   const [activeBucketMs, setActiveBucketMs] = useState<number | null>(null);
-  const [rhythmEntityIndex, setRhythmEntityIndex] = useState(0);
 
   // Brush slider hours (0..48 relative to FIXTURE_BASE_MS), debounced 100 ms onto selection bus.
   const [brushStartHour, setBrushStartHour] = useState(0);
@@ -166,9 +165,6 @@ export function TimelineView() {
       return ms >= activeBucketMs && ms < activeBucketMs + widthMs;
     });
   }, [activeBucketMs, bucketSeconds, events]);
-
-  const safeRhythmIdx = Math.min(rhythmEntityIndex, Math.max(0, activities.length - 1));
-  const rhythmActivity = activities[safeRhythmIdx];
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-auto">
@@ -296,13 +292,9 @@ export function TimelineView() {
                   key={act.entityId}
                   className="grid gap-1.5 rounded-md border border-border bg-surface-inset p-2.5 sm:grid-cols-12 sm:items-center"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setRhythmEntityIndex(idx)}
-                    className="truncate text-left font-condensed text-xs font-semibold text-foreground hover:underline sm:col-span-3"
-                  >
+                  <span className="truncate text-left font-condensed text-xs font-semibold text-foreground sm:col-span-3">
                     {label}
-                  </button>
+                  </span>
 
                   <div className="flex h-12 items-end gap-1 sm:col-span-9">
                     {allBucketStarts.map((startMs) => {
@@ -457,14 +449,8 @@ export function TimelineView() {
         </section>
       ) : null}
 
-      {/* 7 × 24 Hour-of-Week Heat Grid (Spec 005 FR-002 / TC-002) */}
-      {rhythmActivity ? (
-        <HourOfWeekGrid
-          utcHistogram={rhythmActivity.hourOfWeekHistogram}
-          timezone={timezone}
-          entityLabel={entityNames.get(rhythmActivity.entityId) ?? rhythmActivity.entityId}
-        />
-      ) : null}
+      {/* Layer 7 METOC Operational Weather & Tidal Window Matrix (replaces anonymous posting-hour profiler) */}
+      <MetocWindowMatrix timezone={timezone} />
     </div>
   );
 }
