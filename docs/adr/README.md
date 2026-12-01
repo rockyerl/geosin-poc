@@ -13,3 +13,4 @@
 | [0001](0001-react-vite-biome-stack.md) | React + TypeScript + Vite, Biome, shadcn/ui, TanStack Query | Accepted |
 | [0002](0002-self-hosted-maps-pmtiles.md) | MapLibre + deck.gl with a self-hosted PMTiles basemap | Accepted |
 | [0003](0003-mock-api-connect-router.md) | Mock API via Connect router transport from contracts | Accepted |
+| [0004](0004-temporary-public-osm-basemap.md) | Temporary public OpenStreetMap raster basemap | Accepted |

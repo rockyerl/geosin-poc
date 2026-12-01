@@ -37,8 +37,8 @@ Need something out of scope? **Stop.** Add a row to `docs/questions.md`.
 
 ## 3. Hard rules (break only with a new ADR)
 
-1. **Only the gateway is called.** No other hosts. CSP enforces it.
-2. **Everything is self-hosted:** fonts, icons, tiles, glyphs and sprites. No CDN, Google Fonts or Mapbox (contracts ADR-0001).
+1. **Only the gateway is called, except the temporary OSM basemap POC exception in ADR-0004.** CSP enforces the allowlist.
+2. **Everything is self-hosted, except temporary public OSM raster tiles for the map POC (ADR-0004).** Fonts, icons, glyphs and sprites stay local; no other CDN or map provider is permitted without a new ADR. OSM tiles are online-only and disclose viewed tile coordinates to OSMF.
 3. **No case, no queries.** Every request carries `ctx.case_id` and `purpose` via the interceptor (contracts ADR-0003).
 4. **Every fact shows confidence and source. Dummy data shows a DUMMY badge.**
 5. **Stylometry and face results are labelled "indicator".** Merges always need a reason.
@@ -61,7 +61,7 @@ Need something out of scope? **Stop.** Add a row to `docs/questions.md`.
 | UI | shadcn/ui (Radix + Tailwind 4), lucide icons (bundled); tokens in `src/styles/theme.css` |
 | Fonts | IBM Plex Sans (variable) + Plex Sans Condensed + Plex Mono, self-hosted (`@fontsource`) |
 | Graph | Cytoscape.js (+ fcose) |
-| Map | MapLibre GL JS + deck.gl, Protomaps PMTiles basemap |
+| Map | MapLibre GL JS + deck.gl, temporary public OSM raster basemap (ADR-0004) |
 | Charts | Apache ECharts |
 | Auth | oidc-client-ts (Keycloak PKCE) |
 | Lint/format/hooks | Biome 2.6 (Tailwind token rules), husky + lint-staged, commitlint, `.editorconfig` |
@@ -144,10 +144,10 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One issue
 | 001 | [App shell, auth, case context, mock API](docs/specs/001-app-shell-mock-api/spec.md) | Verified in mock mode (01, 02, 03) |
 | 002 | [Entity search + detail](docs/specs/002-entity-search-detail/spec.md) | Verified in mock mode (01 active; 02 `wontfix` for POC) |
 | 003 | [Link chart](docs/specs/003-link-chart/spec.md) | Verified in mock mode (01, 02) |
-| 004 | [Map + satellite layer](docs/specs/004-map-satellite-layer/spec.md) | Verified in mock mode (01, 02) |
+| 004 | [Map + satellite layer](docs/specs/004-map-satellite-layer/spec.md) | Verified in mock mode (01, 02, 03; temporary OSM tiles) |
 | 005 | [Timeline view](docs/specs/005-timeline-view/spec.md) | Verified in mock mode (01) |
 | 006 | [Case files + audit view](docs/specs/006-case-files-audit-view/spec.md) | Out of scope for POC (`wontfix`) |
-| 007 | [Seven-layer tactical GEOSINT & removal of anonymous profiling](docs/specs/007-tactical-geosint-layers/spec.md) | Verified in mock mode (01) |
+| 007 | [Seven-layer tactical GEOSINT & removal of anonymous profiling](docs/specs/007-tactical-geosint-layers/spec.md) | Verified in mock mode (01, 02; live rasters checked) |
 
 ## 9. Related repos
 
@@ -162,7 +162,9 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One issue
 ## 10. Last update
 
 - **Date:** 2026-12-01
-- **Last change:** Delivered and verified Spec `007/01` — added all 7 GEOSINT tactical & strategic layers (`1a–7b`), replaced the left sidebar with a unified Command-Room Top Bar (`TopNav` inside `AppHeader`), and removed anonymous social-media deep profiling (`personas.json`, `@handle` accounts, `HourOfWeekGrid`). `pnpm lint`, `pnpm typecheck`, `pnpm test` (224 tests), `pnpm build`, and `pnpm e2e:mock` (30 tests across Chromium + Firefox) all green.
+- **Last change:** Delivered Spec `007/02`: remote-sensing rasters now render in MapLibre above OSM and below tactical overlays; sensor modes, optical presets, acquisition scenes, visibility, and opacity synchronize without rebuilding the map. Mock SAR/UAV scenes now use decodable local PNGs. The focused map test (7 tests), typecheck, targeted Biome checks, and live browser checks passed.
+- **Earlier 2026-12-01:** Added a temporary public OSM raster basemap to the MapLibre map without replacing the existing overlays. ADR-0004 records the online-only POC exception; CSP permits only `tile.openstreetmap.org`, and cross-origin Referer is limited to the app origin. OSM receives requested tile coordinates, so use demo locations only. `pnpm lint`, `pnpm typecheck`, `pnpm test` (224 tests), and `pnpm e2e:mock` (30 tests across Chromium + Firefox, OSM intercepted) pass; one live tile request returned HTTP 200.
+- **Earlier 2026-12-01:** Delivered and verified Spec `007/01` — added all 7 GEOSINT tactical & strategic layers (`1a–7b`), replaced the left sidebar with a unified Command-Room Top Bar (`TopNav` inside `AppHeader`), and removed anonymous social-media deep profiling (`personas.json`, `@handle` accounts, `HourOfWeekGrid`). `pnpm lint`, `pnpm typecheck`, `pnpm test` (224 tests), `pnpm build`, and `pnpm e2e:mock` (30 tests across Chromium + Firefox) all green.
 - **Earlier 2026-11-28:** Delivered and verified all 7 satellite-led GEOSINT POC issues (`001/03`, `002/01`, `004/01`, `004/02`, `005/01`, `003/01`, `003/02`) in mock mode; `pnpm lint`, `pnpm typecheck`, `pnpm test` (223 tests), `pnpm build`, and `pnpm e2e:mock` (30 tests across Chromium + Firefox, zero external requests) all green.
 - **Earlier 2026-11-28:** Triage aligned to satellite-led GEOSINT POC scope: `002/02`, `006/01`, `006/02` set to `wontfix` (`docs/out-of-scope/`).
 - **Earlier 2026-11-23:** 001/02 PR review follow-ups: protos re-vendored from the built contracts (contracts 002/02 verified; ADR-0010 time-range renames, no mock impact); AuditService made case-less (WQ-009); Testing Library async timeout raised to 3 s (flaky role-guard test); `@bufbuild/protobuf` licence corrected. Release-age excludes kept: removing them fails `pnpm install --frozen-lockfile` until 2026-11-27.
@@ -170,6 +172,6 @@ Commits use Conventional Commits (`feat(map): satellite date slider`). One issue
 - **Earlier 2026-11-23:** 001/01 verified: Vite/React scaffold, pinned deps, theme wiring, id/en i18n, CSP headers; lint, typecheck, unit tests and e2e (chromium + firefox) green; TC-005, TC-006, TC-009 pass.
 - **Earlier 2026-11-22:** docs scaffold: CLAUDE.md, README, project-state, architecture, checklists, questions, ADRs 0001–0003, specs 001–006.
 - **Also 2026-11-22:** agents + skills added (`.claude/`, tool-neutral `.agents/` + `AGENTS.md`), `docs/workflow.md`; plan moved to `geosint-contracts/docs/platform/`.
-- **Currently working on:** POC complete and verified in mock mode on `feat/001-03-poc-shell-and-scenario`.
-- **Next step:** review screenshots / run `pnpm dev` for live demonstration, then commit and push to the target GitHub remote.
+- **Currently working on:** POC map with a temporary public OSM raster basemap (004/03 verified); use demo locations only because tile coordinates are sent to OSM.
+- **Next step:** Google Maps is a future provider decision; review API credentials, billing, privacy and CSP in a separate ADR before integrating it.
 - **Blocked by:** none for mock POC.

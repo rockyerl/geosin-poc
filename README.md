@@ -1,6 +1,6 @@
 # geosint-web
 
-The analyst interface of the GEOSINT platform, used for searching entities, exploring networks on an i2/Maltego-style link chart, mapping narrative hotspots over satellite imagery, reading timelines, and managing cases with signed evidence export. It runs fully offline in the air-gapped analysis zone and talks only to the core gateway. A mock API generated from the contracts lets it work before the backend exists.
+The analyst interface of the GEOSINT platform, used for searching entities, exploring networks on an i2/Maltego-style link chart, mapping narrative hotspots over satellite imagery, reading timelines, and managing cases with signed evidence export. The POC map temporarily uses public OpenStreetMap raster tiles; application APIs still go through the core gateway. A mock API generated from the contracts lets it work before the backend exists.
 
 > **Status:** docs scaffold only. Code lands with specs 001–006. Items marked *(planned)* don't exist yet.
 
@@ -44,7 +44,7 @@ geosint-web/
 | API transport | [Connect for Web](https://connectrpc.com/docs/web/getting-started) |
 | UI kit | [shadcn/ui](https://ui.shadcn.com), [Radix](https://www.radix-ui.com), [Tailwind CSS](https://tailwindcss.com), [lucide](https://lucide.dev) |
 | Graph | [Cytoscape.js](https://js.cytoscape.org) |
-| Map | [MapLibre GL JS](https://maplibre.org), [deck.gl](https://deck.gl), [PMTiles](https://docs.protomaps.com/pmtiles/) |
+| Map | [MapLibre GL JS](https://maplibre.org), [deck.gl](https://deck.gl), temporary public OSM raster tiles for the POC; [PMTiles](https://docs.protomaps.com/pmtiles/) remains the offline option |
 | Charts | [Apache ECharts](https://echarts.apache.org) |
 | Auth | [oidc-client-ts](https://github.com/authts/oidc-client-ts) (Keycloak) |
 | Lint/format | [Biome](https://biomejs.dev) |
@@ -109,7 +109,7 @@ In mock mode the user's roles come from `?mockRoles=auditor,admin` in the URL, e
 | Component | ConfidenceBadge, SourceList, dialogs (merge reason) | Vitest + Testing Library |
 | E2E (mock) | Scenario A and B walkthroughs | Playwright |
 | E2E (live) | Same flows against the demo stack | Playwright (live project) |
-| Security | No external requests, CSP, sanitized markdown | Playwright network assertions |
+| Security | CSP allowlist, OSM-only map tile exception, sanitized markdown | Playwright network assertions with OSM tile interception |
 | Performance | Link chart 2k/5k harness, map interaction | Perf harness pages |
 
 ## Logging

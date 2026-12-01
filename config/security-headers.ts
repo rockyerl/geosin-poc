@@ -1,3 +1,5 @@
+import { OSM_TILE_ORIGIN } from "./map-providers";
+
 // Single source of the security headers (FR-008, CLAUDE.md rule 1): dev server, preview server
 // and the nginx draft for geosint-deploy all derive from here, so the CSP cannot drift.
 
@@ -26,9 +28,9 @@ function composeCsp(connectExtra: string | undefined, nonce: string | undefined)
     "default-src 'self'",
     `script-src 'self'${nonceSource}`,
     `style-src 'self'${nonceSource}`,
-    "img-src 'self'",
+    `img-src 'self' ${OSM_TILE_ORIGIN}`,
     "font-src 'self'",
-    `connect-src 'self'${connectSource}`,
+    `connect-src 'self'${connectSource} ${OSM_TILE_ORIGIN}`,
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
@@ -45,7 +47,7 @@ export function buildCsp(options: SecurityHeaderOptions = {}): string {
 function headersFromCsp(csp: string): Record<string, string> {
   return {
     "Content-Security-Policy": csp,
-    "Referrer-Policy": "no-referrer",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Content-Type-Options": "nosniff",
     "Cross-Origin-Opener-Policy": "same-origin",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",

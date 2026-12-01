@@ -3,7 +3,7 @@ import { anyPack, anyUnpack, timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { createClient } from "@connectrpc/connect";
 import { useQuery, useTransport } from "@connectrpc/connect-query";
 import { X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { ErrorNotice } from "@/components/error-notice";
@@ -86,6 +86,14 @@ export function MapView() {
   const [drawingAoi, setDrawingAoi] = useState(false);
   const [aoi, setAoi] = useState<AoiBox | null>(null);
   const [allEntities, setAllEntities] = useState<Entity[]>([]);
+
+  const handleSelectTacticalPoint = useCallback(
+    (feature: TacticalPointFeature) => {
+      setSelectedFeature(feature);
+      if (feature.entityId) selectEntities([feature.entityId]);
+    },
+    [selectEntities],
+  );
 
   useEffect(() => {
     ensurePmtilesProtocol();
@@ -180,9 +188,9 @@ export function MapView() {
   });
 
   const afterTileUrl =
-    afterLayerQuery.data?.layer?.tileUrlTemplate ?? "/assets/satellite/after-true-color.svg";
+    afterLayerQuery.data?.layer?.tileUrlTemplate ?? "/assets/satellite/after-true-color.png";
   const beforeTileUrl =
-    beforeLayerQuery.data?.layer?.tileUrlTemplate ?? "/assets/satellite/before-true-color.svg";
+    beforeLayerQuery.data?.layer?.tileUrlTemplate ?? "/assets/satellite/before-true-color.png";
 
   useEffect(() => {
     if (!showSatellite) return;
@@ -492,10 +500,7 @@ export function MapView() {
               if (caseId) void navigate(`/cases/${caseId}/entity/${entityId}`);
             }}
             selectedFeatureId={selectedFeature?.id ?? null}
-            onSelectTacticalPoint={(feat) => {
-              setSelectedFeature(feat);
-              if (feat.entityId) selectEntities([feat.entityId]);
-            }}
+            onSelectTacticalPoint={handleSelectTacticalPoint}
             changePolygons={changePolygons}
             drawingAoi={drawingAoi}
             aoi={aoi}

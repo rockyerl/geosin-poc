@@ -21,7 +21,7 @@ Pivot `geosint-web` from social-media anonymous account profiling to a comprehen
 ## Acceptance criteria
 - AC-1: Zero `@handle` social-media accounts, personal device serial profiling, or 7×24 account posting-hour profiling remain in the UI or mock fixtures.
 - AC-2: All 7 layer groups (`1a–1d`, `2a–2c`, `3a–3d`, `4a–4c`, `5a–5c`, `6a–6c`, `7a–7b`) are toggleable and inspectable on the Map COP, including interactive sensor switching, Viewshed/LOS, CCM, BTS azimuth cones, AIS/ADS-B, BFT/Red Force, and METOC readiness.
-- AC-3: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm e2e` (mock, zero external requests, `id` + `en`) pass.
+- AC-3: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm e2e` (mock, no external requests except intercepted OSM basemap tiles, `id` + `en`) pass.
 
 ## Out of scope
 Editing vendored `.proto` files (`geosint-contracts`), live backend tile generation (`geosint-intel`), and anonymous civil/social deep profiling (`docs/out-of-scope/civil-identity-profiler.md`).

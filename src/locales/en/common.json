@@ -320,6 +320,7 @@
     "cloudCover": "{{pct}}% cloud",
     "bandPresetLabel": "Satellite spectral composite",
     "opacityLabel": "Imagery opacity",
+    "rasterLoadError": "The imagery raster could not be loaded.",
     "compareToggle": "Before and after swipe compare",
     "swipeLabel": "Imagery compare slider",
     "beforeShort": "Before",

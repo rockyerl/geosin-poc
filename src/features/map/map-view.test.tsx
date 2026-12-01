@@ -33,10 +33,18 @@ describe("MapView (Specs 004 & 007 — 7-Layer Tactical COP)", () => {
     useSelectionBus.getState().reset();
   });
 
-  it("TC-001 renders the offline basemap with OpenStreetMap attribution and hides low-confidence locations by default", async () => {
+  it("TC-001 renders the OSM basemap with attribution and hides low-confidence locations by default", async () => {
     const { user } = await renderMap();
 
+    expect(screen.getByTestId("geosint-map-canvas").parentElement).toHaveAttribute(
+      "data-basemap-provider",
+      "openstreetmap",
+    );
     expect(screen.getByText(/OpenStreetMap contributors/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /OpenStreetMap contributors/ })).toHaveAttribute(
+      "href",
+      "https://www.openstreetmap.org/copyright",
+    );
     await waitFor(() =>
       expect(screen.getAllByTestId("high-confidence-location").length).toBeGreaterThan(0),
     );
@@ -52,19 +60,51 @@ describe("MapView (Specs 004 & 007 — 7-Layer Tactical COP)", () => {
     const satLayer = await screen.findByTestId("satellite-layer");
     expect(satLayer).toHaveAttribute("data-sensor", "optical");
     expect(satLayer).toHaveAttribute("data-preset", "1");
+    expect(satLayer).toHaveAttribute("data-raster-href", "/assets/satellite/after-true-color.png");
 
     await user.click(screen.getByRole("button", { name: id.map.sensors.sar }));
     expect(await screen.findByTestId("satellite-layer")).toHaveAttribute("data-sensor", "sar");
+    expect(satLayer).toHaveAttribute("data-raster-href", "/assets/satellite/sar-all-weather.png");
+
+    await user.click(screen.getByRole("button", { name: id.map.sensors.uav }));
+    expect(await screen.findByTestId("satellite-layer")).toHaveAttribute("data-sensor", "uav");
+    expect(satLayer).toHaveAttribute("data-raster-href", "/assets/satellite/uav-orthophoto.png");
 
     await user.click(screen.getByRole("button", { name: id.map.sensors.thermal }));
     expect(await screen.findByTestId("satellite-layer")).toHaveAttribute("data-sensor", "thermal");
+    expect(satLayer).toHaveAttribute("data-raster-href", "/assets/satellite/thermal-swir-tir.png");
 
+    await user.click(screen.getByRole("button", { name: id.map.sensors.optical }));
     await user.click(screen.getByRole("button", { name: "NDVI" }));
     expect(await screen.findByTestId("satellite-layer")).toHaveAttribute("data-preset", "2");
+    expect(satLayer).toHaveAttribute("data-raster-href", "/assets/satellite/after-ndvi.png");
 
+    await user.click(screen.getByRole("button", { name: "NDBI" }));
+    expect(await screen.findByTestId("satellite-layer")).toHaveAttribute("data-preset", "3");
+    expect(satLayer).toHaveAttribute("data-raster-href", "/assets/satellite/after-ndbi.png");
+
+    await user.click(screen.getByRole("button", { name: "True Color" }));
     const dateSlider = screen.getByRole("slider", { name: id.map.sceneDate });
     fireEvent.change(dateSlider, { target: { value: "0" } });
     expect(await screen.findByText("2026-09-12")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(satLayer).toHaveAttribute(
+        "data-raster-href",
+        "/assets/satellite/before-true-color.png",
+      ),
+    );
+
+    fireEvent.change(dateSlider, { target: { value: "1" } });
+    expect(await screen.findByText("2026-10-08")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(satLayer).toHaveAttribute("data-raster-href", "/assets/satellite/sar-all-weather.png"),
+    );
+
+    fireEvent.change(dateSlider, { target: { value: "2" } });
+    expect(await screen.findByText("2026-10-24")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(satLayer).toHaveAttribute("data-raster-href", "/assets/satellite/uav-orthophoto.png"),
+    );
 
     await user.click(screen.getByRole("checkbox", { name: id.map.compareToggle }));
     expect(await screen.findByTestId("swipe-divider")).toBeInTheDocument();

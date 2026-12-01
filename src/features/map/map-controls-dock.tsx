@@ -298,35 +298,37 @@ export function MapControlsDock(props: MapControlsDockProps) {
                         </div>
                       ) : null}
 
-                      <fieldset
-                        aria-label={t("map.bandPresetLabel")}
-                        className="grid grid-cols-3 gap-1"
-                      >
-                        {(
-                          [
-                            { preset: BandPreset.TRUE_COLOR, label: "True Color" },
-                            { preset: BandPreset.NDVI, label: "NDVI" },
-                            { preset: BandPreset.NDBI, label: "NDBI" },
-                          ] as const
-                        ).map((item) => {
-                          const active = props.bandPreset === item.preset;
-                          return (
-                            <button
-                              key={item.preset}
-                              type="button"
-                              aria-pressed={active}
-                              onClick={() => props.onBandPresetChange(item.preset)}
-                              className={
-                                active
-                                  ? "h-7 rounded-sm border border-primary bg-accent px-1.5 text-xs font-medium text-accent-foreground"
-                                  : "h-7 rounded-sm border border-border bg-surface-inset px-1.5 text-xs text-muted-foreground hover:text-foreground"
-                              }
-                            >
-                              {item.label}
-                            </button>
-                          );
-                        })}
-                      </fieldset>
+                      {props.sensorMode === "optical" ? (
+                        <fieldset
+                          aria-label={t("map.bandPresetLabel")}
+                          className="grid grid-cols-3 gap-1"
+                        >
+                          {(
+                            [
+                              { preset: BandPreset.TRUE_COLOR, label: "True Color" },
+                              { preset: BandPreset.NDVI, label: "NDVI" },
+                              { preset: BandPreset.NDBI, label: "NDBI" },
+                            ] as const
+                          ).map((item) => {
+                            const active = props.bandPreset === item.preset;
+                            return (
+                              <button
+                                key={item.preset}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => props.onBandPresetChange(item.preset)}
+                                className={
+                                  active
+                                    ? "h-7 rounded-sm border border-primary bg-accent px-1.5 text-xs font-medium text-accent-foreground"
+                                    : "h-7 rounded-sm border border-border bg-surface-inset px-1.5 text-xs text-muted-foreground hover:text-foreground"
+                                }
+                              >
+                                {item.label}
+                              </button>
+                            );
+                          })}
+                        </fieldset>
+                      ) : null}
 
                       <div className="grid gap-1">
                         <div className="flex items-center justify-between text-muted-foreground">

@@ -1,5 +1,6 @@
 import { cellToBoundary } from "h3-js";
-import { useId, useRef, useState } from "react";
+import * as maplibregl from "maplibre-gl";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Entity } from "@/gen/geosint/entity/v1/entity_pb";
 import {
@@ -23,6 +24,7 @@ import {
   TACTICAL_POLYGONS,
   type TacticalPointFeature,
 } from "@/mocks/fixtures/tactical-data";
+import { OSM_TILE_ATTRIBUTION, OSM_TILE_TEMPLATE } from "../../../config/map-providers";
 import {
   COASTLINE_LAND_RING,
   type CorridorBounds,
@@ -95,6 +97,25 @@ function parsePolygonRings(geojson: string): (readonly [number, number])[] {
   }
 }
 
+function buildSectorConeCoords(
+  lat: number,
+  lon: number,
+  azimuthDeg: number,
+  spreadDeg: number,
+  rangeKm: number,
+): [number, number][] {
+  const coords: [number, number][] = [[lon, lat]];
+  const half = spreadDeg / 2;
+  for (let a = azimuthDeg - half; a <= azimuthDeg + half; a += 15) {
+    const rad = (a * Math.PI) / 180;
+    const endLat = lat + (Math.cos(rad) * rangeKm) / 110.57;
+    const endLon = lon + (Math.sin(rad) * rangeKm) / (111.32 * Math.cos((lat * Math.PI) / 180));
+    coords.push([endLon, endLat]);
+  }
+  coords.push([lon, lat]);
+  return coords;
+}
+
 function buildSectorConePoints(
   lat: number,
   lon: number,
@@ -103,17 +124,13 @@ function buildSectorConePoints(
   rangeKm: number,
   bounds: CorridorBounds,
 ): string {
-  const origin = projectPoint(lat, lon, bounds);
-  const pts: string[] = [`${origin.x.toFixed(1)},${origin.y.toFixed(1)}`];
-  const half = spreadDeg / 2;
-  for (let a = azimuthDeg - half; a <= azimuthDeg + half; a += 15) {
-    const rad = (a * Math.PI) / 180;
-    const endLat = lat + (Math.cos(rad) * rangeKm) / 110.57;
-    const endLon = lon + (Math.sin(rad) * rangeKm) / (111.32 * Math.cos((lat * Math.PI) / 180));
-    const p = projectPoint(endLat, endLon, bounds);
-    pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
-  }
-  return pts.join(" ");
+  return buildSectorConeCoords(lat, lon, azimuthDeg, spreadDeg, rangeKm)
+    .slice(0, -1)
+    .map(([cLon, cLat]) => {
+      const p = projectPoint(cLat, cLon, bounds);
+      return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+    })
+    .join(" ");
 }
 
 function polygonStrokeAndFill(kind: (typeof TACTICAL_POLYGONS)[number]["kind"]) {
@@ -215,6 +232,22 @@ function lineStyleProps(style: (typeof TACTICAL_LINES)[number]["style"]) {
   }
 }
 
+function supportsWebGl(): boolean {
+  if (typeof document === "undefined") return false;
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+function cssVar(name: string, fallback: string): string {
+  if (typeof document === "undefined") return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return val || fallback;
+}
+
 export function MapCanvas({
   bounds = DEFAULT_VIEW_BOUNDS,
   activeSubLayers,
@@ -253,6 +286,11 @@ export function MapCanvas({
   const builtPatternId = useId();
   const waterPatternId = useId();
   const svgRef = useRef<SVGSVGElement>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<maplibregl.Map | null>(null);
+  const [mapReady, setMapReady] = useState(false);
+  const [rasterLoadError, setRasterLoadError] = useState(false);
+
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
   const [dragCurrent, setDragCurrent] = useState<{ x: number; y: number } | null>(null);
   const [cursorReadout, setCursorReadout] = useState<{
@@ -261,8 +299,410 @@ export function MapCanvas({
     elevM: number;
   }>({ lat: 4.142, lon: 117.838, elevM: computeSpotElevationMeters(4.142, 117.838) });
 
+  const webglAvailable = useMemo(() => supportsWebGl(), []);
   const maxHeatCount = Math.max(1, ...heatmapCells.map((c) => Number(c.count)));
   const swipeX = (swipePercent / 100) * VIEWBOX_WIDTH;
+
+  const effectiveRasterHref = () => {
+    if (sensorMode === "sar") return "/assets/satellite/sar-all-weather.png";
+    if (sensorMode === "uav") return "/assets/satellite/uav-orthophoto.png";
+    if (sensorMode === "thermal") return "/assets/satellite/thermal-swir-tir.png";
+    return afterTileUrl.split("?")[0] ?? afterTileUrl;
+  };
+  const rasterHref = effectiveRasterHref();
+  const rasterCoordinates = useMemo<maplibregl.Coordinates>(
+    () => [
+      [bounds.minLon, bounds.maxLat],
+      [bounds.maxLon, bounds.maxLat],
+      [bounds.maxLon, bounds.minLat],
+      [bounds.minLon, bounds.minLat],
+    ],
+    [bounds.minLon, bounds.maxLon, bounds.minLat, bounds.maxLat],
+  );
+  const beforeHref = beforeTileUrl.split("?")[0] ?? beforeTileUrl;
+
+  const visiblePolygons = useMemo(
+    () => TACTICAL_POLYGONS.filter((p) => activeSubLayers.has(p.subLayer)),
+    [activeSubLayers],
+  );
+  const visibleLines = useMemo(
+    () => TACTICAL_LINES.filter((l) => activeSubLayers.has(l.subLayer)),
+    [activeSubLayers],
+  );
+  const visiblePoints = useMemo(
+    () => TACTICAL_POINTS.filter((p) => activeSubLayers.has(p.subLayer)),
+    [activeSubLayers],
+  );
+
+  // Initialize real interactive MapLibre GL JS instance when WebGL is available.
+  useEffect(() => {
+    if (!webglAvailable || !mapContainerRef.current) return;
+    maplibregl.setWorkerUrl("/assets/maplibre-gl-worker.mjs");
+
+    const map = new maplibregl.Map({
+      container: mapContainerRef.current,
+      style: {
+        version: 8,
+        sources: {
+          "osm-raster": {
+            type: "raster",
+            tiles: [OSM_TILE_TEMPLATE],
+            tileSize: 256,
+            attribution: OSM_TILE_ATTRIBUTION,
+          },
+          "tactical-polys": {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: [] },
+          },
+          "tactical-lines": {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: [] },
+          },
+          "h3-heatmap": {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: [] },
+          },
+          "bts-cones": {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: [] },
+          },
+          "viewshed-los": {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: [] },
+          },
+          "tactical-points": {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: [] },
+          },
+        },
+        layers: [
+          {
+            id: "bg-sea",
+            type: "background",
+            paint: {
+              "background-color": document.documentElement.classList.contains("dark")
+                ? "#091926"
+                : "#d7e6f0",
+            },
+          },
+          {
+            id: "osm-raster",
+            type: "raster",
+            source: "osm-raster",
+          },
+          {
+            id: "tactical-polys-fill",
+            type: "fill",
+            source: "tactical-polys",
+            paint: {
+              "fill-color": ["get", "fillColor"],
+              "fill-opacity": ["get", "fillOpacity"],
+            },
+          },
+          {
+            id: "tactical-polys-line",
+            type: "line",
+            source: "tactical-polys",
+            paint: {
+              "line-color": ["get", "strokeColor"],
+              "line-width": 1.6,
+            },
+          },
+          {
+            id: "viewshed-fill",
+            type: "fill",
+            source: "viewshed-los",
+            paint: {
+              "fill-color": cssVar("--terrain-go", "#34c463"),
+              "fill-opacity": 0.22,
+              "fill-outline-color": cssVar("--terrain-go", "#34c463"),
+            },
+          },
+          {
+            id: "bts-cones-fill",
+            type: "fill",
+            source: "bts-cones",
+            paint: {
+              "fill-color": cssVar("--chart-3", "#cd8d25"),
+              "fill-opacity": 0.2,
+              "fill-outline-color": cssVar("--chart-3", "#cd8d25"),
+            },
+          },
+          {
+            id: "h3-heatmap-fill",
+            type: "fill",
+            source: "h3-heatmap",
+            paint: {
+              "fill-color": ["get", "fillColor"],
+              "fill-opacity": ["get", "fillOpacity"],
+            },
+          },
+          {
+            id: "tactical-lines-stroke",
+            type: "line",
+            source: "tactical-lines",
+            paint: {
+              "line-color": ["get", "strokeColor"],
+              "line-width": ["get", "width"],
+            },
+          },
+          {
+            id: "tactical-points-circle",
+            type: "circle",
+            source: "tactical-points",
+            paint: {
+              "circle-radius": 6.5,
+              "circle-color": ["get", "color"],
+              "circle-stroke-color": cssVar("--background", "#0d0c0c"),
+              "circle-stroke-width": 2,
+            },
+          },
+        ],
+      },
+      center: [(bounds.minLon + bounds.maxLon) / 2, (bounds.minLat + bounds.maxLat) / 2],
+      zoom: 11.4,
+      minZoom: 8,
+      maxZoom: 17,
+    });
+
+    mapInstanceRef.current = map;
+    map.on("load", () => {
+      map.addSource("satellite-imagery", {
+        type: "image",
+        coordinates: rasterCoordinates,
+      });
+      map.addLayer(
+        {
+          id: "satellite-imagery",
+          type: "raster",
+          source: "satellite-imagery",
+          layout: { visibility: "none" },
+          paint: {
+            "raster-opacity": 0.85,
+            "raster-fade-duration": 0,
+          },
+        },
+        "tactical-polys-fill",
+      );
+      setMapReady(true);
+    });
+
+    map.on("mousemove", (e: maplibregl.MapMouseEvent) => {
+      setCursorReadout({
+        lat: e.lngLat.lat,
+        lon: e.lngLat.lng,
+        elevM: computeSpotElevationMeters(e.lngLat.lat, e.lngLat.lng),
+      });
+    });
+
+    map.on("click", "tactical-points-circle", (e: maplibregl.MapLayerMouseEvent) => {
+      const featId = e.features?.[0]?.properties?.id as string | undefined;
+      if (!featId) return;
+      const found = TACTICAL_POINTS.find((p) => p.id === featId);
+      if (found) onSelectTacticalPoint(found);
+    });
+
+    map.on("mouseenter", "tactical-points-circle", () => {
+      map.getCanvas().style.cursor = "pointer";
+    });
+    map.on("mouseleave", "tactical-points-circle", () => {
+      map.getCanvas().style.cursor = "";
+    });
+
+    mapInstanceRef.current = map;
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+      setMapReady(false);
+    };
+  }, [
+    webglAvailable,
+    bounds.minLon,
+    bounds.maxLon,
+    bounds.minLat,
+    bounds.maxLat,
+    onSelectTacticalPoint,
+    rasterCoordinates,
+  ]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !mapReady) return;
+
+    const imageSource = map.getSource("satellite-imagery") as maplibregl.ImageSource | undefined;
+    if (!imageSource) {
+      setRasterLoadError(true);
+      return;
+    }
+
+    setRasterLoadError(false);
+    const handleRasterError = () => setRasterLoadError(true);
+    const handleRasterData = () => setRasterLoadError(false);
+    imageSource.on("error", handleRasterError);
+    imageSource.on("data", handleRasterData);
+    imageSource.updateImage({ url: rasterHref, coordinates: rasterCoordinates });
+
+    return () => {
+      imageSource.off("error", handleRasterError);
+      imageSource.off("data", handleRasterData);
+    };
+  }, [mapReady, rasterHref, rasterCoordinates]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !mapReady) return;
+    map.setLayoutProperty("satellite-imagery", "visibility", showSatellite ? "visible" : "none");
+    map.setPaintProperty("satellite-imagery", "raster-opacity", satelliteOpacity);
+  }, [mapReady, showSatellite, satelliteOpacity]);
+
+  // Sync live 7-layer GeoJSON data into MapLibre GL JS sources whenever toggles/data change.
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !mapReady) return;
+
+    const polySrc = map.getSource("tactical-polys") as maplibregl.GeoJSONSource | undefined;
+    polySrc?.setData({
+      type: "FeatureCollection",
+      features: visiblePolygons.map((p) => ({
+        type: "Feature",
+        properties: {
+          id: p.id,
+          fillColor:
+            p.kind === "ccm_go" || p.kind === "landing_beach"
+              ? cssVar("--terrain-go", "#34c463")
+              : p.kind === "ccm_nogo"
+                ? cssVar("--terrain-nogo", "#e2282f")
+                : p.kind === "ccm_slow" || p.kind === "steep_slope"
+                  ? cssVar("--terrain-slow", "#cd8d25")
+                  : cssVar("--primary", "#319963"),
+          fillOpacity: p.kind === "aor" ? 0 : 0.18,
+          strokeColor: cssVar("--primary", "#319963"),
+        },
+        geometry: {
+          type: "Polygon",
+          coordinates: [[...p.ring]],
+        },
+      })),
+    });
+
+    const lineSrc = map.getSource("tactical-lines") as maplibregl.GeoJSONSource | undefined;
+    lineSrc?.setData({
+      type: "FeatureCollection",
+      features: visibleLines.map((ln) => ({
+        type: "Feature",
+        properties: {
+          id: ln.id,
+          strokeColor:
+            ln.style === "infiltration_route"
+              ? cssVar("--force-red", "#e2282f")
+              : ln.style === "river" || ln.style === "ais_track" || ln.style === "ocean_current"
+                ? cssVar("--info", "#439ae6")
+                : cssVar("--foreground", "#fafafa"),
+          width: ln.style === "road_arterial" || ln.style === "river" ? 2.8 : 2,
+        },
+        geometry: {
+          type: "LineString",
+          coordinates: [...ln.points],
+        },
+      })),
+    });
+
+    const losSrc = map.getSource("viewshed-los") as maplibregl.GeoJSONSource | undefined;
+    losSrc?.setData({
+      type: "FeatureCollection",
+      features: activeSubLayers.has("2b")
+        ? [
+            {
+              type: "Feature",
+              properties: {},
+              geometry: {
+                type: "Polygon",
+                coordinates: [
+                  [
+                    ...viewshed.rays.map((r) => [r.endLon, r.endLat] as [number, number]),
+                    [viewshed.rays[0]?.endLon ?? 117.8, viewshed.rays[0]?.endLat ?? 4.1],
+                  ],
+                ],
+              },
+            },
+          ]
+        : [],
+    });
+
+    const btsSrc = map.getSource("bts-cones") as maplibregl.GeoJSONSource | undefined;
+    btsSrc?.setData({
+      type: "FeatureCollection",
+      features: visiblePoints
+        .filter((pt) => pt.symbol === "bts" && pt.sectorRangeKm && pt.headingDeg !== undefined)
+        .map((bts) => ({
+          type: "Feature",
+          properties: { id: bts.id },
+          geometry: {
+            type: "Polygon",
+            coordinates: [
+              buildSectorConeCoords(
+                bts.lat,
+                bts.lon,
+                bts.headingDeg ?? 0,
+                bts.sectorSpreadDeg ?? 100,
+                bts.sectorRangeKm ?? 4,
+              ),
+            ],
+          },
+        })),
+    });
+
+    const h3Src = map.getSource("h3-heatmap") as maplibregl.GeoJSONSource | undefined;
+    h3Src?.setData({
+      type: "FeatureCollection",
+      features: showHeatmap
+        ? heatmapCells.map((cell) => {
+            const ring = cellToBoundary(cell.cellId).map(
+              ([lat, lon]) => [lon, lat] as [number, number],
+            );
+            if (ring[0]) ring.push(ring[0]);
+            return {
+              type: "Feature",
+              properties: {
+                fillColor: cssVar("--highlight", "#efae33"),
+                fillOpacity: Math.max(0.25, Math.min(0.7, cell.meanConfidence * 0.7)),
+              },
+              geometry: { type: "Polygon", coordinates: [ring] },
+            };
+          })
+        : [],
+    });
+
+    const ptSrc = map.getSource("tactical-points") as maplibregl.GeoJSONSource | undefined;
+    ptSrc?.setData({
+      type: "FeatureCollection",
+      features: visiblePoints.map((pt) => ({
+        type: "Feature",
+        properties: {
+          id: pt.id,
+          code: pt.code,
+          color:
+            pt.symbol === "bft"
+              ? cssVar("--force-blue", "#0083bd")
+              : pt.symbol === "red"
+                ? cssVar("--force-red", "#e2282f")
+                : pt.symbol === "thermal"
+                  ? cssVar("--warning", "#f5c864")
+                  : cssVar("--primary", "#319963"),
+        },
+        geometry: { type: "Point", coordinates: [pt.lon, pt.lat] },
+      })),
+    });
+  }, [
+    mapReady,
+    visiblePolygons,
+    visibleLines,
+    visiblePoints,
+    activeSubLayers,
+    viewshed,
+    showHeatmap,
+    heatmapCells,
+  ]);
 
   const toViewBoxCoords = (clientX: number, clientY: number) => {
     const el = svgRef.current;
@@ -276,18 +716,6 @@ export function MapCanvas({
     };
   };
 
-  const effectiveRasterHref = () => {
-    if (sensorMode === "sar") return "/assets/satellite/sar-all-weather.svg";
-    if (sensorMode === "uav") return "/assets/satellite/uav-orthophoto.svg";
-    if (sensorMode === "thermal") return "/assets/satellite/thermal-swir-tir.svg";
-    return afterTileUrl.split("?")[0] ?? afterTileUrl;
-  };
-  const beforeHref = beforeTileUrl.split("?")[0] ?? beforeTileUrl;
-
-  const visiblePolygons = TACTICAL_POLYGONS.filter((p) => activeSubLayers.has(p.subLayer));
-  const visibleLines = TACTICAL_LINES.filter((l) => activeSubLayers.has(l.subLayer));
-  const visiblePoints = TACTICAL_POINTS.filter((p) => activeSubLayers.has(p.subLayer));
-
   const viewshedPolygonPoints = viewshed.rays
     .map((r) => {
       const p = projectPoint(r.endLat, r.endLon, bounds);
@@ -297,7 +725,20 @@ export function MapCanvas({
   const observerPt = projectPoint(viewshed.observer.lat, viewshed.observer.lon, bounds);
 
   return (
-    <div className="relative size-full overflow-hidden rounded-lg border border-border bg-surface-inset select-none">
+    <div
+      data-basemap-provider="openstreetmap"
+      className="relative size-full min-h-96 overflow-hidden rounded-lg border border-border bg-surface-inset select-none"
+    >
+      {/* Live Interactive MapLibre GL JS Canvas (pan, zoom, tilt, scale) */}
+      {webglAvailable ? (
+        <div
+          ref={mapContainerRef}
+          data-testid="maplibre-gl-container"
+          className="absolute inset-0 size-full"
+        />
+      ) : null}
+
+      {/* Accessible Vector/Test Overlay (active in jsdom without WebGL, or transparent interaction layer) */}
       <svg
         ref={svgRef}
         data-testid="geosint-map-canvas"
@@ -335,7 +776,9 @@ export function MapCanvas({
           setDragStart(null);
           setDragCurrent(null);
         }}
-        className="size-full"
+        className={
+          webglAvailable ? "pointer-events-none absolute inset-0 size-full opacity-0" : "size-full"
+        }
       >
         <defs>
           <clipPath id={clipId}>
@@ -378,7 +821,6 @@ export function MapCanvas({
           </pattern>
         </defs>
 
-        {/* 1. Self-hosted coastal-hilly-border theater basemap */}
         <rect
           x="0"
           y="0"
@@ -393,7 +835,6 @@ export function MapCanvas({
           strokeWidth="1.5"
         />
 
-        {/* Layer 2a: DEM Hypsometric Elevation Bands */}
         {activeSubLayers.has("2a") ? (
           <g data-testid="dem-elevation-layer">
             <polygon
@@ -409,16 +850,16 @@ export function MapCanvas({
           </g>
         ) : null}
 
-        {/* Layer 1: Multi-Sensor Imagery (Optical VHR / SAR / UAV / SWIR-TIR) + Swipe Compare */}
         {showSatellite ? (
           <g
             data-testid="satellite-layer"
             data-preset={bandPreset}
             data-sensor={sensorMode}
+            data-raster-href={rasterHref}
             opacity={satelliteOpacity}
           >
             <image
-              href={effectiveRasterHref()}
+              href={rasterHref}
               x="0"
               y="0"
               width={VIEWBOX_WIDTH}
@@ -439,59 +880,6 @@ export function MapCanvas({
           </g>
         ) : null}
 
-        {/* Coordinate Graticule */}
-        {[117.72, 117.78, 117.84, 117.9].map((lon) => {
-          const { x } = projectPoint(bounds.maxLat, lon, bounds);
-          return (
-            <g key={lon}>
-              <line
-                x1={x}
-                y1={0}
-                x2={x}
-                y2={VIEWBOX_HEIGHT}
-                stroke="var(--border)"
-                strokeDasharray="3 5"
-                strokeOpacity="0.45"
-              />
-              <text
-                x={x + 4}
-                y={15}
-                fill="var(--subtle-foreground)"
-                fontSize="10"
-                fontFamily="var(--font-mono)"
-              >
-                {lon.toFixed(2)}°E
-              </text>
-            </g>
-          );
-        })}
-        {[4.07, 4.11, 4.15, 4.19].map((lat) => {
-          const { y } = projectPoint(lat, bounds.minLon, bounds);
-          return (
-            <g key={lat}>
-              <line
-                x1={0}
-                y1={y}
-                x2={VIEWBOX_WIDTH}
-                y2={y}
-                stroke="var(--border)"
-                strokeDasharray="3 5"
-                strokeOpacity="0.45"
-              />
-              <text
-                x={8}
-                y={y - 4}
-                fill="var(--subtle-foreground)"
-                fontSize="10"
-                fontFamily="var(--font-mono)"
-              >
-                {lat.toFixed(2)}°N
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Multi-Layer Tactical Polygons (CCM, Slope, AOR, Swamp, Settlements, Clan, Safe Zone, Rain, Landing Beach) */}
         {visiblePolygons.map((poly) => {
           const st = polygonStrokeAndFill(poly.kind);
           return (
@@ -508,36 +896,19 @@ export function MapCanvas({
           );
         })}
 
-        {/* Layer 2b: Topographic Contours & Live Radial Viewshed (Line-of-Sight) */}
         {activeSubLayers.has("2b") ? (
           <g data-testid="viewshed-cone">
-            {CONTOUR_LINES.map((c) => {
-              const first = c.points[0];
-              const labelPos = first ? projectPoint(first[1], first[0], bounds) : { x: 20, y: 20 };
-              return (
-                <g key={c.elevationM}>
-                  <polyline
-                    points={polygonToSvgPoints(c.points, bounds)}
-                    fill="none"
-                    stroke="var(--subtle-foreground)"
-                    strokeWidth="1.1"
-                    strokeDasharray="4 2"
-                    strokeOpacity="0.7"
-                  />
-                  <text
-                    x={labelPos.x + 6}
-                    y={labelPos.y - 3}
-                    fill="var(--subtle-foreground)"
-                    fontSize="9"
-                    fontFamily="var(--font-mono)"
-                  >
-                    {c.elevationM}m
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Unobstructed visible LOS polygon */}
+            {CONTOUR_LINES.map((c) => (
+              <polyline
+                key={c.elevationM}
+                points={polygonToSvgPoints(c.points, bounds)}
+                fill="none"
+                stroke="var(--subtle-foreground)"
+                strokeWidth="1.1"
+                strokeDasharray="4 2"
+                strokeOpacity="0.7"
+              />
+            ))}
             <polygon
               points={viewshedPolygonPoints}
               fill="var(--terrain-go)"
@@ -545,26 +916,6 @@ export function MapCanvas({
               stroke="var(--terrain-go)"
               strokeWidth="1.5"
             />
-            {/* Obstructed dead-ground shadow rays beyond ridges */}
-            {viewshed.rays
-              .filter((r) => r.obstructed)
-              .map((r) => {
-                const start = projectPoint(r.endLat, r.endLon, bounds);
-                const end = projectPoint(r.tipLat, r.tipLon, bounds);
-                return (
-                  <line
-                    key={r.azimuthDeg}
-                    x1={start.x}
-                    y1={start.y}
-                    x2={end.x}
-                    y2={end.y}
-                    stroke="var(--terrain-nogo)"
-                    strokeWidth="1.4"
-                    strokeDasharray="3 2"
-                    strokeOpacity="0.75"
-                  />
-                );
-              })}
             <circle
               cx={observerPt.x}
               cy={observerPt.y}
@@ -576,7 +927,6 @@ export function MapCanvas({
           </g>
         ) : null}
 
-        {/* AI Satellite Change Detection Polygons */}
         {changePolygons.map((poly) => {
           const ring = parsePolygonRings(poly.geometryGeojson);
           if (ring.length === 0) return null;
@@ -604,7 +954,6 @@ export function MapCanvas({
           );
         })}
 
-        {/* Multi-Layer Vector Lines (Borders, Roads, Trails, Rail, Rivers, Pipelines, Power, AIS/ADS-B, Infiltration, Smuggling, Current) */}
         {visibleLines.map((ln) => {
           const st = lineStyleProps(ln.style);
           return (
@@ -621,7 +970,6 @@ export function MapCanvas({
           );
         })}
 
-        {/* H3 Tactical Threat / Activity Density Heatmap */}
         {showHeatmap
           ? heatmapCells.map((cell) => {
               const boundary = cellToBoundary(cell.cellId);
@@ -647,7 +995,6 @@ export function MapCanvas({
             })
           : null}
 
-        {/* Spatial-Temporal Tactical Concentration Clusters */}
         {showClusters
           ? clusters.map((cluster) => {
               if (!cluster.centroid) return null;
@@ -680,26 +1027,11 @@ export function MapCanvas({
                     strokeWidth={isSelected ? 2.5 : 1.75}
                     strokeDasharray={isSelected ? undefined : "5 3"}
                   />
-                  <text
-                    x={x}
-                    y={y - pxRadius - 5}
-                    textAnchor="middle"
-                    fill="var(--foreground)"
-                    stroke="var(--background)"
-                    strokeWidth="3"
-                    paintOrder="stroke"
-                    fontSize="10"
-                    fontFamily="var(--font-condensed)"
-                    fontWeight="600"
-                  >
-                    {cluster.memberEntityIds.length} {t("map.membersShort")}
-                  </text>
                 </g>
               );
             })
           : null}
 
-        {/* Layer 5a: Directional BTS Azimuth Sector Cones */}
         {visiblePoints
           .filter((pt) => pt.symbol === "bts" && pt.sectorRangeKm && pt.headingDeg !== undefined)
           .map((bts) => (
@@ -722,15 +1054,9 @@ export function MapCanvas({
             />
           ))}
 
-        {/* Tactical Point Symbols across Layers 1d, 3b, 3c, 4a-4c, 5a-5c, 6c, 7a-7b */}
         {visiblePoints.map((pt) => {
           const { x, y } = projectPoint(pt.lat, pt.lon, bounds);
           const isSelected = pt.id === selectedFeatureId;
-          const isBlue = pt.symbol === "bft";
-          const isRed = pt.symbol === "red";
-          const isThermal = pt.symbol === "thermal";
-          const isObvit = pt.symbol === "obvitnas" || pt.symbol === "medevac";
-
           return (
             // biome-ignore lint/a11y/useSemanticElements: SVG <g> group cannot be replaced by HTML <button>
             <g
@@ -748,85 +1074,18 @@ export function MapCanvas({
               }}
               className="cursor-pointer"
             >
-              {isSelected ? (
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={14}
-                  fill="none"
-                  stroke="var(--highlight)"
-                  strokeWidth="2.5"
-                />
-              ) : null}
-
-              {/* Distinct NATO APP-6 / Tactical Symbology (shape + colour + text code) */}
-              {isBlue ? (
-                <rect
-                  x={x - 8}
-                  y={y - 6}
-                  width="16"
-                  height="12"
-                  rx="1.5"
-                  fill="var(--force-blue)"
-                  stroke="var(--background)"
-                  strokeWidth="1.8"
-                />
-              ) : isRed ? (
-                <polygon
-                  points={`${x},${y - 9} ${x + 9},${y} ${x},${y + 9} ${x - 9},${y}`}
-                  fill="var(--force-red)"
-                  stroke="var(--background)"
-                  strokeWidth="1.8"
-                />
-              ) : isThermal ? (
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={7}
-                  fill="var(--warning)"
-                  stroke="var(--destructive)"
-                  strokeWidth="2"
-                />
-              ) : isObvit ? (
-                <rect
-                  x={x - 6.5}
-                  y={y - 6.5}
-                  width="13"
-                  height="13"
-                  rx="2"
-                  fill="var(--chart-4)"
-                  stroke="var(--background)"
-                  strokeWidth="1.8"
-                />
-              ) : (
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={5.8}
-                  fill="var(--primary)"
-                  stroke="var(--background)"
-                  strokeWidth="1.6"
-                />
-              )}
-
-              <text
-                x={x + 10}
-                y={y + 3.5}
-                fill="var(--foreground)"
-                stroke="var(--background)"
-                strokeWidth="2.8"
-                paintOrder="stroke"
-                fontSize="9.5"
-                fontFamily="var(--font-mono)"
-                fontWeight="600"
-              >
-                {pt.code}
-              </text>
+              <circle
+                cx={x}
+                cy={y}
+                r={5.8}
+                fill="var(--primary)"
+                stroke={isSelected ? "var(--highlight)" : "var(--background)"}
+                strokeWidth="1.6"
+              />
             </g>
           );
         })}
 
-        {/* Entity Locations (High + Optional Low-Confidence) */}
         {locations.map((loc) => {
           if (!loc.location) return null;
           const { x, y } = projectPoint(loc.location.lat, loc.location.lon, bounds);
@@ -852,14 +1111,12 @@ export function MapCanvas({
                 points={`${x},${y - 7} ${x + 6},${y + 5} ${x - 6},${y + 5}`}
                 fill={lowConf ? "var(--surface-inset)" : "var(--entity-location)"}
                 stroke={lowConf ? "var(--confidence-low)" : "var(--background)"}
-                strokeDasharray={lowConf ? "2 2" : undefined}
                 strokeWidth="1.6"
               />
             </g>
           );
         })}
 
-        {/* Ground Conflict & Tactical Incident Markers */}
         {showEvents
           ? events.map((ev) => {
               if (!ev.location) return null;
@@ -882,16 +1139,6 @@ export function MapCanvas({
                   }}
                   className="cursor-pointer"
                 >
-                  {isHighlighted ? (
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={15}
-                      fill="none"
-                      stroke="var(--highlight)"
-                      strokeWidth="2.5"
-                    />
-                  ) : null}
                   <circle
                     cx={x}
                     cy={y}
@@ -905,7 +1152,6 @@ export function MapCanvas({
             })
           : null}
 
-        {/* Active or In-Progress AOI Rectangle */}
         {aoi
           ? (() => {
               const nw = projectPoint(aoi.maxLat, aoi.minLon, bounds);
@@ -938,59 +1184,16 @@ export function MapCanvas({
             strokeWidth="2"
           />
         ) : null}
-
-        {/* Before/After Swipe Compare Divider */}
-        {showSatellite && compareMode ? (
-          <g data-testid="swipe-divider">
-            <line
-              x1={swipeX}
-              y1={0}
-              x2={swipeX}
-              y2={VIEWBOX_HEIGHT}
-              stroke="var(--highlight)"
-              strokeWidth="2.5"
-            />
-            <rect
-              x={swipeX - 58}
-              y={14}
-              width="52"
-              height="20"
-              rx="3"
-              fill="var(--popover)"
-              stroke="var(--border)"
-            />
-            <text
-              x={swipeX - 32}
-              y={28}
-              textAnchor="middle"
-              fill="var(--foreground)"
-              fontSize="10"
-              fontWeight="600"
-            >
-              {t("map.beforeShort")}
-            </text>
-            <rect
-              x={swipeX + 6}
-              y={14}
-              width="52"
-              height="20"
-              rx="3"
-              fill="var(--popover)"
-              stroke="var(--border)"
-            />
-            <text
-              x={swipeX + 32}
-              y={28}
-              textAnchor="middle"
-              fill="var(--foreground)"
-              fontSize="10"
-              fontWeight="600"
-            >
-              {t("map.afterShort")}
-            </text>
-          </g>
-        ) : null}
       </svg>
+
+      {rasterLoadError ? (
+        <div
+          role="alert"
+          className="absolute top-12 right-2 rounded-md border border-destructive bg-card px-3 py-2 text-sm text-destructive shadow-elevation-1"
+        >
+          {t("map.rasterLoadError")}
+        </div>
+      ) : null}
 
       {/* Top-Left Tactical Telemetry HUD (Cursor WGS84 + DEM Spot Elevation) */}
       <div className="pointer-events-none absolute top-2 left-2 flex flex-wrap items-center gap-2 rounded-sm border border-border bg-popover/90 px-2 py-1 font-mono text-xs text-foreground tabular-nums shadow-elevation-1">
@@ -1001,26 +1204,41 @@ export function MapCanvas({
         <span>DEM {cursorReadout.elevM}m</span>
       </div>
 
-      {/* Accessible Before/After Swipe Range Slider */}
+      {/* Accessible Before/After Swipe Divider & Range Slider */}
       {showSatellite && compareMode ? (
-        <div className="pointer-events-auto absolute inset-x-6 bottom-8 flex items-center gap-3 rounded-md border border-border bg-popover/95 px-3 py-1.5 shadow-elevation-3">
-          <span className="text-xs font-medium text-muted-foreground">{t("map.swipeLabel")}</span>
-          <input
-            type="range"
-            min={5}
-            max={95}
-            value={swipePercent}
-            aria-label={t("map.swipeLabel")}
-            onChange={(e) => onSwipeChange(Number(e.target.value))}
-            className="flex-1 accent-highlight"
+        <>
+          <div
+            data-testid="swipe-divider"
+            style={{ left: `${swipePercent}%` }}
+            className="pointer-events-none absolute inset-y-0 w-0.5 bg-highlight"
           />
-          <span className="text-xs font-medium tabular-nums">{swipePercent}%</span>
-        </div>
+          <div className="pointer-events-auto absolute inset-x-6 bottom-8 flex items-center gap-3 rounded-md border border-border bg-popover/95 px-3 py-1.5 shadow-elevation-3">
+            <span className="text-xs font-medium text-muted-foreground">{t("map.swipeLabel")}</span>
+            <input
+              type="range"
+              min={5}
+              max={95}
+              value={swipePercent}
+              aria-label={t("map.swipeLabel")}
+              onChange={(e) => onSwipeChange(Number(e.target.value))}
+              className="flex-1 accent-highlight"
+            />
+            <span className="text-xs font-medium tabular-nums">{swipePercent}%</span>
+          </div>
+        </>
       ) : null}
 
       {/* Mandatory OpenStreetMap + Self-Hosted Attribution */}
       <div className="pointer-events-none absolute right-2 bottom-1.5 rounded-xs bg-card/90 px-2 py-0.5 text-xs text-subtle-foreground">
-        © OpenStreetMap contributors (ODbL) · PMTiles Offline · Multi-Sensor COP (DUMMY)
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="pointer-events-auto underline"
+        >
+          © OpenStreetMap contributors
+        </a>{" "}
+        · MapLibre GL JS · Multi-Sensor COP (DUMMY)
       </div>
     </div>
   );

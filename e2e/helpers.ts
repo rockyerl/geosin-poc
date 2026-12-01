@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type Page } from "@playwright/test";
+import { OSM_TILE_ORIGIN } from "../config/map-providers";
 
 interface Tree {
   [key: string]: string | Tree;
@@ -30,6 +31,29 @@ export const DEFAULT_PURPOSE = id["cases.purpose.default"] as string;
 // The four analytical GEOSINT views fed by RPCs.
 export const PROBE_VIEWS = ["nav.map", "nav.search", "nav.graph", "nav.timeline"] as const;
 
+const osmTileReferers = new WeakMap<Page, string[]>();
+
+export async function mockOsmTiles(page: Page): Promise<string[]> {
+  const existing = osmTileReferers.get(page);
+  if (existing) return existing;
+
+  const referers: string[] = [];
+  osmTileReferers.set(page, referers);
+  await page.route(`${OSM_TILE_ORIGIN}/**`, async (route) => {
+    const referer = route.request().headers().referer;
+    if (referer) referers.push(referer);
+    await route.fulfill({
+      status: 200,
+      contentType: "image/png",
+      body: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC",
+        "base64",
+      ),
+    });
+  });
+  return referers;
+}
+
 // From the case picker: open case-001 (1-click with default purpose, or fill a custom purpose).
 export async function pickCase(page: Page, customPurpose?: string): Promise<void> {
   await expect(page.getByRole("heading", { name: id["cases.title"] })).toBeVisible();
@@ -37,6 +61,7 @@ export async function pickCase(page: Page, customPurpose?: string): Promise<void
     "aria-selected",
     "true",
   );
+  await mockOsmTiles(page);
   if (customPurpose !== undefined) {
     await page.getByRole("textbox", { name: id["cases.purpose.label"] }).fill(customPurpose);
   }

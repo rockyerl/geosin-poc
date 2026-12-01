@@ -21,7 +21,7 @@ Assumptions: ASSUMPTION (WQ-002): Bahasa Indonesia default + English (`id`/`en`)
 - [x] TC-705: Layer 5 BTS azimuth cones, GSM checkposts, AIS/ADS-B tracks, and BFT/Red Force units + infiltration routes render and inspect cleanly
 - [x] TC-706: Layer 6 Human Geography (demographics/clans, conflict incidents, smuggling routes, IDP & safe zones) integrates with H3 heatmap and correlations
 - [x] TC-707: Layer 7 METOC weather & oceanography overlays and Timeline 48h METOC operational matrix work across `UTC`/`WIB`/`WITA`/`WIT`
-- [x] TC-708: Switching to English (`en`) leaves zero Indonesian strings on shell/map/picker and makes zero external requests
+- [x] TC-708: Switching to English (`en`) leaves zero Indonesian strings on shell/map/picker; OSM tile requests are intercepted and no other external origin is requested
 **Out of scope:** `.proto` edits, civil/anonymous deep profiling.
 
 ## Plan

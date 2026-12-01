@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Temporary real OpenStreetMap basemap for the map POC: MapLibre now loads public raster tiles beneath the existing analytical layers. The CSP allowlist is limited to the OSM tile host; tile requests disclose viewed coordinates, so use demo locations only. See ADR-0004.
 - Unified Command-Room Top Navigation Bar (`TopNav` inside `AppHeader`): replaced the vertical left sidebar with a compact horizontal top bar carrying the forest GEOSINT brand pill, the 4 analytical view tabs (`Map`, `Search`, `Link chart`, `Timeline`), active case + audit purpose context, `DUMMY` badge, `Ctrl K` palette trigger, and session preferences — freeing 100% horizontal viewport width for the COP canvas.
 - 7-Layer Tactical & Strategic GEOSINT Common Operational Picture (`007/01`):
   - **Layer 1 (Imagery & Remote Sensing):** switchable Optical VHR/Multispectral, All-Weather X-band SAR, Tactical UAV Orthophoto, and SWIR/TIR Thermal rasters with multitemporal swipe and AI change/anomaly polygons.
@@ -23,7 +24,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Actor Link Chart (`003/01`, `003/02`): network canvas with entity shape+colour encoding, incremental double-click expansion, `fcose` / concentric / hierarchical layouts, co-activity cluster detection, shortest-path tracing, saved layouts per case, standalone SVG snapshot export, and 2k/5k performance benchmark.
 - Timeline correlation view (`005/01`): multi-entity activity lanes, simultaneous overlap window highlights, `UTC / WIB / WITA / WIT` 7×24 rhythm heat grid, ground-event markers, bucket drill-down, and `< 300 ms` cross-view time-range brush.
-- Base Satellite & Spatial Correlation Map (`004/01`, `004/02`): offline Indonesia Northern Coastal Corridor basemap + PMTiles protocol, satellite scenes with spectral presets (`True Color`, `NDVI`, `NDBI`), Before/After swipe compare, async AI land-change detection (`DetectChange`), H3 narrative concentration heatmap, activity clusters, ranked ground-event correlations, AOI spatial filter + GeoJSON export, and authenticated tile requests (`X-Geosint-Case` + JWT).
+- Base Satellite & Spatial Correlation Map (`004/01`, `004/02`): temporary public OSM raster basemap for the POC, satellite scenes with spectral presets (`True Color`, `NDVI`, `NDBI`), Before/After swipe compare, async AI land-change detection (`DetectChange`), H3 narrative concentration heatmap, activity clusters, ranked ground-event correlations, AOI spatial filter + GeoJSON export, and authenticated gateway satellite-tile requests (`X-Geosint-Case` + JWT).
 - Entity Search & Detail workbench (`002/01`): streaming search virtualised with `@tanstack/react-virtual`, entity type filter chips, detail inspector with attributes/sources/relationships, `ConfidenceBadge` signals popover, `DummyBadge`, `IndicatorLabel`, `SourceList` raw preview, and Zustand cross-view `selection-bus`.
 
 - Unified Indonesian GEOSINT POC mock scenario (coastal corridor narratives, coordinated accounts, relay device, high/low-confidence locations, ground events, overlapping timeline bursts) and 1-click default case/purpose preset opening directly to the Map view (001/03).
@@ -40,6 +41,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Density preference now changes row, control and panel sizes; shared `Select` with a visible focus border; self-hosted favicon (001/02).
 
 ### Fixed
+- Remote-sensing rasters now render in the live MapLibre map and update with sensor, spectral preset, acquisition scene, visibility, and opacity controls (`007/02`).
 - An auditor can list audit records with no case open: AuditService RPCs are case-less, as the built contracts define (001/02, WQ-009).
 - The user menu no longer shows on first paint: a display class overrode the closed-popover rule (001/02).
 - Palette and dialogs focus their first field reliably when opened (001/02).

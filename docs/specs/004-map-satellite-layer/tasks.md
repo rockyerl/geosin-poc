@@ -11,3 +11,6 @@
 - [x] T009 Confidence toggle (FR-009)
 - [x] T009b transformRequest adds the JWT and X-Geosint-Case to tile requests (FR-010)
 - [x] T010 Run [test cases](checklists/test-case.md); update the docs
+- [x] T011 Add the public OSM raster basemap beneath the existing MapLibre overlays (FR-001)
+- [x] T012 Permit only OSM map tiles in CSP and meet the tile Referer policy (FR-011)
+- [x] T013 Verify deterministic map tile interception and no other external requests (TC-007–TC-009)

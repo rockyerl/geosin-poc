@@ -320,6 +320,7 @@
     "cloudCover": "awan {{pct}}%",
     "bandPresetLabel": "Komposit spektral satelit",
     "opacityLabel": "Opasitas citra",
+    "rasterLoadError": "Raster citra gagal dimuat.",
     "compareToggle": "Bandingkan sebelum dan sesudah",
     "swipeLabel": "Geser pembanding citra",
     "beforeShort": "Sebelum",

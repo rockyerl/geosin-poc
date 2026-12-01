@@ -8,7 +8,7 @@ Browser ──(OIDC PKCE)──► Keycloak
    │
    └──(Connect over HTTPS, JWT)──► core gateway ──► core-api | intel | records
    └──(XYZ tiles via gateway)────► intel-tiles (satellite, heatmap)
-   └──(PMTiles basemap, static)──► self-hosted Indonesia basemap (same origin)
+   └──(OSM raster tiles, temporary POC exception)──► tile.openstreetmap.org
 ```
 
 ## Layers
@@ -20,7 +20,7 @@ Browser ──(OIDC PKCE)──► Keycloak
 | Mocks | `createRouterTransport` (Connect) + fixtures | Toggle `VITE_API_MODE=mock|live` |
 | UI kit | shadcn/ui (Radix primitives + Tailwind), lucide icons | All bundled locally |
 | Graph | Cytoscape.js (+ fcose layout) | Sigma.js reserved for > 5 k nodes (ADR) |
-| Map | MapLibre GL JS + deck.gl (H3HexagonLayer, ScatterplotLayer, GeoJsonLayer) | Basemap: Protomaps PMTiles extract of Indonesia, plus self-hosted glyphs and sprites |
+| Map | MapLibre GL JS + deck.gl (H3HexagonLayer, ScatterplotLayer, GeoJsonLayer) | POC basemap: public OSM raster tiles; exception documented in ADR-0004 |
 | Charts | Apache ECharts | Timeline, histograms |
 | Auth | oidc-client-ts | Keycloak, PKCE, silent renew |
 
@@ -39,6 +39,8 @@ A **selection bus** (Zustand store) holds selected entity IDs, time range and na
 ## Case context
 The app requires an active case (picker at login). The Connect interceptor injects `RequestContext{case_id, purpose}`. Purpose is entered when opening a case session and is editable.
 
-## Offline and air-gap
-- No runtime requests outside the app origin and gateway (enforced by a CSP `connect-src 'self' <gateway>`).
-- Fonts (variable woff2), icons, PMTiles, glyphs and sprites all live under `/assets`, versioned in the offline bundle.
+## Online map exception
+- The POC map may request currently visible OSM raster tiles from `tile.openstreetmap.org`; all other external origins remain blocked by CSP.
+- OSM receives requested z/x/y tile coordinates and the app origin as Referer, but no case ID, credentials or analytical data. Use demo locations only.
+- OSM tiles are best-effort, online-only and must not be prefetched or offered offline. Fonts and icons remain self-hosted; API and satellite-layer calls remain gateway-only.
+- See ADR-0004 for the provider decision and the future Google Maps review requirement.

@@ -147,7 +147,7 @@ const SCENES = [
     iso: "2026-09-12T02:45:00Z",
     cloudPct: 7.2,
     isBefore: true,
-    tile: "/assets/satellite/before-true-color.svg",
+    tile: "/assets/satellite/before-true-color.png",
   },
   {
     id: "scene-2026-10-08",
@@ -155,7 +155,7 @@ const SCENES = [
     iso: "2026-10-08T14:20:00Z",
     cloudPct: 0.0,
     isBefore: false,
-    tile: "/assets/satellite/sar-all-weather.svg",
+    tile: "/assets/satellite/sar-all-weather.png",
   },
   {
     id: "scene-2026-10-24",
@@ -163,7 +163,7 @@ const SCENES = [
     iso: "2026-10-24T01:30:00Z",
     cloudPct: 3.5,
     isBefore: false,
-    tile: "/assets/satellite/uav-orthophoto.svg",
+    tile: "/assets/satellite/uav-orthophoto.png",
   },
   {
     id: "scene-2026-11-02",
@@ -171,7 +171,7 @@ const SCENES = [
     iso: "2026-11-02T02:50:00Z",
     cloudPct: 4.1,
     isBefore: false,
-    tile: "/assets/satellite/after-true-color.svg",
+    tile: "/assets/satellite/after-true-color.png",
   },
 ] as const;
 
@@ -179,11 +179,11 @@ function tilePathFor(sceneId: string, preset: BandPreset): string {
   const scene = SCENES.find((s) => s.id === sceneId) ?? SCENES[3];
   if (scene.id === "scene-2026-10-08") return scene.tile;
   if (scene.id === "scene-2026-10-24") return scene.tile;
-  if (preset === BandPreset.NDVI) return "/assets/satellite/after-ndvi.svg";
-  if (preset === BandPreset.NDBI) return "/assets/satellite/after-ndbi.svg";
+  if (preset === BandPreset.NDVI) return "/assets/satellite/after-ndvi.png";
+  if (preset === BandPreset.NDBI) return "/assets/satellite/after-ndbi.png";
   return scene.isBefore
-    ? "/assets/satellite/before-true-color.svg"
-    : "/assets/satellite/after-true-color.svg";
+    ? "/assets/satellite/before-true-color.png"
+    : "/assets/satellite/after-true-color.png";
 }
 
 export function registerGeo(router: ConnectRouter, db: FixtureDb, gw: MockGateway): void {

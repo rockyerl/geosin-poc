@@ -7,3 +7,7 @@
   - Upgraded `MapView`, `MapControlsDock`, `MapCanvas`, `MapCorrelationPanel`, `SearchView`, `EntityDetailPanel`, `GraphView`, `TimelineView` + `MetocWindowMatrix`, and `id`/`en` locales.
   - Replaced the left `Sidebar` with a compact horizontal Command-Room Top Bar (`TopNav` inside `AppHeader`, `AppLayout`) freeing 100% horizontal viewport width for the 4 views.
   - Verified `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm e2e:mock` (Chromium + Firefox, zero external requests, zero leftover Indonesian strings in English mode).
+- **2026-12-01 (`007/02`):**
+  - Added a georeferenced MapLibre image source for remote-sensing rasters, ordered above the OSM basemap and below tactical overlays; sensor, composite, scene, visibility, and opacity changes update without rebuilding the map.
+  - Changed the SAR and UAV mock scene URLs to their bundled PNG counterparts so MapLibre can decode them; added scene-switching regression assertions.
+  - Verified the focused map test (7 passed), typecheck, targeted Biome checks, and live browser rendering for all sensor modes/presets, scene changes, visibility, and opacity.

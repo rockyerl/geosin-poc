@@ -1,17 +1,19 @@
 import { expect, test } from "@playwright/test";
-import { en, id, openUserMenu, pickCase, visitProbeViews } from "./helpers";
+import { OSM_TILE_ORIGIN } from "../config/map-providers";
+import { en, id, mockOsmTiles, openUserMenu, pickCase, visitProbeViews } from "./helpers";
 
 interface ViolationWindow {
   __cspViolations: string[];
 }
 
-test("TC-005 a full session loads with zero requests outside the app origin and no failed responses", async ({
+test("TC-005 a full session loads with only OSM basemap requests outside the app origin", async ({
   page,
   baseURL,
 }) => {
   const appOrigin = new URL(baseURL!).origin;
   const requestUrls: string[] = [];
   const failed: string[] = [];
+  const osmReferers = await mockOsmTiles(page);
   page.on("request", (request) => requestUrls.push(request.url()));
   page.on("response", (response) => {
     if (response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
@@ -42,7 +44,9 @@ test("TC-005 a full session loads with zero requests outside the app origin and 
   const networkUrls = requestUrls.filter((url) => /^https?:/.test(url));
   expect(networkUrls.length).toBeGreaterThan(0);
   const foreign = networkUrls.filter((url) => new URL(url).origin !== appOrigin);
-  expect(foreign).toEqual([]);
+  expect(foreign.every((url) => new URL(url).origin === OSM_TILE_ORIGIN)).toBe(true);
+  expect(osmReferers.length).toBeGreaterThan(0);
+  expect(osmReferers.every((referer) => new URL(referer).origin === appOrigin)).toBe(true);
   // The favicon is self-hosted now, so nothing in the session may 404.
   expect(failed).toEqual([]);
 
@@ -53,5 +57,5 @@ test("TC-005 a full session loads with zero requests outside the app origin and 
 
   const headers = response!.headers();
   expect(headers["content-security-policy"]).toContain("default-src 'self'");
-  expect(headers["referrer-policy"]).toBe("no-referrer");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
 });

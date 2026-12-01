@@ -18,11 +18,12 @@ function directives(csp: string): Record<string, string> {
 }
 
 describe("buildCsp", () => {
-  it("restricts default-src and connect-src to the app origin by default", () => {
+  it("allows only the app, gateway, and approved OSM basemap origins", () => {
     const csp = directives(buildCsp());
 
     expect(csp["default-src"]).toBe("'self'");
-    expect(csp["connect-src"]).toBe("'self'");
+    expect(csp["connect-src"]).toBe("'self' https://tile.openstreetmap.org");
+    expect(csp["img-src"]).toBe("'self' https://tile.openstreetmap.org");
   });
 
   it("never allows unsafe-inline or unsafe-eval", () => {
@@ -35,7 +36,9 @@ describe("buildCsp", () => {
   it("reduces the gateway URL to its origin in connect-src", () => {
     const csp = directives(buildCsp({ gatewayOrigin: "https://gw.example:8443/api/" }));
 
-    expect(csp["connect-src"]).toBe("'self' https://gw.example:8443");
+    expect(csp["connect-src"]).toBe(
+      "'self' https://gw.example:8443 https://tile.openstreetmap.org",
+    );
   });
 
   it("rejects a gateway URL that is not http or https", () => {
@@ -73,8 +76,8 @@ describe("buildCsp", () => {
 });
 
 describe("securityHeaders", () => {
-  it("sends Referrer-Policy no-referrer", () => {
-    expect(securityHeaders()["Referrer-Policy"]).toBe("no-referrer");
+  it("sends only the app origin as a cross-origin referrer", () => {
+    expect(securityHeaders()["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
   });
 
   it("includes the CSP built from the same options", () => {
