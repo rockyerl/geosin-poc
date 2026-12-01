@@ -29,9 +29,7 @@
     "search": "Search",
     "graph": "Link chart",
     "timeline": "Timeline",
-    "label": "Main navigation",
-    "collapse": "Collapse sidebar",
-    "expand": "Expand sidebar"
+    "label": "Main navigation"
   },
   "shell": {
     "dummy": {

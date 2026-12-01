@@ -29,9 +29,7 @@
     "search": "Pencarian",
     "graph": "Bagan tautan",
     "timeline": "Linimasa",
-    "label": "Navigasi utama",
-    "collapse": "Ciutkan bilah sisi",
-    "expand": "Bentangkan bilah sisi"
+    "label": "Navigasi utama"
   },
   "shell": {
     "dummy": {

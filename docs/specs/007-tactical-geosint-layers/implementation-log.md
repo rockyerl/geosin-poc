@@ -5,4 +5,5 @@
   - Built `src/lib/tactical-layers.ts` (7 layer groups `L1`–`L7`, 22 sub-layers `1a`–`7b`, DEM spot elevation, deterministic radial Viewshed/LOS, Cross-Country Mobility `GO`/`SLOW-GO`/`NO-GO`, and 48-hour METOC weather/tide readiness series) and `src/mocks/fixtures/tactical-data.ts` + updated `buildFixtureDb()` for the Combined Coastal–Hilly–Border Sector (`4.04°N–4.22°N, 117.68°E–117.94°E`).
   - Added self-hosted SVG rasters for Optical VHR, X-Band SAR, Tactical UAV Orthophoto, and SWIR/TIR Thermal (`public/assets/satellite/*.svg`) plus semantic tactical tokens in `src/styles/theme.css`.
   - Upgraded `MapView`, `MapControlsDock`, `MapCanvas`, `MapCorrelationPanel`, `SearchView`, `EntityDetailPanel`, `GraphView`, `TimelineView` + `MetocWindowMatrix`, and `id`/`en` locales.
-  - Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (29 files, 225 tests), `pnpm build`, and `pnpm e2e:mock` (Chromium + Firefox, zero external requests, zero leftover Indonesian strings in English mode).
+  - Replaced the left `Sidebar` with a compact horizontal Command-Room Top Bar (`TopNav` inside `AppHeader`, `AppLayout`) freeing 100% horizontal viewport width for the 4 views.
+  - Verified `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm e2e:mock` (Chromium + Firefox, zero external requests, zero leftover Indonesian strings in English mode).

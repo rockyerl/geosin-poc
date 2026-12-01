@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Unified Command-Room Top Navigation Bar (`TopNav` inside `AppHeader`): replaced the vertical left sidebar with a compact horizontal top bar carrying the forest GEOSINT brand pill, the 4 analytical view tabs (`Map`, `Search`, `Link chart`, `Timeline`), active case + audit purpose context, `DUMMY` badge, `Ctrl K` palette trigger, and session preferences — freeing 100% horizontal viewport width for the COP canvas.
 - 7-Layer Tactical & Strategic GEOSINT Common Operational Picture (`007/01`):
   - **Layer 1 (Imagery & Remote Sensing):** switchable Optical VHR/Multispectral, All-Weather X-band SAR, Tactical UAV Orthophoto, and SWIR/TIR Thermal rasters with multitemporal swipe and AI change/anomaly polygons.
   - **Layer 2 (Elevation & Terrain):** DEM hypsometric bands, spot elevation cursor HUD, contours, steep slope zones, interactive **Viewshed / Line-of-Sight (LOS)** calculator from observation posts, and **Cross-Country Mobility (CCM)** speed matrix (`GO` / `SLOW-GO` / `NO-GO`).
